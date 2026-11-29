@@ -44,7 +44,7 @@ const initialLanguage =
     .find(Boolean) ??
   fallbackLanguage;
 
-const i18n = createInstance();
+export const i18n = createInstance();
 
 void i18n.use(initReactI18next).init({
   resources,

@@ -3,6 +3,11 @@
   "dashboard": "Paneli i kontrollit",
   "mainNavigation": "Navigimi kryesor",
   "notFoundTitle": "Faqja nuk u gjet",
+  "api": {
+    "requestFailed": "Kërkesa dështoi.",
+    "networkError": "Nuk u arrit lidhja me serverin.",
+    "invalidResponse": "Serveri ktheu një përgjigje të pavlefshme."
+  },
   "language": {
     "label": "Gjuha",
     "en": {

@@ -3,6 +3,11 @@
   "dashboard": "Dashboard",
   "mainNavigation": "Main navigation",
   "notFoundTitle": "Page not found",
+  "api": {
+    "requestFailed": "The request failed.",
+    "networkError": "Could not connect to the server.",
+    "invalidResponse": "The server returned an invalid response."
+  },
   "language": {
     "label": "Language",
     "en": {

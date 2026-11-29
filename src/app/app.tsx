@@ -5,6 +5,7 @@ import {
   redirect,
   RouterProvider,
 } from "@tanstack/react-router";
+import { QueryProvider } from "@/app/query-provider";
 import { AuthLayout } from "@/components/templates/auth-layout";
 import { DashboardLayout } from "@/components/templates/dashboard-layout";
 import { DashboardPage } from "@/pages/dashboard-page";
@@ -63,5 +64,9 @@ declare module "@tanstack/react-router" {
 }
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <QueryProvider>
+      <RouterProvider router={router} />
+    </QueryProvider>
+  );
 }
