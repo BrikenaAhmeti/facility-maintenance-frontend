@@ -1,0 +1,17 @@
+{
+  "appName": "Mirëmbajtja e objekteve",
+  "dashboard": "Paneli i kontrollit",
+  "mainNavigation": "Navigimi kryesor",
+  "notFoundTitle": "Faqja nuk u gjet",
+  "language": {
+    "label": "Gjuha",
+    "en": {
+      "short": "EN",
+      "name": "EN (English)"
+    },
+    "sq": {
+      "short": "SQ",
+      "name": "SQ (Shqip)"
+    }
+  }
+}

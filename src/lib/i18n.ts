@@ -1,0 +1,73 @@
+import { createInstance } from "i18next";
+import { initReactI18next } from "react-i18next";
+import enAuth from "@/locales/en/auth.json";
+import enCommon from "@/locales/en/common.json";
+import sqAuth from "@/locales/sq/auth.json";
+import sqCommon from "@/locales/sq/common.json";
+
+const fallbackLanguage = "en";
+const defaultNamespace = "common";
+const languageStorageKey = "facility-maintenance.language";
+
+export const languages = [fallbackLanguage, "sq"] as const;
+
+const resources = {
+  en: { common: enCommon, auth: enAuth },
+  sq: { common: sqCommon, auth: sqAuth },
+};
+
+declare module "i18next" {
+  interface CustomTypeOptions {
+    defaultNS: typeof defaultNamespace;
+    resources: typeof resources.en;
+    strictKeyChecks: true;
+  }
+}
+
+function getSupportedLanguage(language: string | null) {
+  const code = language?.toLowerCase().split("-")[0];
+  return languages.find((supportedLanguage) => supportedLanguage === code);
+}
+
+function getSavedLanguage() {
+  try {
+    return getSupportedLanguage(localStorage.getItem(languageStorageKey));
+  } catch {
+    return undefined;
+  }
+}
+
+const initialLanguage =
+  getSavedLanguage() ??
+  [...navigator.languages, navigator.language]
+    .map(getSupportedLanguage)
+    .find(Boolean) ??
+  fallbackLanguage;
+
+const i18n = createInstance();
+
+void i18n.use(initReactI18next).init({
+  resources,
+  lng: initialLanguage,
+  fallbackLng: fallbackLanguage,
+  supportedLngs: languages,
+  ns: ["common", "auth"],
+  defaultNS: defaultNamespace,
+  initAsync: false,
+  interpolation: { escapeValue: false },
+});
+
+function updateLanguage() {
+  const language = i18n.resolvedLanguage ?? fallbackLanguage;
+  document.documentElement.lang = language;
+  document.title = i18n.t("appName");
+
+  try {
+    localStorage.setItem(languageStorageKey, language);
+  } catch {
+    return;
+  }
+}
+
+i18n.on("languageChanged", updateLanguage);
+updateLanguage();

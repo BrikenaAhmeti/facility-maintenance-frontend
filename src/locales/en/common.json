@@ -1,0 +1,17 @@
+{
+  "appName": "Facility Maintenance",
+  "dashboard": "Dashboard",
+  "mainNavigation": "Main navigation",
+  "notFoundTitle": "Page not found",
+  "language": {
+    "label": "Language",
+    "en": {
+      "short": "EN",
+      "name": "EN (English)"
+    },
+    "sq": {
+      "short": "SQ",
+      "name": "SQ (Shqip)"
+    }
+  }
+}
