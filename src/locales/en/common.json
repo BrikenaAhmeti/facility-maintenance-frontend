@@ -3,6 +3,28 @@
   "dashboard": "Dashboard",
   "mainNavigation": "Main navigation",
   "notFoundTitle": "Page not found",
+  "table": {
+    "loading": "Loading…",
+    "empty": "No results found.",
+    "pagination": "Table pagination",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {{page}} of {{total}}"
+  },
+  "dialog": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "confirm": "Confirm"
+  },
+  "toast": {
+    "dismiss": "Dismiss notification"
+  },
+  "priority": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "urgent": "Urgent"
+  },
   "api": {
     "requestFailed": "The request failed.",
     "networkError": "Could not connect to the server.",

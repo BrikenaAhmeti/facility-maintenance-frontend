@@ -3,6 +3,28 @@
   "dashboard": "Paneli i kontrollit",
   "mainNavigation": "Navigimi kryesor",
   "notFoundTitle": "Faqja nuk u gjet",
+  "table": {
+    "loading": "Duke u ngarkuar…",
+    "empty": "Nuk u gjet asnjë rezultat.",
+    "pagination": "Faqet e tabelës",
+    "previous": "E mëparshmja",
+    "next": "Tjetra",
+    "page": "Faqja {{page}} nga {{total}}"
+  },
+  "dialog": {
+    "close": "Mbyll",
+    "cancel": "Anulo",
+    "confirm": "Konfirmo"
+  },
+  "toast": {
+    "dismiss": "Mbyll njoftimin"
+  },
+  "priority": {
+    "low": "I ulët",
+    "medium": "Mesatar",
+    "high": "I lartë",
+    "urgent": "Urgjent"
+  },
   "api": {
     "requestFailed": "Kërkesa dështoi.",
     "networkError": "Nuk u arrit lidhja me serverin.",

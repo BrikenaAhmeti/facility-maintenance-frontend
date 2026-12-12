@@ -6,6 +6,7 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { QueryProvider } from "@/app/query-provider";
+import { ToastProvider } from "@/app/toast-provider";
 import { AuthLayout } from "@/components/templates/auth-layout";
 import { DashboardLayout } from "@/components/templates/dashboard-layout";
 import { DashboardPage } from "@/pages/dashboard-page";
@@ -66,7 +67,9 @@ declare module "@tanstack/react-router" {
 export default function App() {
   return (
     <QueryProvider>
-      <RouterProvider router={router} />
+      <ToastProvider>
+        <RouterProvider router={router} />
+      </ToastProvider>
     </QueryProvider>
   );
 }
