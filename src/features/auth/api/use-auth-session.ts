@@ -1,0 +1,80 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useCallback, useEffect } from "react";
+import {
+  getCurrentUser,
+  login,
+  logout,
+  type Credentials,
+  type CurrentUser,
+} from "@/features/auth/api/auth-api";
+import {
+  ApiError,
+  endSession,
+  onSessionEnded,
+  restoreAccessToken,
+  setAccessToken,
+} from "@/lib/api-client";
+
+const sessionKey = ["current-user"] as const;
+
+async function restoreSession() {
+  try {
+    await restoreAccessToken();
+    return await getCurrentUser();
+  } catch (error) {
+    setAccessToken(null);
+    if (error instanceof ApiError && [401, 403].includes(error.statusCode)) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+export function useAuthSession() {
+  const queryClient = useQueryClient();
+  const session = useQuery({
+    queryKey: sessionKey,
+    queryFn: restoreSession,
+    staleTime: Infinity,
+    retry: false,
+    networkMode: "always",
+    refetchOnReconnect: false,
+  });
+
+  const updateUser = useCallback(
+    (user: CurrentUser | null) => {
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== sessionKey[0],
+      });
+      queryClient.getMutationCache().clear();
+      queryClient.setQueryData(sessionKey, user);
+    },
+    [queryClient],
+  );
+
+  useEffect(() => onSessionEnded(() => updateUser(null)), [updateUser]);
+
+  async function signIn(credentials: Credentials) {
+    await login(credentials);
+    try {
+      const user = await getCurrentUser();
+      updateUser(user);
+      return user;
+    } catch (error) {
+      await logout().catch(endSession);
+      throw error;
+    }
+  }
+
+  return {
+    user: session.data ?? null,
+    getUser: () =>
+      queryClient.getQueryData<CurrentUser | null>(sessionKey) ?? null,
+    isLoading:
+      session.isPending || (session.isFetching && session.data === undefined),
+    error: session.error,
+    retry: session.refetch,
+    signIn,
+    signOut: logout,
+  };
+}

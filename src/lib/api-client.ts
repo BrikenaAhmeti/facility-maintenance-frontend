@@ -20,9 +20,13 @@ type ApiErrorBody = {
 };
 
 type Service = keyof typeof serviceRoutes;
-type ApiRequestOptions = RequestInit & { auth?: boolean };
+type ApiRequestOptions = RequestInit & {
+  auth?: boolean;
+  retryUnauthorized?: boolean;
+};
 type Session = {
   accessToken: string | null;
+  subject?: string;
   revision: number;
   refresh?: Promise<void>;
 };
@@ -35,9 +39,67 @@ const serviceUrls = {
 };
 
 let session: Session = { accessToken: null, revision: 0 };
+let cookieRequests: Promise<unknown> = Promise.resolve();
+const sessionEnded = new Set<() => void>();
 
 export function setAccessToken(accessToken: string | null) {
-  session = { accessToken, revision: 0 };
+  session = { accessToken, subject: tokenSubject(accessToken), revision: 0 };
+}
+
+export function endSession() {
+  setAccessToken(null);
+  for (const listener of sessionEnded) listener();
+}
+
+export function onSessionEnded(listener: () => void) {
+  sessionEnded.add(listener);
+  return () => {
+    sessionEnded.delete(listener);
+  };
+}
+
+export function withSessionCookie<T>(operation: () => Promise<T>) {
+  const request = cookieRequests.then(
+    () =>
+      navigator.locks?.request("facility-maintenance.session", operation) ??
+      operation(),
+  );
+  cookieRequests = request.catch(() => undefined);
+  return request;
+}
+
+export function readAccessToken(body: unknown) {
+  if (
+    typeof body === "object" &&
+    body !== null &&
+    "accessToken" in body &&
+    typeof body.accessToken === "string" &&
+    body.accessToken.trim()
+  ) {
+    return body.accessToken.trim();
+  }
+  throw new ApiError(200, "INVALID_RESPONSE", i18n.t("api.invalidResponse"));
+}
+
+function tokenSubject(token: string | null) {
+  const payload = token?.split(".")[1];
+  if (!payload) return;
+
+  try {
+    const claims: unknown = JSON.parse(
+      atob(payload.replace(/-/g, "+").replace(/_/g, "/")),
+    );
+    if (
+      typeof claims === "object" &&
+      claims !== null &&
+      "sub" in claims &&
+      typeof claims.sub === "string"
+    ) {
+      return claims.sub;
+    }
+  } catch {
+    return;
+  }
 }
 
 function createRequest(service: Service, path: string, options: RequestInit) {
@@ -98,36 +160,58 @@ async function sendRequest<T>(request: Request): Promise<T> {
   return body as T;
 }
 
-async function refreshSession(current: Session) {
-  try {
-    const body = await sendRequest<unknown>(
-      createRequest("identity", "auth/refresh", { method: "POST" }),
+function refreshSession(current: Session) {
+  current.refresh ??= withSessionCookie(async () => {
+    if (current !== session) return;
+
+    const token = readAccessToken(
+      await sendRequest<unknown>(
+        createRequest("identity", "auth/refresh", { method: "POST" }),
+      ),
     );
-    current.accessToken =
-      typeof body === "object" &&
-      body !== null &&
-      "accessToken" in body &&
-      typeof body.accessToken === "string"
-        ? body.accessToken.trim() || null
-        : null;
-  } catch {
-    current.accessToken = null;
-  }
+    const subject = tokenSubject(token);
+    if (current.subject && current.subject !== subject) {
+      throw new ApiError(
+        401,
+        "AUTH_SESSION_CHANGED",
+        i18n.t("api.requestFailed"),
+      );
+    }
+    current.accessToken = token;
+    current.subject = subject;
+  })
+    .catch((error: unknown) => {
+      if (current === session) {
+        current.accessToken = null;
+        if (
+          error instanceof ApiError &&
+          [401, 403].includes(error.statusCode)
+        ) {
+          endSession();
+        }
+      }
+      throw error;
+    })
+    .finally(() => {
+      current.revision += 1;
+      current.refresh = undefined;
+    });
+  return current.refresh;
+}
+
+export function restoreAccessToken() {
+  return refreshSession(session);
 }
 
 function waitForRefresh(current: Session, signal: AbortSignal) {
   signal.throwIfAborted();
-  const refresh = (current.refresh ??= refreshSession(current).finally(() => {
-    current.revision += 1;
-    current.refresh = undefined;
-  }));
+  const refresh = refreshSession(current);
 
   return new Promise<void>((resolve, reject) => {
     const abort = () => reject(signal.reason);
     signal.addEventListener("abort", abort, { once: true });
-    void refresh.then(() => {
+    void refresh.then(resolve, reject).finally(() => {
       signal.removeEventListener("abort", abort);
-      resolve();
     });
   });
 }
@@ -135,14 +219,18 @@ function waitForRefresh(current: Session, signal: AbortSignal) {
 function createApiClient(service: Service) {
   return async function request<T = unknown>(
     path: string,
-    { auth = true, ...options }: ApiRequestOptions = {},
+    {
+      auth = true,
+      retryUnauthorized = true,
+      ...options
+    }: ApiRequestOptions = {},
   ): Promise<T> {
     const current = session;
     const { accessToken, revision } = current;
     const request = createRequest(service, path, options);
     if (auth && accessToken)
       request.headers.set("Authorization", `Bearer ${accessToken}`);
-    const retry = auth ? request.clone() : undefined;
+    const retry = auth && retryUnauthorized ? request.clone() : undefined;
 
     try {
       return await sendRequest<T>(request);
@@ -156,8 +244,14 @@ function createApiClient(service: Service) {
         throw error;
       }
 
-      if (revision === current.revision)
-        await waitForRefresh(current, request.signal);
+      if (revision === current.revision) {
+        try {
+          await waitForRefresh(current, request.signal);
+        } catch {
+          request.signal.throwIfAborted();
+          throw error;
+        }
+      }
       if (current !== session || !current.accessToken) throw error;
 
       retry.headers.set("Authorization", `Bearer ${current.accessToken}`);

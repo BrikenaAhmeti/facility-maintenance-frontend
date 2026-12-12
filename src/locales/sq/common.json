@@ -2,6 +2,13 @@
   "appName": "Mirëmbajtja e objekteve",
   "dashboard": "Paneli i kontrollit",
   "mainNavigation": "Navigimi kryesor",
+  "navigation": {
+    "admin": "Administrimi",
+    "dispatch": "Dispeçeria",
+    "client": "Hapësira e klientit",
+    "tech": "Hapësira e teknikut"
+  },
+  "goToDashboard": "Shko te paneli i kontrollit",
   "notFoundTitle": "Faqja nuk u gjet",
   "table": {
     "loading": "Duke u ngarkuar…",

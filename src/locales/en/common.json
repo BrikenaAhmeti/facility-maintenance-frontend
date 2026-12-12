@@ -2,6 +2,13 @@
   "appName": "Facility Maintenance",
   "dashboard": "Dashboard",
   "mainNavigation": "Main navigation",
+  "navigation": {
+    "admin": "Administration",
+    "dispatch": "Dispatch",
+    "client": "Client workspace",
+    "tech": "Technician workspace"
+  },
+  "goToDashboard": "Go to your dashboard",
   "notFoundTitle": "Page not found",
   "table": {
     "loading": "Loading…",

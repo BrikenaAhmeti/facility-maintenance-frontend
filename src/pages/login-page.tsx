@@ -1,11 +1,19 @@
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/atoms/button";
 import { FormField } from "@/components/molecules/form-field";
-import { loginSchema } from "@/features/auth/login-schema";
+import { useAuthAction } from "@/features/auth/api/use-auth-action";
+import { useAuth } from "@/features/auth/auth-context";
+import { authErrorMessage } from "@/features/auth/auth-error";
+import { loginSchema } from "@/features/auth/auth-schemas";
+import { roleHomes } from "@/features/auth/roles";
 import { useFormValidation } from "@/lib/use-form-validation";
 
 export function LoginPage() {
   const { t } = useTranslation("auth");
+  const navigate = useNavigate();
+  const { signIn } = useAuth();
+  const { submit, pending, error } = useAuthAction(signIn);
   const { field, validate } = useFormValidation(loginSchema(t), {
     email: "",
     password: "",
@@ -19,9 +27,14 @@ export function LoginPage() {
       <form
         className="mt-6 grid gap-4"
         noValidate
-        onSubmit={(event) => {
+        onSubmit={async (event) => {
           event.preventDefault();
-          validate();
+          const form = validate();
+          if (!form.success) return;
+          const result = await submit(form.data);
+          if (result.success) {
+            await navigate({ to: roleHomes[result.data.role], replace: true });
+          }
         }}
       >
         <FormField
@@ -38,9 +51,20 @@ export function LoginPage() {
           autoComplete="current-password"
           required
         />
-        <Button type="submit" className="mt-2 w-full" disabled>
+        {error ? (
+          <p role="alert" className="text-sm text-red-700">
+            {authErrorMessage(t, error, "errors.signIn")}
+          </p>
+        ) : null}
+        <Button type="submit" className="mt-2 w-full" loading={pending}>
           {t("signIn")}
         </Button>
+        <Link
+          to="/forgot-password"
+          className="justify-self-start rounded-sm text-sm font-medium text-blue-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
+        >
+          {t("forgotPassword")}
+        </Link>
       </form>
     </>
   );
