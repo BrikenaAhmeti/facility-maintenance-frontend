@@ -8,7 +8,7 @@ import { authErrorMessage } from "@/features/auth/auth-error";
 import { activationSchema } from "@/features/auth/auth-schemas";
 import { useFormValidation } from "@/lib/use-form-validation";
 
-export function ActivatePage() {
+export function ActivateAccountPage() {
   const { t } = useTranslation("auth");
   const navigate = useNavigate();
   const showToast = useToast();

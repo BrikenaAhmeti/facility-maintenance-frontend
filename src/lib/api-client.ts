@@ -7,6 +7,7 @@ export class ApiError extends Error {
     readonly code: string,
     message: string,
     readonly details?: unknown,
+    readonly retryAt?: number,
   ) {
     super(message);
     this.name = "ApiError";
@@ -114,6 +115,16 @@ function createRequest(service: Service, path: string, options: RequestInit) {
   return new Request(url, { ...options, credentials: "include" });
 }
 
+function retryDeadline(headers: Headers) {
+  const value = headers.get("Retry-After");
+  if (!value) return;
+
+  const deadline = /^\d+$/.test(value)
+    ? Date.now() + Number(value) * 1_000
+    : Date.parse(value);
+  return Number.isSafeInteger(deadline) ? deadline : undefined;
+}
+
 async function sendRequest<T>(request: Request): Promise<T> {
   request.headers.set(
     "Accept-Language",
@@ -154,6 +165,7 @@ async function sendRequest<T>(request: Request): Promise<T> {
         ? error.message
         : i18n.t("api.requestFailed"),
       error.details,
+      retryDeadline(response.headers),
     );
   }
 

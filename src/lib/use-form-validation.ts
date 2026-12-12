@@ -38,5 +38,11 @@ export function useFormValidation<
     return result;
   }
 
-  return { field, validate };
+  function reset(nextValues: Values) {
+    setValues(nextValues);
+    setTouched({});
+    setSubmitted(false);
+  }
+
+  return { field, validate, reset };
 }

@@ -17,11 +17,12 @@ import { useAuth } from "@/features/auth/auth-context";
 import { authErrorMessage } from "@/features/auth/auth-error";
 import { AuthProvider } from "@/features/auth/auth-provider";
 import { roleHomes, type RoleHome } from "@/features/auth/roles";
-import { ActivatePage } from "@/pages/activate-page";
+import { ActivateAccountPage } from "@/pages/activate-account-page";
 import { DashboardPage } from "@/pages/dashboard-page";
 import { ForgotPasswordPage } from "@/pages/forgot-password-page";
 import { LoginPage } from "@/pages/login-page";
 import { NotFoundPage } from "@/pages/not-found-page";
+import { ProfilePage } from "@/pages/profile-page";
 import { ResetPasswordPage } from "@/pages/reset-password-page";
 
 const rootRoute = createRootRouteWithContext<{
@@ -64,7 +65,7 @@ const activateRoute = createRoute({
   validateSearch: (search: Record<string, unknown>) => ({
     token: typeof search.token === "string" ? search.token : undefined,
   }),
-  component: ActivatePage,
+  component: ActivateAccountPage,
 });
 
 const forgotPasswordRoute = createRoute({
@@ -98,6 +99,12 @@ const dashboardRoute = createRoute({
   },
 });
 
+const profileRoute = createRoute({
+  getParentRoute: () => dashboardLayoutRoute,
+  path: "profile",
+  component: ProfilePage,
+});
+
 function roleRoute<Path extends RoleHome>(path: Path) {
   return createRoute({
     getParentRoute: () => dashboardLayoutRoute,
@@ -121,6 +128,7 @@ const router = createRouter({
     ]),
     dashboardLayoutRoute.addChildren([
       dashboardRoute,
+      profileRoute,
       roleRoute("/admin"),
       roleRoute("/dispatch"),
       roleRoute("/client"),

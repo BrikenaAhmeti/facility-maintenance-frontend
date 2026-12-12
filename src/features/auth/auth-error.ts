@@ -9,6 +9,7 @@ const errorKeys = {
   AUTH_RATE_LIMITED: "errors.rateLimited",
   AUTH_INVALID_INVITATION: "errors.invalidInvitation",
   AUTH_INVALID_RESET_CODE: "errors.invalidResetCode",
+  AUTH_INVALID_PASSWORD: "errors.invalidPassword",
   NETWORK_ERROR: "errors.network",
 } as const satisfies Record<string, ParseKeys<"auth">>;
 

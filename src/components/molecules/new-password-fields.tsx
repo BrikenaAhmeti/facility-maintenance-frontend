@@ -1,11 +1,12 @@
-import type { ComponentProps } from "react";
+import { useId, type ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { FormField } from "@/components/molecules/form-field";
+import { PasswordRules } from "@/components/molecules/password-rules";
 
 type FieldProps = Pick<
   ComponentProps<typeof FormField>,
-  "name" | "value" | "onChange" | "onBlur" | "error"
->;
+  "name" | "onChange" | "onBlur" | "error"
+> & { value: string };
 
 export function NewPasswordFields({
   password,
@@ -15,6 +16,7 @@ export function NewPasswordFields({
   confirmation: FieldProps;
 }) {
   const { t } = useTranslation("auth");
+  const rulesId = useId();
   return (
     <>
       <FormField
@@ -22,7 +24,13 @@ export function NewPasswordFields({
         label={t("newPassword")}
         type="password"
         autoComplete="new-password"
+        aria-describedby={rulesId}
         required
+      />
+      <PasswordRules
+        id={rulesId}
+        password={password.value}
+        confirmation={confirmation.value}
       />
       <FormField
         {...confirmation}

@@ -4,8 +4,10 @@ import {
   getCurrentUser,
   login,
   logout,
+  updateProfile,
   type Credentials,
   type CurrentUser,
+  type ProfileUpdate,
 } from "@/features/auth/api/auth-api";
 import {
   ApiError,
@@ -14,6 +16,7 @@ import {
   restoreAccessToken,
   setAccessToken,
 } from "@/lib/api-client";
+import { i18n } from "@/lib/i18n";
 
 const sessionKey = ["current-user"] as const;
 
@@ -54,6 +57,10 @@ export function useAuthSession() {
 
   useEffect(() => onSessionEnded(() => updateUser(null)), [updateUser]);
 
+  function getUser() {
+    return queryClient.getQueryData<CurrentUser | null>(sessionKey) ?? null;
+  }
+
   async function signIn(credentials: Credentials) {
     await login(credentials);
     try {
@@ -66,15 +73,25 @@ export function useAuthSession() {
     }
   }
 
+  async function saveProfile(profile: ProfileUpdate) {
+    const previous = getUser();
+    const user = await updateProfile(profile);
+    if (previous?.userId === user.userId && getUser() === previous) {
+      queryClient.setQueryData(sessionKey, user);
+      await i18n.changeLanguage(user.language);
+    }
+    return user;
+  }
+
   return {
     user: session.data ?? null,
-    getUser: () =>
-      queryClient.getQueryData<CurrentUser | null>(sessionKey) ?? null,
+    getUser,
     isLoading:
       session.isPending || (session.isFetching && session.data === undefined),
     error: session.error,
     retry: session.refetch,
     signIn,
     signOut: logout,
+    saveProfile,
   };
 }

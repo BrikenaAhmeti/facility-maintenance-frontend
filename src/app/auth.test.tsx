@@ -49,12 +49,13 @@ it("restores once, protects role routes, and clears the session on logout or exp
       email: "dispatch@example.test",
       client: "web",
     });
-    if (
+    const password =
       typeof credentials === "object" &&
       credentials !== null &&
-      "password" in credentials &&
-      credentials.password === "dispatcher-password"
-    ) {
+      "password" in credentials
+        ? credentials.password
+        : undefined;
+    if (password === "dispatcher-password") {
       hasSession = true;
       user = {
         ...user,
@@ -65,6 +66,12 @@ it("restores once, protects role routes, and clears the session on logout or exp
         orgId: null,
       };
       return HttpResponse.json({ accessToken: "signed-in" });
+    }
+    if (password === "locked") {
+      return HttpResponse.json(
+        { code: "AUTH_LOCKED" },
+        { status: 429, headers: { "Retry-After": "61" } },
+      );
     }
     return HttpResponse.json(
       { code: "AUTH_INVALID_CREDENTIALS" },
@@ -124,12 +131,26 @@ it("restores once, protects role routes, and clears the session on logout or exp
   expect(refresh).toHaveBeenCalledOnce();
 
   fireEvent.change(screen.getByLabelText("Password"), {
+    target: { value: "locked" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+  await screen.findByText(
+    "Too many failed sign-in attempts. Try again in 2 minutes.",
+  );
+  await screen.findByText(
+    "Too many failed sign-in attempts. Try again in 1 minute.",
+    undefined,
+    { timeout: 2_500 },
+  );
+  expect(refresh).toHaveBeenCalledOnce();
+
+  fireEvent.change(screen.getByLabelText("Password"), {
     target: { value: "dispatcher-password" },
   });
   fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
   await screen.findByRole("heading", { name: "Dispatch" });
   expect(window.location.pathname).toBe("/dispatch");
-  expect(login).toHaveBeenCalledTimes(2);
+  expect(login).toHaveBeenCalledTimes(3);
 
   hasSession = false;
   await act(async () => {

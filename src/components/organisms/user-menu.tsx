@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/atoms/button";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
@@ -20,6 +21,16 @@ export function UserMenu({ user }: { user: CurrentUser }) {
       </summary>
       <div className="absolute right-0 z-10 mt-2 w-56 space-y-3 rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
         <p className="break-all text-sm text-slate-600">{user.email}</p>
+        <Link
+          to="/profile"
+          className="block rounded-lg px-2 py-1.5 text-sm font-medium hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-700"
+          onClick={(event) => {
+            const menu = event.currentTarget.closest("details");
+            if (menu) menu.open = false;
+          }}
+        >
+          {t("profile.title")}
+        </Link>
         <Button
           variant="secondary"
           size="sm"

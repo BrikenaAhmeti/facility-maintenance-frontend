@@ -25,6 +25,10 @@ const userSchema = z.object({
 
 export type CurrentUser = z.infer<typeof userSchema>;
 export type Credentials = { email: string; password: string };
+export type ProfileUpdate = Pick<
+  CurrentUser,
+  "fullName" | "phone" | "language"
+>;
 
 function post<T>(path: string, body?: object) {
   return identityApi<T>(path, {
@@ -35,6 +39,22 @@ function post<T>(path: string, body?: object) {
       body: JSON.stringify(body),
     }),
   });
+}
+
+function patch<T>(path: string, body: object) {
+  return identityApi<T>(path, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+function parseUser(body: unknown) {
+  const user = userSchema.safeParse(body);
+  if (!user.success) {
+    throw new ApiError(200, "INVALID_RESPONSE", i18n.t("api.invalidResponse"));
+  }
+  return user.data;
 }
 
 export function login(credentials: Credentials) {
@@ -59,11 +79,18 @@ export async function getCurrentUser() {
     cache: "no-store",
     retryUnauthorized: false,
   });
-  const user = userSchema.safeParse(body);
-  if (!user.success) {
-    throw new ApiError(200, "INVALID_RESPONSE", i18n.t("api.invalidResponse"));
-  }
-  return user.data;
+  return parseUser(body);
+}
+
+export async function updateProfile(profile: ProfileUpdate) {
+  return parseUser(await patch("users/me", profile));
+}
+
+export function changePassword(body: {
+  currentPassword: string;
+  newPassword: string;
+}) {
+  return patch<void>("users/me/password", body);
 }
 
 export function activateAccount(body: { token: string; password: string }) {

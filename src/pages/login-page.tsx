@@ -1,4 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/atoms/button";
 import { FormField } from "@/components/molecules/form-field";
@@ -7,17 +8,51 @@ import { useAuth } from "@/features/auth/auth-context";
 import { authErrorMessage } from "@/features/auth/auth-error";
 import { loginSchema } from "@/features/auth/auth-schemas";
 import { roleHomes } from "@/features/auth/roles";
+import { ApiError } from "@/lib/api-client";
 import { useFormValidation } from "@/lib/use-form-validation";
+
+function LoginLockout({ retryAt }: { retryAt: number }) {
+  const { t } = useTranslation("auth");
+  const [now, setNow] = useState(Date.now);
+  const minutes = Math.max(0, Math.ceil((retryAt - now) / 60_000));
+
+  useEffect(() => {
+    if (!minutes) return;
+
+    const nextMinute = retryAt - (minutes - 1) * 60_000;
+    const timer = window.setTimeout(
+      () => setNow(Date.now()),
+      Math.max(0, nextMinute - Date.now()),
+    );
+    return () => window.clearTimeout(timer);
+  }, [minutes, now, retryAt]);
+
+  if (!minutes) return null;
+  return (
+    <p role="alert" className="text-sm text-red-700">
+      {t("errors.lockedFor", { count: minutes })}
+    </p>
+  );
+}
 
 export function LoginPage() {
   const { t } = useTranslation("auth");
   const navigate = useNavigate();
   const { signIn } = useAuth();
   const { submit, pending, error } = useAuthAction(signIn);
+  const [attemptedEmail, setAttemptedEmail] = useState("");
   const { field, validate } = useFormValidation(loginSchema(t), {
     email: "",
     password: "",
   });
+  const email = field("email");
+  const failedWithLock =
+    error instanceof ApiError && error.code === "AUTH_LOCKED";
+  const visibleError =
+    failedWithLock && email.value.trim().toLowerCase() !== attemptedEmail
+      ? null
+      : error;
+  const retryAt = failedWithLock ? error.retryAt : undefined;
 
   return (
     <>
@@ -31,6 +66,7 @@ export function LoginPage() {
           event.preventDefault();
           const form = validate();
           if (!form.success) return;
+          setAttemptedEmail(form.data.email.toLowerCase());
           const result = await submit(form.data);
           if (result.success) {
             await navigate({ to: roleHomes[result.data.role], replace: true });
@@ -38,7 +74,7 @@ export function LoginPage() {
         }}
       >
         <FormField
-          {...field("email")}
+          {...email}
           label={t("email")}
           type="email"
           autoComplete="username"
@@ -51,10 +87,14 @@ export function LoginPage() {
           autoComplete="current-password"
           required
         />
-        {error ? (
-          <p role="alert" className="text-sm text-red-700">
-            {authErrorMessage(t, error, "errors.signIn")}
-          </p>
+        {visibleError ? (
+          retryAt === undefined ? (
+            <p role="alert" className="text-sm text-red-700">
+              {authErrorMessage(t, visibleError, "errors.signIn")}
+            </p>
+          ) : (
+            <LoginLockout key={retryAt} retryAt={retryAt} />
+          )
         ) : null}
         <Button type="submit" className="mt-2 w-full" loading={pending}>
           {t("signIn")}

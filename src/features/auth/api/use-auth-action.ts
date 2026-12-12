@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import {
   activateAccount,
+  changePassword,
   requestPasswordReset,
   resetPassword,
 } from "@/features/auth/api/auth-api";
@@ -47,6 +48,17 @@ export function useResetPassword() {
   return useAuthAction(async (values: Parameters<typeof resetPassword>[0]) => {
     await resetPassword(values);
     if (getUser()?.email.toLowerCase() === values.email.toLowerCase()) {
+      await signOut().catch(endSession);
+    }
+  });
+}
+
+export function useChangePassword() {
+  const { getUser, signOut } = useAuth();
+  return useAuthAction(async (values: Parameters<typeof changePassword>[0]) => {
+    const user = getUser();
+    await changePassword(values);
+    if (user && getUser()?.userId === user.userId) {
       await signOut().catch(endSession);
     }
   });
