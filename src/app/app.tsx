@@ -206,6 +206,16 @@ const clientsRoute = createRoute({
   ),
 });
 
+const catalogRoute = createRoute({
+  getParentRoute: () => dashboardLayoutRoute,
+  path: "admin/catalog",
+  beforeLoad: requireRole("platform_admin"),
+  component: lazyRouteComponent(
+    () => import("@/pages/catalog-page"),
+    "CatalogPage",
+  ),
+});
+
 const clientDetailRoute = createRoute({
   getParentRoute: () => dashboardLayoutRoute,
   path: "admin/clients/$id",
@@ -245,6 +255,7 @@ const router = createRouter({
       teamRoute,
       clientUsersRoute,
       clientsRoute,
+      catalogRoute,
       clientDetailRoute,
       roleRoute("/admin"),
       roleRoute("/dispatch"),

@@ -43,9 +43,22 @@ const serviceUrls = {
 let session: Session = { accessToken: null, revision: 0 };
 let cookieRequests: Promise<unknown> = Promise.resolve();
 const sessionEnded = new Set<() => void>();
+const accessTokenListeners = new Set<() => void>();
+
+const notifyAccessTokenChange = () => {
+  for (const listener of accessTokenListeners) listener();
+};
 
 export const setAccessToken = (accessToken: string | null) => {
   session = { accessToken, subject: tokenSubject(accessToken), revision: 0 };
+  notifyAccessTokenChange();
+};
+
+export const onAccessTokenChange = (listener: () => void) => {
+  accessTokenListeners.add(listener);
+  return () => {
+    accessTokenListeners.delete(listener);
+  };
 };
 
 export const endSession = () => {
@@ -207,6 +220,7 @@ const refreshSession = (current: Session) => {
     }
     current.accessToken = token;
     current.subject = subject;
+    if (current === session) notifyAccessTokenChange();
   })
     .catch((error: unknown) => {
       if (current === session) {
@@ -216,6 +230,8 @@ const refreshSession = (current: Session) => {
           [401, 403].includes(error.statusCode)
         ) {
           endSession();
+        } else {
+          notifyAccessTokenChange();
         }
       }
       throw error;

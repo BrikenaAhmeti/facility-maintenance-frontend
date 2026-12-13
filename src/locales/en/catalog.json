@@ -1,0 +1,41 @@
+{
+  "title": "Catalog",
+  "categories": "Categories",
+  "category": "Category",
+  "itemType": "Item type",
+  "nameEnglish": "English name",
+  "nameAlbanian": "Albanian name",
+  "status": "Status",
+  "active": "Active",
+  "inactive": "Deactivated",
+  "actions": "Actions",
+  "chooseCategory": "Choose a category",
+  "create": "Create item type",
+  "createCustom": "Create custom item type",
+  "rename": "Rename",
+  "renameTitle": "Rename item type",
+  "save": "Save name",
+  "deactivate": "Deactivate",
+  "deactivateTitle": "Deactivate item type",
+  "deactivateDescription": "Deactivate {{name}}? It will be unavailable for new selections.",
+  "created": "Item type created.",
+  "renamed": "Item type renamed.",
+  "deactivated": "Item type deactivated.",
+  "emptyCategories": "No catalog categories found.",
+  "emptyTypes": "No item types found.",
+  "picker": {
+    "allCategories": "All categories",
+    "search": "Search item types",
+    "custom": "Custom",
+    "empty": "No matching item types."
+  },
+  "errors": {
+    "load": "Could not load the catalog.",
+    "save": "Could not save the item type. Try again.",
+    "deactivate": "Could not deactivate the item type. Try again.",
+    "duplicate": "An item type with one of these names already exists.",
+    "customNotAllowed": "Custom item types require a self-managed client.",
+    "category": "Choose an available category.",
+    "name": "Enter a name from 1 to 120 characters."
+  }
+}

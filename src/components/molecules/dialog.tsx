@@ -57,6 +57,7 @@ export const Dialog = ({
       aria-describedby={description != null ? descriptionId : undefined}
       onCancel={(event) => {
         event.preventDefault();
+        event.stopPropagation();
         if (dismissible) onClose();
       }}
       onClose={() => {

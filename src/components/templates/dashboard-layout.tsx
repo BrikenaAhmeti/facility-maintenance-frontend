@@ -12,6 +12,7 @@ const navigationLink =
 export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
   const { t } = useTranslation("common");
   const { t: management } = useTranslation("management");
+  const { t: catalog } = useTranslation("catalog");
   const home = roleHomes[user.role];
 
   return (
@@ -41,6 +42,9 @@ export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
                 </Link>
                 <Link to="/admin/clients" className={navigationLink}>
                   {management("clients.title")}
+                </Link>
+                <Link to="/admin/catalog" className={navigationLink}>
+                  {catalog("title")}
                 </Link>
               </>
             )}

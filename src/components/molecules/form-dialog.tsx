@@ -50,6 +50,7 @@ export const FormDialog = ({
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
+          event.stopPropagation();
           if (!pending && !disabled) onSubmit();
         }}
       >

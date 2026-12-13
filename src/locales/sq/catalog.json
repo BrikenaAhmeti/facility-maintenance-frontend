@@ -1,0 +1,41 @@
+{
+  "title": "Katalogu",
+  "categories": "Kategoritë",
+  "category": "Kategoria",
+  "itemType": "Lloji i pajisjes",
+  "nameEnglish": "Emri në anglisht",
+  "nameAlbanian": "Emri në shqip",
+  "status": "Statusi",
+  "active": "Aktiv",
+  "inactive": "I çaktivizuar",
+  "actions": "Veprimet",
+  "chooseCategory": "Zgjidh një kategori",
+  "create": "Krijo lloj pajisjeje",
+  "createCustom": "Krijo lloj të personalizuar",
+  "rename": "Riemërto",
+  "renameTitle": "Riemërto llojin e pajisjes",
+  "save": "Ruaj emrin",
+  "deactivate": "Çaktivizo",
+  "deactivateTitle": "Çaktivizo llojin e pajisjes",
+  "deactivateDescription": "Ta çaktivizosh llojin {{name}}? Ai nuk do të jetë i disponueshëm për zgjedhje të reja.",
+  "created": "Lloji i pajisjes u krijua.",
+  "renamed": "Lloji i pajisjes u riemërtua.",
+  "deactivated": "Lloji i pajisjes u çaktivizua.",
+  "emptyCategories": "Nuk u gjetën kategori në katalog.",
+  "emptyTypes": "Nuk u gjetën lloje pajisjesh.",
+  "picker": {
+    "allCategories": "Të gjitha kategoritë",
+    "search": "Kërko lloje pajisjesh",
+    "custom": "I personalizuar",
+    "empty": "Nuk u gjetën lloje që përputhen."
+  },
+  "errors": {
+    "load": "Katalogu nuk u ngarkua.",
+    "save": "Lloji i pajisjes nuk u ruajt. Provo përsëri.",
+    "deactivate": "Lloji i pajisjes nuk u çaktivizua. Provo përsëri.",
+    "duplicate": "Një lloj pajisjeje me njërin nga këta emra ekziston tashmë.",
+    "customNotAllowed": "Llojet e personalizuara kërkojnë një klient të vetëmenaxhuar.",
+    "category": "Zgjidh një kategori të disponueshme.",
+    "name": "Shkruaj një emër nga 1 deri në 120 karaktere."
+  }
+}
