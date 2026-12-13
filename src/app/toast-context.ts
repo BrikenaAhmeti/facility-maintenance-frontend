@@ -9,8 +9,8 @@ export const ToastContext = createContext<
   ((toast: ToastMessage) => void) | null
 >(null);
 
-export function useToast() {
+export const useToast = () => {
   const showToast = useContext(ToastContext);
   if (!showToast) throw new Error("useToast requires ToastProvider");
   return showToast;
-}
+};

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { StatusBadge } from "@/components/molecules/status-badge";
 import { usePendingRegistrationCount } from "@/features/registration/api/use-registration-review";
 
-export function RegistrationNavigation() {
+export const RegistrationNavigation = () => {
   const { t } = useTranslation("registration");
   const count = usePendingRegistrationCount();
 
@@ -21,4 +21,4 @@ export function RegistrationNavigation() {
       ) : null}
     </Link>
   );
-}
+};

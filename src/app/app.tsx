@@ -92,11 +92,11 @@ const registrationLayoutRoute = createRoute({
   component: () => <AuthLayout wide />,
 });
 
-function verificationSearch(
+const verificationSearch = (
   search: { requestId?: string } & SearchSchemaInput,
-) {
+) => {
   return { requestId: registrationId.safeParse(search.requestId).data };
-}
+};
 
 const registerRoute = createRoute({
   getParentRoute: () => registrationLayoutRoute,
@@ -146,12 +146,12 @@ const profileRoute = createRoute({
   component: ProfilePage,
 });
 
-function requireRole(role: CurrentUser["role"]) {
+const requireRole = (role: CurrentUser["role"]) => {
   return ({ context: { user } }: { context: { user: CurrentUser } }) => {
     if (user.role !== role)
       throw redirect({ to: roleHomes[user.role], replace: true });
   };
-}
+};
 
 const registrationReviewRoute = createRoute({
   getParentRoute: () => dashboardLayoutRoute,
@@ -216,7 +216,7 @@ const clientDetailRoute = createRoute({
   ),
 });
 
-function roleRoute<Path extends RoleHome>(path: Path) {
+const roleRoute = <Path extends RoleHome>(path: Path) => {
   return createRoute({
     getParentRoute: () => dashboardLayoutRoute,
     path,
@@ -226,7 +226,7 @@ function roleRoute<Path extends RoleHome>(path: Path) {
     },
     component: DashboardPage,
   });
-}
+};
 
 const router = createRouter({
   routeTree: rootRoute.addChildren([
@@ -262,7 +262,7 @@ declare module "@tanstack/react-router" {
   }
 }
 
-function AuthRouter() {
+const AuthRouter = () => {
   const { error, getUser, isLoading, retry } = useAuth();
   const { t } = useTranslation("auth");
   if (!error && !isLoading) {
@@ -284,9 +284,9 @@ function AuthRouter() {
       )}
     </main>
   );
-}
+};
 
-export default function App() {
+const App = () => {
   return (
     <QueryProvider>
       <ToastProvider>
@@ -296,4 +296,6 @@ export default function App() {
       </ToastProvider>
     </QueryProvider>
   );
-}
+};
+
+export default App;

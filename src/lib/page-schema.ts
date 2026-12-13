@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const listPageSize = 10;
 
-export function pageSchema<T>(row: z.ZodType<T>) {
+export const pageSchema = <T>(row: z.ZodType<T>) => {
   return z.object({
     data: z.array(row),
     meta: z.object({
@@ -12,4 +12,4 @@ export function pageSchema<T>(row: z.ZodType<T>) {
       totalPages: z.number().int().nonnegative(),
     }),
   });
-}
+};

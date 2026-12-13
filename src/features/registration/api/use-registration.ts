@@ -12,7 +12,7 @@ type RegistrationInput = RegistrationSetup &
   z.output<ReturnType<typeof registrationContactSchema>>;
 type VerificationAction = { code: string } | { resend: true };
 
-function post(path: string, body?: object) {
+const post = (path: string, body?: object) => {
   return identityApi(path, {
     method: "POST",
     auth: false,
@@ -21,9 +21,9 @@ function post(path: string, body?: object) {
       body: JSON.stringify(body),
     }),
   });
-}
+};
 
-export function useRegistrationSubmission() {
+export const useRegistrationSubmission = () => {
   return useAuthAction(async (registration: RegistrationInput) => {
     const receipt = registrationReceiptSchema.safeParse(
       await post("registration-requests", registration),
@@ -37,12 +37,12 @@ export function useRegistrationSubmission() {
     }
     return receipt.data;
   });
-}
+};
 
-export function useRegistrationVerification(requestId: string) {
+export const useRegistrationVerification = (requestId: string) => {
   return useAuthAction(async (action: VerificationAction) => {
     const path = "registration-requests/" + requestId;
     if ("resend" in action) await post(path + "/resend-code");
     else await post(path + "/verify", action);
   });
-}
+};

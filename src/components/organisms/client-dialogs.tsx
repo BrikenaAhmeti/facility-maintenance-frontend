@@ -19,7 +19,7 @@ import {
 import { ApiError } from "@/lib/api-client";
 import { useFormValidation } from "@/lib/use-form-validation";
 
-export function ClientFormDialog({
+export const ClientFormDialog = ({
   client,
   onClose,
   onCreated,
@@ -27,7 +27,7 @@ export function ClientFormDialog({
   client?: Client;
   onClose: () => void;
   onCreated?: (client: Client) => void;
-}) {
+}) => {
   const { t, i18n } = useTranslation("management");
   const { t: registration } = useTranslation("registration");
   const { t: auth } = useTranslation("auth");
@@ -68,88 +68,87 @@ export function ClientFormDialog({
         });
       }}
     >
-        <fieldset className="grid gap-4" disabled={save.isPending}>
-          <FormField {...field("name")} label={t("fields.name")} required />
-          <SelectField
-            {...field("type")}
-            label={registration("clientType")}
-            required
-          >
-            <option value="" disabled>
-              {t("clients.chooseType")}
+      <fieldset className="grid gap-4" disabled={save.isPending}>
+        <FormField {...field("name")} label={t("fields.name")} required />
+        <SelectField
+          {...field("type")}
+          label={registration("clientType")}
+          required
+        >
+          <option value="" disabled>
+            {t("clients.chooseType")}
+          </option>
+          {clientTypes.map((type) => (
+            <option key={type} value={type}>
+              {registration(`clientTypes.${type}.label`)}
             </option>
-            {clientTypes.map((type) => (
-              <option key={type} value={type}>
-                {registration(`clientTypes.${type}.label`)}
-              </option>
-            ))}
-          </SelectField>
-          {values.type === "business" ? (
+          ))}
+        </SelectField>
+        {values.type === "business" ? (
+          <FormField
+            {...field("businessNumber")}
+            label={registration("companyNumber")}
+            required
+          />
+        ) : null}
+        {values.type === "building" ? (
+          <div className="grid gap-4 sm:grid-cols-2">
             <FormField
-              {...field("businessNumber")}
-              label={registration("companyNumber")}
+              {...field("buildingName")}
+              label={registration("buildingName")}
               required
             />
-          ) : null}
-          {values.type === "building" ? (
-            <div className="grid gap-4 sm:grid-cols-2">
-              <FormField
-                {...field("buildingName")}
-                label={registration("buildingName")}
-                required
+            <FormField
+              {...field("unitCount")}
+              label={registration("unitCount")}
+              inputMode="numeric"
+              required
+            />
+          </div>
+        ) : null}
+        {!client && (
+          <>
+            <SelectField
+              {...field("maintenanceMode")}
+              label={registration("maintenanceMode")}
+              required
+            >
+              {maintenanceModes.map((mode) => (
+                <option key={mode} value={mode}>
+                  {registration(`maintenanceModes.${mode}.label`)}
+                </option>
+              ))}
+            </SelectField>
+            <fieldset className="grid gap-4 border-t border-slate-200 pt-3">
+              <legend className="pr-3 text-sm font-semibold">
+                {t("clients.admin")}
+              </legend>
+              <InvitationFields
+                field={field}
+                emailError={
+                  emailInUse && values.email.trim().toLowerCase() === attempted
+                    ? t("errors.emailInUse")
+                    : undefined
+                }
               />
-              <FormField
-                {...field("unitCount")}
-                label={registration("unitCount")}
-                inputMode="numeric"
-                required
-              />
-            </div>
-          ) : null}
-          {!client && (
-            <>
-              <SelectField
-                {...field("maintenanceMode")}
-                label={registration("maintenanceMode")}
-                required
-              >
-                {maintenanceModes.map((mode) => (
-                  <option key={mode} value={mode}>
-                    {registration(`maintenanceModes.${mode}.label`)}
-                  </option>
-                ))}
-              </SelectField>
-              <fieldset className="grid gap-4 border-t border-slate-200 pt-3">
-                <legend className="pr-3 text-sm font-semibold">
-                  {t("clients.admin")}
-                </legend>
-                <InvitationFields
-                  field={field}
-                  emailError={
-                    emailInUse &&
-                    values.email.trim().toLowerCase() === attempted
-                      ? t("errors.emailInUse")
-                      : undefined
-                  }
-                />
-              </fieldset>
-            </>
-          )}
-          {save.error && !emailInUse ? (
-            <p role="alert" className="text-sm text-red-700">
-              {t(client ? "errors.saveClient" : "errors.createClient")}
-            </p>
-          ) : null}
-        </fieldset>
+            </fieldset>
+          </>
+        )}
+        {save.error && !emailInUse ? (
+          <p role="alert" className="text-sm text-red-700">
+            {t(client ? "errors.saveClient" : "errors.createClient")}
+          </p>
+        ) : null}
+      </fieldset>
     </FormDialog>
   );
-}
+};
 
 export type ClientChange =
   | { type: "mode"; maintenanceMode: Client["maintenanceMode"] }
   | { type: "status"; status: Client["status"] };
 
-export function ClientChangeDialog({
+export const ClientChangeDialog = ({
   client,
   change,
   onClose,
@@ -157,7 +156,7 @@ export function ClientChangeDialog({
   client: Client;
   change: ClientChange;
   onClose: () => void;
-}) {
+}) => {
   const { t } = useTranslation("management");
   const { t: registration } = useTranslation("registration");
   const showToast = useToast();
@@ -234,4 +233,4 @@ export function ClientChangeDialog({
       }}
     />
   );
-}
+};

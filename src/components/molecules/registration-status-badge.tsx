@@ -9,13 +9,13 @@ const tones = {
   rejected: "danger",
 } as const;
 
-export function RegistrationStatusBadge({
+export const RegistrationStatusBadge = ({
   status,
 }: {
   status: RegistrationStatus;
-}) {
+}) => {
   const { t } = useTranslation("registration");
   return (
     <StatusBadge tone={tones[status]}>{t(`statuses.${status}`)}</StatusBadge>
   );
-}
+};

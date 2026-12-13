@@ -20,7 +20,7 @@ import { i18n } from "@/lib/i18n";
 
 const sessionKey = ["current-user"] as const;
 
-async function restoreSession() {
+const restoreSession = async () => {
   try {
     await restoreAccessToken();
     return await getCurrentUser();
@@ -31,9 +31,9 @@ async function restoreSession() {
     }
     throw error;
   }
-}
+};
 
-export function useAuthSession() {
+export const useAuthSession = () => {
   const queryClient = useQueryClient();
   const session = useQuery({
     queryKey: sessionKey,
@@ -57,11 +57,11 @@ export function useAuthSession() {
 
   useEffect(() => onSessionEnded(() => updateUser(null)), [updateUser]);
 
-  function getUser() {
+  const getUser = () => {
     return queryClient.getQueryData<CurrentUser | null>(sessionKey) ?? null;
-  }
+  };
 
-  async function signIn(credentials: Credentials) {
+  const signIn = async (credentials: Credentials) => {
     await login(credentials);
     try {
       const user = await getCurrentUser();
@@ -71,9 +71,9 @@ export function useAuthSession() {
       await logout().catch(endSession);
       throw error;
     }
-  }
+  };
 
-  async function saveProfile(profile: ProfileUpdate) {
+  const saveProfile = async (profile: ProfileUpdate) => {
     const previous = getUser();
     const user = await updateProfile(profile);
     if (previous?.userId === user.userId && getUser() === previous) {
@@ -81,7 +81,7 @@ export function useAuthSession() {
       await i18n.changeLanguage(user.language);
     }
     return user;
-  }
+  };
 
   return {
     user: session.data ?? null,
@@ -94,4 +94,4 @@ export function useAuthSession() {
     signOut: logout,
     saveProfile,
   };
-}
+};

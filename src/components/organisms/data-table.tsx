@@ -28,12 +28,12 @@ type DataTableProps<Row> = {
   };
 };
 
-function compareValues(
+const compareValues = (
   left: SortValue,
   right: SortValue,
   collator: Intl.Collator,
   sort: Sort,
-) {
+) => {
   if (left == null) return right == null ? 0 : 1;
   if (right == null) return -1;
   const order =
@@ -41,9 +41,9 @@ function compareValues(
       ? left - right
       : collator.compare(String(left), String(right));
   return sort.direction === "ascending" ? order : -order;
-}
+};
 
-export function DataTable<Row>({
+export const DataTable = <Row,>({
   columns,
   rows,
   getRowKey,
@@ -52,7 +52,7 @@ export function DataTable<Row>({
   emptyMessage,
   pageSize = 10,
   pagination,
-}: DataTableProps<Row>) {
+}: DataTableProps<Row>) => {
   const { t, i18n } = useTranslation("common");
   const [sort, setSort] = useState<Sort | null>(null);
   const [page, setPage] = useState(1);
@@ -80,7 +80,7 @@ export function DataTable<Row>({
     : orderedRows.slice(start, start + size);
   const changePage = pagination?.onPageChange ?? setPage;
 
-  function sortBy(column: string) {
+  const sortBy = (column: string) => {
     setSort((previous) => ({
       column,
       direction:
@@ -89,7 +89,7 @@ export function DataTable<Row>({
           : "ascending",
     }));
     changePage(1);
-  }
+  };
 
   return (
     <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
@@ -201,4 +201,4 @@ export function DataTable<Row>({
       )}
     </div>
   );
-}
+};

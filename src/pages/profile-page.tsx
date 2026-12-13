@@ -18,11 +18,11 @@ import {
 import { languages } from "@/lib/i18n";
 import { useFormValidation } from "@/lib/use-form-validation";
 
-function profileValues({ fullName, phone, language }: CurrentUser) {
+const profileValues = ({ fullName, phone, language }: CurrentUser) => {
   return { fullName, phone: phone ?? "", language };
-}
+};
 
-function ProfileDetails({ user }: { user: CurrentUser }) {
+const ProfileDetails = ({ user }: { user: CurrentUser }) => {
   const { t, i18n } = useTranslation("auth");
   const { t: common } = useTranslation("common");
   const { saveProfile } = useAuth();
@@ -114,9 +114,9 @@ function ProfileDetails({ user }: { user: CurrentUser }) {
       </form>
     </section>
   );
-}
+};
 
-function ProfilePassword() {
+const ProfilePassword = () => {
   const { t } = useTranslation("auth");
   const showToast = useToast();
   const { submit, pending, error } = useChangePassword();
@@ -174,9 +174,9 @@ function ProfilePassword() {
       </form>
     </section>
   );
-}
+};
 
-export function ProfilePage() {
+export const ProfilePage = () => {
   const { t } = useTranslation("auth");
   const { user } = useAuth();
   if (!user) return null;
@@ -192,4 +192,4 @@ export function ProfilePage() {
       </div>
     </div>
   );
-}
+};

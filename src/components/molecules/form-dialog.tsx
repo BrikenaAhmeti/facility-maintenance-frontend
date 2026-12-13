@@ -12,7 +12,7 @@ type FormDialogProps = PropsWithChildren<{
   onSubmit: () => void;
 }>;
 
-export function FormDialog({
+export const FormDialog = ({
   title,
   submitLabel,
   pending,
@@ -20,7 +20,7 @@ export function FormDialog({
   onClose,
   onSubmit,
   children,
-}: FormDialogProps) {
+}: FormDialogProps) => {
   const { t } = useTranslation("common");
   const formId = useId();
   return (
@@ -34,18 +34,27 @@ export function FormDialog({
           <Button variant="secondary" disabled={pending} onClick={onClose}>
             {t("dialog.cancel")}
           </Button>
-          <Button type="submit" form={formId} loading={pending} disabled={disabled}>
+          <Button
+            type="submit"
+            form={formId}
+            loading={pending}
+            disabled={disabled}
+          >
             {submitLabel}
           </Button>
         </>
       }
     >
-      <form id={formId} noValidate onSubmit={(event) => {
-        event.preventDefault();
-        if (!pending && !disabled) onSubmit();
-      }}>
+      <form
+        id={formId}
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!pending && !disabled) onSubmit();
+        }}
+      >
         {children}
       </form>
     </Dialog>
   );
-}
+};

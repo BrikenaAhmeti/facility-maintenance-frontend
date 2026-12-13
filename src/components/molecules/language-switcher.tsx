@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/atoms/button";
 import { languages } from "@/lib/i18n";
 
-export function LanguageSwitcher() {
+export const LanguageSwitcher = () => {
   const { t, i18n } = useTranslation("common");
 
   return (
@@ -30,4 +30,4 @@ export function LanguageSwitcher() {
       })}
     </div>
   );
-}
+};

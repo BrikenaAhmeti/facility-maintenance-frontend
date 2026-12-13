@@ -15,7 +15,7 @@ const statusTone = {
   deactivated: "neutral",
 } as const;
 
-export function PeopleTable({
+export const PeopleTable = ({
   caption,
   role,
   orgId,
@@ -27,7 +27,7 @@ export function PeopleTable({
   orgId?: string;
   showSkills?: boolean;
   actions?: (person: Person) => ReactNode;
-}) {
+}) => {
   const { t } = useTranslation("management");
   const [page, setPage] = useState(1);
   const users = usePeoplePage({ page, role, orgId });
@@ -95,4 +95,4 @@ export function PeopleTable({
       }
     />
   );
-}
+};

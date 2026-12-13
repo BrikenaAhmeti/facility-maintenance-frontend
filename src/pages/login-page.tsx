@@ -11,7 +11,7 @@ import { roleHomes } from "@/features/auth/roles";
 import { ApiError } from "@/lib/api-client";
 import { useFormValidation } from "@/lib/use-form-validation";
 
-function LoginLockout({ retryAt }: { retryAt: number }) {
+const LoginLockout = ({ retryAt }: { retryAt: number }) => {
   const { t } = useTranslation("auth");
   const [now, setNow] = useState(Date.now);
   const minutes = Math.max(0, Math.ceil((retryAt - now) / 60_000));
@@ -33,9 +33,9 @@ function LoginLockout({ retryAt }: { retryAt: number }) {
       {t("errors.lockedFor", { count: minutes })}
     </p>
   );
-}
+};
 
-export function LoginPage() {
+export const LoginPage = () => {
   const { t } = useTranslation("auth");
   const { t: registration } = useTranslation("registration");
   const navigate = useNavigate();
@@ -115,4 +115,4 @@ export function LoginPage() {
       </form>
     </>
   );
-}
+};

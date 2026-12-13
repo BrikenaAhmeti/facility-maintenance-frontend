@@ -38,18 +38,18 @@ declare module "i18next" {
   }
 }
 
-function getSupportedLanguage(language: string | null) {
+const getSupportedLanguage = (language: string | null) => {
   const code = language?.toLowerCase().split("-")[0];
   return languages.find((supportedLanguage) => supportedLanguage === code);
-}
+};
 
-function getSavedLanguage() {
+const getSavedLanguage = () => {
   try {
     return getSupportedLanguage(localStorage.getItem(languageStorageKey));
   } catch {
     return undefined;
   }
-}
+};
 
 const initialLanguage =
   getSavedLanguage() ??
@@ -71,7 +71,7 @@ void i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
-function updateLanguage() {
+const updateLanguage = () => {
   const language = i18n.resolvedLanguage ?? fallbackLanguage;
   document.documentElement.lang = language;
   document.title = i18n.t("appName");
@@ -81,7 +81,7 @@ function updateLanguage() {
   } catch {
     return;
   }
-}
+};
 
 i18n.on("languageChanged", updateLanguage);
 updateLanguage();

@@ -5,7 +5,7 @@ import {
   passwordMinLength,
 } from "@/features/auth/password-rules";
 
-export function PasswordRules({
+export const PasswordRules = ({
   id,
   password,
   confirmation,
@@ -13,7 +13,7 @@ export function PasswordRules({
   id: string;
   password: string;
   confirmation: string;
-}) {
+}) => {
   const { t } = useTranslation("auth");
   const { validLength, nonWhitespace } = checkPassword(password);
   const requirements = [
@@ -50,4 +50,4 @@ export function PasswordRules({
       ))}
     </ul>
   );
-}
+};

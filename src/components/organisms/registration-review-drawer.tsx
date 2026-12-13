@@ -17,7 +17,7 @@ import {
 import { ApiError } from "@/lib/api-client";
 import { useFormValidation } from "@/lib/use-form-validation";
 
-function Details({ registration }: { registration: Registration }) {
+const Details = ({ registration }: { registration: Registration }) => {
   const { t, i18n } = useTranslation("registration");
   const rows = [
     { label: t("details.organization"), value: registration.organizationName },
@@ -69,15 +69,15 @@ function Details({ registration }: { registration: Registration }) {
       )}
     </dl>
   );
-}
+};
 
-export function RegistrationReviewDrawer({
+export const RegistrationReviewDrawer = ({
   id,
   onClose,
 }: {
   id: string;
   onClose: () => void;
-}) {
+}) => {
   const { t } = useTranslation("registration");
   const showToast = useToast();
   const detail = useRegistrationDetail(id);
@@ -90,7 +90,7 @@ export function RegistrationReviewDrawer({
   const reasonId = useId();
   const { error: reasonError, ...reason } = field("reason");
 
-  async function decide(input: Parameters<typeof review.mutateAsync>[0]) {
+  const decide = async (input: Parameters<typeof review.mutateAsync>[0]) => {
     if (deciding.current) return;
     deciding.current = true;
     try {
@@ -107,7 +107,7 @@ export function RegistrationReviewDrawer({
     } finally {
       deciding.current = false;
     }
-  }
+  };
 
   return (
     <Dialog
@@ -215,4 +215,4 @@ export function RegistrationReviewDrawer({
       ) : null}
     </Dialog>
   );
-}
+};

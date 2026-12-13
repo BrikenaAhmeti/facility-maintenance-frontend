@@ -5,13 +5,13 @@ type SelectFieldProps = ComponentProps<"select"> & {
   error?: string;
 };
 
-export function SelectField({
+export const SelectField = ({
   label,
   error,
   id,
   children,
   ...props
-}: SelectFieldProps) {
+}: SelectFieldProps) => {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const errorId = inputId + "-error";
@@ -36,4 +36,4 @@ export function SelectField({
       ) : null}
     </div>
   );
-}
+};

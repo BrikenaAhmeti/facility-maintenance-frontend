@@ -8,14 +8,14 @@ import {
 import { useAuth } from "@/features/auth/auth-context";
 import { endSession } from "@/lib/api-client";
 
-export function useAuthAction<Values, Result>(
+export const useAuthAction = <Values, Result>(
   action: (values: Values) => Promise<Result>,
-) {
+) => {
   const running = useRef(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
-  async function submit(values: Values) {
+  const submit = async (values: Values) => {
     if (running.current) return { success: false, error: null } as const;
 
     running.current = true;
@@ -30,20 +30,20 @@ export function useAuthAction<Values, Result>(
       running.current = false;
       setPending(false);
     }
-  }
+  };
 
   return { submit, pending, error };
-}
+};
 
-export function useActivation() {
+export const useActivation = () => {
   return useAuthAction(activateAccount);
-}
+};
 
-export function useForgotPassword() {
+export const useForgotPassword = () => {
   return useAuthAction(requestPasswordReset);
-}
+};
 
-export function useResetPassword() {
+export const useResetPassword = () => {
   const { getUser, signOut } = useAuth();
   return useAuthAction(async (values: Parameters<typeof resetPassword>[0]) => {
     await resetPassword(values);
@@ -51,9 +51,9 @@ export function useResetPassword() {
       await signOut().catch(endSession);
     }
   });
-}
+};
 
-export function useChangePassword() {
+export const useChangePassword = () => {
   const { getUser, signOut } = useAuth();
   return useAuthAction(async (values: Parameters<typeof changePassword>[0]) => {
     const user = getUser();
@@ -62,4 +62,4 @@ export function useChangePassword() {
       await signOut().catch(endSession);
     }
   });
-}
+};

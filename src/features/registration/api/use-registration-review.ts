@@ -15,15 +15,15 @@ type RegistrationFilters = {
 type Review = { decision: "approve" } | { decision: "reject"; reason: string };
 const registrationsKey = ["registrations"] as const;
 
-function invalidResponse() {
+const invalidResponse = () => {
   return new ApiError(200, "INVALID_RESPONSE", i18n.t("api.invalidResponse"));
-}
+};
 
-export function useRegistrationPage({
+export const useRegistrationPage = ({
   status,
   page,
   pageSize,
-}: RegistrationFilters) {
+}: RegistrationFilters) => {
   return useQuery({
     queryKey: [...registrationsKey, "list", status, page, pageSize],
     queryFn: async ({ signal }) => {
@@ -41,14 +41,14 @@ export function useRegistrationPage({
       return response.data;
     },
   });
-}
+};
 
-export function usePendingRegistrationCount() {
+export const usePendingRegistrationCount = () => {
   return useRegistrationPage({ status: "pending", page: 1, pageSize: 1 }).data
     ?.meta.total;
-}
+};
 
-export function useRegistrationDetail(id: string) {
+export const useRegistrationDetail = (id: string) => {
   return useQuery({
     queryKey: [...registrationsKey, "detail", id],
     queryFn: async ({ signal }) => {
@@ -59,9 +59,9 @@ export function useRegistrationDetail(id: string) {
       return response.data;
     },
   });
-}
+};
 
-export function useReviewRegistration(id: string) {
+export const useReviewRegistration = (id: string) => {
   const queryClient = useQueryClient();
   const refresh = () =>
     queryClient.invalidateQueries({ queryKey: registrationsKey });
@@ -81,4 +81,4 @@ export function useReviewRegistration(id: string) {
         return refresh();
     },
   });
-}
+};

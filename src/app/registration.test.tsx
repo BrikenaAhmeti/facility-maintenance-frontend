@@ -75,9 +75,9 @@ it("submits a business registration and verifies its email, with errors on their
   await screen.findByRole("heading", { name: "Contact details" });
   expect(screen.queryByLabelText("Building name")).toBeNull();
 
-  function fill(label: string, value: string) {
+  const fill = (label: string, value: string) => {
     fireEvent.change(screen.getByLabelText(label), { target: { value } });
-  }
+  };
 
   fill("Full name", "Business Applicant");
   fill("Email", "existing@example.test");

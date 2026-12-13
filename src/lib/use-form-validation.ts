@@ -13,10 +13,13 @@ export type FormControl = {
   onBlur: () => void;
 };
 
-export function useFormValidation<
+export const useFormValidation = <
   Values extends Record<string, string>,
   Schema extends ZodType,
->(schema: Schema, initialValues: Values) {
+>(
+  schema: Schema,
+  initialValues: Values,
+) => {
   type Field = Extract<keyof Values, string>;
 
   const [values, setValues] = useState(initialValues);
@@ -24,7 +27,7 @@ export function useFormValidation<
   const [submitted, setSubmitted] = useState(false);
   const result = schema.safeParse(values);
 
-  function field(name: Field): FormControl {
+  const field = (name: Field): FormControl => {
     const issue = result.error?.issues.find(({ path }) => path[0] === name);
 
     return {
@@ -43,18 +46,18 @@ export function useFormValidation<
         setTouched((previous) => ({ ...previous, [name]: true }));
       },
     };
-  }
+  };
 
-  function validate() {
+  const validate = () => {
     setSubmitted(true);
     return result;
-  }
+  };
 
-  function reset(nextValues: Values) {
+  const reset = (nextValues: Values) => {
     setValues(nextValues);
     setTouched({});
     setSubmitted(false);
-  }
+  };
 
   return { values, field, validate, reset };
-}
+};

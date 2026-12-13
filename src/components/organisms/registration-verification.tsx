@@ -9,13 +9,13 @@ import { resendDelayMs } from "@/features/registration/registration-model";
 import { ApiError } from "@/lib/api-client";
 import { useFormValidation } from "@/lib/use-form-validation";
 
-export function RegistrationVerification({
+export const RegistrationVerification = ({
   requestId,
   resendAt = 0,
 }: {
   requestId: string;
   resendAt?: number;
-}) {
+}) => {
   const { t } = useTranslation("registration");
   const { submit, pending, error } = useRegistrationVerification(requestId);
   const { field, validate, reset } = useFormValidation(
@@ -69,7 +69,7 @@ export function RegistrationVerification({
     );
   }
 
-  async function resend() {
+  const resend = async () => {
     if (pending || seconds > 0) return;
     setLastAction("resend");
     setResent(false);
@@ -87,7 +87,7 @@ export function RegistrationVerification({
       setNow(time);
       setDeadline(result.error.retryAt ?? time + resendDelayMs);
     }
-  }
+  };
 
   return (
     <section className="mt-6 max-w-sm">
@@ -152,4 +152,4 @@ export function RegistrationVerification({
       </form>
     </section>
   );
-}
+};

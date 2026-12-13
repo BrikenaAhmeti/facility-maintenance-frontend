@@ -23,7 +23,7 @@ type PersonAction =
 const peopleKey = ["people"] as const;
 const invitationModeKey = ["client-invitation-mode"] as const;
 
-export function usePeoplePage(filters: PeopleFilters) {
+export const usePeoplePage = (filters: PeopleFilters) => {
   return useQuery({
     queryKey: [...peopleKey, filters],
     queryFn: async ({ signal }) => {
@@ -38,9 +38,9 @@ export function usePeoplePage(filters: PeopleFilters) {
       return parseApiResponse(peoplePageSchema, body);
     },
   });
-}
+};
 
-export function useInvitationMode(enabled: boolean) {
+export const useInvitationMode = (enabled: boolean) => {
   return useQuery({
     queryKey: invitationModeKey,
     queryFn: async () => {
@@ -52,9 +52,9 @@ export function useInvitationMode(enabled: boolean) {
     retry: false,
     refetchOnReconnect: false,
   });
-}
+};
 
-export function usePersonAction() {
+export const usePersonAction = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (action: PersonAction) => {
@@ -95,4 +95,4 @@ export function usePersonAction() {
       }
     },
   });
-}
+};

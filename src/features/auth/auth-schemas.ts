@@ -7,7 +7,7 @@ import {
 } from "@/features/auth/password-rules";
 import { languages } from "@/lib/i18n";
 
-function email(t: TFunction<"auth">) {
+const email = (t: TFunction<"auth">) => {
   return z
     .string()
     .trim()
@@ -17,9 +17,9 @@ function email(t: TFunction<"auth">) {
         .email(t("validation.emailInvalid"))
         .max(254, t("validation.emailInvalid")),
     );
-}
+};
 
-function newPasswords(t: TFunction<"auth">) {
+const newPasswords = (t: TFunction<"auth">) => {
   return {
     password: z.string().refine(
       (password) => {
@@ -33,9 +33,9 @@ function newPasswords(t: TFunction<"auth">) {
     ),
     confirmation: z.string().min(1, t("validation.confirmPassword")),
   };
-}
+};
 
-export function profileSchema(t: TFunction<"auth">) {
+export const profileSchema = (t: TFunction<"auth">) => {
   return z.object({
     fullName: z
       .string()
@@ -55,24 +55,24 @@ export function profileSchema(t: TFunction<"auth">) {
       .transform((phone) => phone || null),
     language: z.enum(languages, t("validation.language")),
   });
-}
+};
 
-export function invitationRecipientSchema(t: TFunction<"auth">) {
+export const invitationRecipientSchema = (t: TFunction<"auth">) => {
   return profileSchema(t).extend({
     email: email(t).transform((value) => value.toLowerCase()),
   });
-}
+};
 
-export function invitationDefaults(language?: string) {
+export const invitationDefaults = (language?: string) => {
   return {
     fullName: "",
     email: "",
     phone: "",
     language: language === "sq" ? "sq" : "en",
   };
-}
+};
 
-export function changePasswordSchema(t: TFunction<"auth">) {
+export const changePasswordSchema = (t: TFunction<"auth">) => {
   return z
     .object({
       currentPassword: z.string().min(1, t("validation.currentPassword")),
@@ -82,31 +82,31 @@ export function changePasswordSchema(t: TFunction<"auth">) {
       path: ["confirmation"],
       message: t("validation.passwordsMatch"),
     });
-}
+};
 
-function passwordsMatch(values: { password: string; confirmation: string }) {
+const passwordsMatch = (values: { password: string; confirmation: string }) => {
   return values.password === values.confirmation;
-}
+};
 
-export function loginSchema(t: TFunction<"auth">) {
+export const loginSchema = (t: TFunction<"auth">) => {
   return z.object({
     email: email(t),
     password: z.string().min(1, t("validation.passwordRequired")),
   });
-}
+};
 
-export function activationSchema(t: TFunction<"auth">) {
+export const activationSchema = (t: TFunction<"auth">) => {
   return z.object(newPasswords(t)).refine(passwordsMatch, {
     path: ["confirmation"],
     message: t("validation.passwordsMatch"),
   });
-}
+};
 
-export function forgotPasswordSchema(t: TFunction<"auth">) {
+export const forgotPasswordSchema = (t: TFunction<"auth">) => {
   return z.object({ email: email(t) });
-}
+};
 
-export function resetPasswordSchema(t: TFunction<"auth">) {
+export const resetPasswordSchema = (t: TFunction<"auth">) => {
   return z
     .object({
       email: email(t),
@@ -117,4 +117,4 @@ export function resetPasswordSchema(t: TFunction<"auth">) {
       path: ["confirmation"],
       message: t("validation.passwordsMatch"),
     });
-}
+};

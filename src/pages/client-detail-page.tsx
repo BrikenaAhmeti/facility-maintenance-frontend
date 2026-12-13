@@ -15,7 +15,7 @@ import { useClient } from "@/features/clients/api/use-clients";
 import { clientId, type Client } from "@/features/clients/client-model";
 import { ApiError } from "@/lib/api-client";
 
-function ClientDetails({ client }: { client: Client }) {
+const ClientDetails = ({ client }: { client: Client }) => {
   const { t } = useTranslation("management");
   const { t: registration } = useTranslation("registration");
   const [dialog, setDialog] = useState<"edit" | ClientChange | null>(null);
@@ -118,9 +118,9 @@ function ClientDetails({ client }: { client: Client }) {
       )}
     </>
   );
-}
+};
 
-function ClientRecord({ id }: { id: string }) {
+const ClientRecord = ({ id }: { id: string }) => {
   const { t } = useTranslation("management");
   const { t: common } = useTranslation("common");
   const client = useClient(id);
@@ -143,9 +143,9 @@ function ClientRecord({ id }: { id: string }) {
     );
   }
   return <ClientDetails client={client.data} />;
-}
+};
 
-export function ClientDetailPage() {
+export const ClientDetailPage = () => {
   const { t } = useTranslation("management");
   const { id } = useParams({ from: "/dashboard-layout/admin/clients/$id" });
   const valid = clientId.safeParse(id).success;
@@ -164,4 +164,4 @@ export function ClientDetailPage() {
       )}
     </div>
   );
-}
+};

@@ -16,7 +16,7 @@ const toneClasses = {
   error: "border-red-400 text-red-950",
 };
 
-export function ToastProvider({ children }: PropsWithChildren) {
+export const ToastProvider = ({ children }: PropsWithChildren) => {
   const { t } = useTranslation("common");
   const [toasts, setToasts] = useState<Toast[]>([]);
   const nextId = useRef(0);
@@ -78,4 +78,4 @@ export function ToastProvider({ children }: PropsWithChildren) {
       </div>
     </ToastContext.Provider>
   );
-}
+};

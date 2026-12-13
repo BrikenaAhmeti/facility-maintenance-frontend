@@ -6,7 +6,7 @@ import { useAuthAction } from "@/features/auth/api/use-auth-action";
 import { useAuth } from "@/features/auth/auth-context";
 import { authErrorMessage } from "@/features/auth/auth-error";
 
-export function UserMenu({ user }: { user: CurrentUser }) {
+export const UserMenu = ({ user }: { user: CurrentUser }) => {
   const { t } = useTranslation("auth");
   const { signOut } = useAuth();
   const { submit, error, pending } = useAuthAction(signOut);
@@ -48,4 +48,4 @@ export function UserMenu({ user }: { user: CurrentUser }) {
       </div>
     </details>
   );
-}
+};

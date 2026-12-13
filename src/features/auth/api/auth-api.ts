@@ -30,7 +30,7 @@ export type ProfileUpdate = Pick<
   "fullName" | "phone" | "language"
 >;
 
-function post<T>(path: string, body?: object) {
+const post = <T>(path: string, body?: object) => {
   return identityApi<T>(path, {
     auth: false,
     method: "POST",
@@ -39,25 +39,25 @@ function post<T>(path: string, body?: object) {
       body: JSON.stringify(body),
     }),
   });
-}
+};
 
-function patch<T>(path: string, body: object) {
+const patch = <T>(path: string, body: object) => {
   return identityApi<T>(path, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-}
+};
 
-function parseUser(body: unknown) {
+const parseUser = (body: unknown) => {
   const user = userSchema.safeParse(body);
   if (!user.success) {
     throw new ApiError(200, "INVALID_RESPONSE", i18n.t("api.invalidResponse"));
   }
   return user.data;
-}
+};
 
-export function login(credentials: Credentials) {
+export const login = (credentials: Credentials) => {
   return withSessionCookie(async () => {
     const body = await post<unknown>("auth/login", {
       ...credentials,
@@ -65,42 +65,42 @@ export function login(credentials: Credentials) {
     });
     setAccessToken(readAccessToken(body));
   });
-}
+};
 
-export function logout() {
+export const logout = () => {
   return withSessionCookie(async () => {
     await post<void>("auth/logout");
     endSession();
   });
-}
+};
 
-export async function getCurrentUser() {
+export const getCurrentUser = async () => {
   const body = await identityApi("users/me", {
     cache: "no-store",
     retryUnauthorized: false,
   });
   return parseUser(body);
-}
+};
 
-export async function updateProfile(profile: ProfileUpdate) {
+export const updateProfile = async (profile: ProfileUpdate) => {
   return parseUser(await patch("users/me", profile));
-}
+};
 
-export function changePassword(body: {
+export const changePassword = (body: {
   currentPassword: string;
   newPassword: string;
-}) {
+}) => {
   return patch<void>("users/me/password", body);
-}
+};
 
-export function activateAccount(body: { token: string; password: string }) {
+export const activateAccount = (body: { token: string; password: string }) => {
   return post<void>("auth/activate", body);
-}
+};
 
-export function requestPasswordReset(body: { email: string }) {
+export const requestPasswordReset = (body: { email: string }) => {
   return post<void>("auth/forgot-password", body);
-}
+};
 
-export function resetPassword(body: Credentials & { code: string }) {
+export const resetPassword = (body: Credentials & { code: string }) => {
   return post<void>("auth/reset-password", body);
-}
+};

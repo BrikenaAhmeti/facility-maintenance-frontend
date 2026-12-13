@@ -6,13 +6,13 @@ type FormFieldProps = ComponentProps<typeof Input> & {
   error?: string;
 };
 
-export function FormField({
+export const FormField = ({
   label,
   error,
   id,
   "aria-describedby": describedBy,
   ...inputProps
-}: FormFieldProps) {
+}: FormFieldProps) => {
   const generatedId = useId();
   const inputId = id ?? generatedId;
   const errorId = `${inputId}-error`;
@@ -38,4 +38,4 @@ export function FormField({
       )}
     </div>
   );
-}
+};

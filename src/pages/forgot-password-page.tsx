@@ -8,7 +8,7 @@ import { authErrorMessage } from "@/features/auth/auth-error";
 import { forgotPasswordSchema } from "@/features/auth/auth-schemas";
 import { useFormValidation } from "@/lib/use-form-validation";
 
-export function ForgotPasswordPage() {
+export const ForgotPasswordPage = () => {
   const { t } = useTranslation("auth");
   const navigate = useNavigate();
   const showToast = useToast();
@@ -60,4 +60,4 @@ export function ForgotPasswordPage() {
       </Link>
     </>
   );
-}
+};

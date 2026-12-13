@@ -35,7 +35,7 @@ type ChoiceField = Pick<
   "name" | "value" | "onChange" | "onBlur"
 > & { error?: string };
 
-function ChoiceCards({
+const ChoiceCards = ({
   label,
   choices,
   field,
@@ -43,7 +43,7 @@ function ChoiceCards({
   label: string;
   choices: Choice[];
   field: ChoiceField;
-}) {
+}) => {
   const errorId = useId();
   return (
     <fieldset
@@ -86,15 +86,15 @@ function ChoiceCards({
       ) : null}
     </fieldset>
   );
-}
+};
 
-function RegistrationChoices({
+const RegistrationChoices = ({
   initial,
   onContinue,
 }: {
   initial: RegistrationSetup | null;
   onContinue: (setup: RegistrationSetup) => void;
-}) {
+}) => {
   const { t } = useTranslation("registration");
   const { field, validate } = useFormValidation(
     registrationSetupSchema(t),
@@ -145,9 +145,9 @@ function RegistrationChoices({
       </form>
     </section>
   );
-}
+};
 
-function RegistrationContact({
+const RegistrationContact = ({
   setup,
   initial,
   onBack,
@@ -157,7 +157,7 @@ function RegistrationContact({
   initial: Contact;
   onBack: (values: Contact) => void;
   onSubmitted: (id: string, resendAt: number) => Promise<void>;
-}) {
+}) => {
   const { t } = useTranslation("registration");
   const { submit, pending, error } = useRegistrationSubmission();
   const { values, field, validate } = useFormValidation(
@@ -260,9 +260,9 @@ function RegistrationContact({
       </form>
     </section>
   );
-}
+};
 
-export function RegisterPage() {
+export const RegisterPage = () => {
   const { requestId } = useSearch({ from: "/registration-layout/register" });
   const navigate = useNavigate({ from: "/register" });
   const [setup, setSetup] = useState<RegistrationSetup | null>(null);
@@ -307,9 +307,9 @@ export function RegisterPage() {
       }}
     />
   );
-}
+};
 
-export function VerifyEmailPage() {
+export const VerifyEmailPage = () => {
   const { t } = useTranslation("registration");
   const { requestId } = useSearch({
     from: "/registration-layout/verify-email",
@@ -332,4 +332,4 @@ export function VerifyEmailPage() {
       </Link>
     </section>
   );
-}
+};

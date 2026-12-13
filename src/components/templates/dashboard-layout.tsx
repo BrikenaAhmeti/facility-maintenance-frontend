@@ -9,7 +9,7 @@ import { roleHomes, roleLabels } from "@/features/auth/roles";
 const navigationLink =
   "block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-700 data-[status=active]:bg-blue-50 data-[status=active]:text-blue-800";
 
-export function DashboardLayout({ user }: { user: CurrentUser }) {
+export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
   const { t } = useTranslation("common");
   const { t: management } = useTranslation("management");
   const home = roleHomes[user.role];
@@ -57,4 +57,4 @@ export function DashboardLayout({ user }: { user: CurrentUser }) {
       </div>
     </div>
   );
-}
+};

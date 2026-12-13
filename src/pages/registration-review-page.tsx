@@ -18,7 +18,7 @@ import {
 
 const pageSize = 10;
 
-export function RegistrationReviewPage() {
+export const RegistrationReviewPage = () => {
   const { t, i18n } = useTranslation("registration");
   const { status, page } = useSearch({
     from: "/dashboard-layout/admin/registrations",
@@ -138,4 +138,4 @@ export function RegistrationReviewPage() {
       ) : null}
     </section>
   );
-}
+};

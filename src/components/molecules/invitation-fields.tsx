@@ -4,13 +4,13 @@ import { SelectField } from "@/components/molecules/select-field";
 import { languages } from "@/lib/i18n";
 import type { FormControl } from "@/lib/use-form-validation";
 
-export function InvitationFields({
+export const InvitationFields = ({
   field,
   emailError,
 }: {
   field: (name: "fullName" | "email" | "phone" | "language") => FormControl;
   emailError?: string;
-}) {
+}) => {
   const { t } = useTranslation("auth");
   const { t: common } = useTranslation("common");
   const email = field("email");
@@ -45,4 +45,4 @@ export function InvitationFields({
       </SelectField>
     </>
   );
-}
+};

@@ -18,7 +18,7 @@ type DialogProps = PropsWithChildren<{
   onClose: () => void;
 }>;
 
-export function Dialog({
+export const Dialog = ({
   open,
   title,
   description,
@@ -27,7 +27,7 @@ export function Dialog({
   placement = "center",
   onClose,
   children,
-}: DialogProps) {
+}: DialogProps) => {
   const { t } = useTranslation("common");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closing = useRef(false);
@@ -87,4 +87,4 @@ export function Dialog({
       </div>
     </dialog>
   );
-}
+};

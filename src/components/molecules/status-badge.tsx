@@ -10,7 +10,10 @@ const toneClasses = {
 
 type StatusBadgeProps = PropsWithChildren<{ tone?: keyof typeof toneClasses }>;
 
-export function StatusBadge({ tone = "neutral", children }: StatusBadgeProps) {
+export const StatusBadge = ({
+  tone = "neutral",
+  children,
+}: StatusBadgeProps) => {
   return (
     <span
       className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${toneClasses[tone]}`}
@@ -18,4 +21,4 @@ export function StatusBadge({ tone = "neutral", children }: StatusBadgeProps) {
       {children}
     </span>
   );
-}
+};

@@ -5,8 +5,8 @@ export const AuthContext = createContext<ReturnType<
   typeof useAuthSession
 > | null>(null);
 
-export function useAuth() {
+export const useAuth = () => {
   const auth = useContext(AuthContext);
   if (!auth) throw new Error("useAuth requires AuthProvider");
   return auth;
-}
+};

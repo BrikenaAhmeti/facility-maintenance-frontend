@@ -44,23 +44,23 @@ let session: Session = { accessToken: null, revision: 0 };
 let cookieRequests: Promise<unknown> = Promise.resolve();
 const sessionEnded = new Set<() => void>();
 
-export function setAccessToken(accessToken: string | null) {
+export const setAccessToken = (accessToken: string | null) => {
   session = { accessToken, subject: tokenSubject(accessToken), revision: 0 };
-}
+};
 
-export function endSession() {
+export const endSession = () => {
   setAccessToken(null);
   for (const listener of sessionEnded) listener();
-}
+};
 
-export function onSessionEnded(listener: () => void) {
+export const onSessionEnded = (listener: () => void) => {
   sessionEnded.add(listener);
   return () => {
     sessionEnded.delete(listener);
   };
-}
+};
 
-export function withSessionCookie<T>(operation: () => Promise<T>) {
+export const withSessionCookie = <T>(operation: () => Promise<T>) => {
   const request = cookieRequests.then(
     () =>
       navigator.locks?.request("facility-maintenance.session", operation) ??
@@ -68,9 +68,9 @@ export function withSessionCookie<T>(operation: () => Promise<T>) {
   );
   cookieRequests = request.catch(() => undefined);
   return request;
-}
+};
 
-export function readAccessToken(body: unknown) {
+export const readAccessToken = (body: unknown) => {
   if (
     typeof body === "object" &&
     body !== null &&
@@ -81,11 +81,11 @@ export function readAccessToken(body: unknown) {
     return body.accessToken.trim();
   }
   throw new ApiError(200, "INVALID_RESPONSE", i18n.t("api.invalidResponse"));
-}
+};
 
-function tokenClaims(
+const tokenClaims = (
   token: string | null,
-): Record<string, unknown> | undefined {
+): Record<string, unknown> | undefined => {
   const payload = token?.split(".")[1];
   if (!payload) return;
 
@@ -103,19 +103,23 @@ function tokenClaims(
   } catch {
     return;
   }
-}
+};
 
-function tokenSubject(token: string | null) {
+const tokenSubject = (token: string | null) => {
   const subject = tokenClaims(token)?.sub;
   return typeof subject === "string" ? subject : undefined;
-}
+};
 
-export function sessionMaintenanceMode() {
+export const sessionMaintenanceMode = () => {
   const mode = tokenClaims(session.accessToken)?.mode;
   return mode === "self" || mode === "managed" ? mode : null;
-}
+};
 
-function createRequest(service: Service, path: string, options: RequestInit) {
+const createRequest = (
+  service: Service,
+  path: string,
+  options: RequestInit,
+) => {
   const fallback = import.meta.env.DEV
     ? serviceRoutes[service].path
     : import.meta.env.VITE_API_URL?.trim() || apiPrefix;
@@ -125,9 +129,9 @@ function createRequest(service: Service, path: string, options: RequestInit) {
     window.location.origin,
   );
   return new Request(url, { ...options, credentials: "include" });
-}
+};
 
-function retryDeadline(headers: Headers) {
+const retryDeadline = (headers: Headers) => {
   const value = headers.get("Retry-After");
   if (!value) return;
 
@@ -135,9 +139,9 @@ function retryDeadline(headers: Headers) {
     ? Date.now() + Number(value) * 1_000
     : Date.parse(value);
   return Number.isSafeInteger(deadline) ? deadline : undefined;
-}
+};
 
-async function sendRequest<T>(request: Request): Promise<T> {
+const sendRequest = async <T>(request: Request): Promise<T> => {
   request.headers.set(
     "Accept-Language",
     i18n.resolvedLanguage ?? i18n.language,
@@ -182,9 +186,9 @@ async function sendRequest<T>(request: Request): Promise<T> {
   }
 
   return body as T;
-}
+};
 
-function refreshSession(current: Session) {
+const refreshSession = (current: Session) => {
   current.refresh ??= withSessionCookie(async () => {
     if (current !== session) return;
 
@@ -221,13 +225,13 @@ function refreshSession(current: Session) {
       current.refresh = undefined;
     });
   return current.refresh;
-}
+};
 
-export function restoreAccessToken() {
+export const restoreAccessToken = () => {
   return refreshSession(session);
-}
+};
 
-function waitForRefresh(current: Session, signal: AbortSignal) {
+const waitForRefresh = (current: Session, signal: AbortSignal) => {
   signal.throwIfAborted();
   const refresh = refreshSession(current);
 
@@ -238,17 +242,17 @@ function waitForRefresh(current: Session, signal: AbortSignal) {
       signal.removeEventListener("abort", abort);
     });
   });
-}
+};
 
-function createApiClient(service: Service) {
-  return async function request<T = unknown>(
+const createApiClient = (service: Service) => {
+  const request = async <T = unknown>(
     path: string,
     {
       auth = true,
       retryUnauthorized = true,
       ...options
     }: ApiRequestOptions = {},
-  ): Promise<T> {
+  ): Promise<T> => {
     const current = session;
     const { accessToken, revision } = current;
     const request = createRequest(service, path, options);
@@ -285,18 +289,19 @@ function createApiClient(service: Service) {
         void retry.body?.cancel().catch(() => undefined);
     }
   };
-}
+  return request;
+};
 
 export const identityApi = createApiClient("identity");
 export const propertyApi = createApiClient("property");
 export const maintenanceApi = createApiClient("maintenance");
 export const notificationsApi = createApiClient("notifications");
 
-export function identityJson(
+export const identityJson = (
   path: string,
   method: "POST" | "PATCH",
   body?: object,
-) {
+) => {
   return identityApi(path, {
     method,
     ...(body && {
@@ -304,13 +309,13 @@ export function identityJson(
       body: JSON.stringify(body),
     }),
   });
-}
+};
 
-export function parseApiResponse<T>(
+export const parseApiResponse = <T>(
   schema: ZodType<T>,
   body: unknown,
   status = 200,
-) {
+) => {
   const result = schema.safeParse(body);
   if (!result.success) {
     throw new ApiError(
@@ -320,4 +325,4 @@ export function parseApiResponse<T>(
     );
   }
   return result.data;
-}
+};

@@ -8,15 +8,15 @@ const priorityTones = {
   urgent: "danger",
 } as const;
 
-export function PriorityBadge({
+export const PriorityBadge = ({
   priority,
 }: {
   priority: keyof typeof priorityTones;
-}) {
+}) => {
   const { t } = useTranslation("common");
   return (
     <StatusBadge tone={priorityTones[priority]}>
       {t(`priority.${priority}`)}
     </StatusBadge>
   );
-}
+};

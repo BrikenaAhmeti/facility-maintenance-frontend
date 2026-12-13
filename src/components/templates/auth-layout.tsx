@@ -2,7 +2,7 @@ import { Outlet } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "@/components/molecules/language-switcher";
 
-export function AuthLayout({ wide = false }: { wide?: boolean } = {}) {
+export const AuthLayout = ({ wide = false }: { wide?: boolean } = {}) => {
   const { t } = useTranslation("common");
 
   return (
@@ -21,4 +21,4 @@ export function AuthLayout({ wide = false }: { wide?: boolean } = {}) {
       </div>
     </main>
   );
-}
+};

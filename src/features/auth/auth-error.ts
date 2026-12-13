@@ -13,11 +13,11 @@ const errorKeys = {
   NETWORK_ERROR: "errors.network",
 } as const satisfies Record<string, ParseKeys<"auth">>;
 
-export function authErrorMessage(
+export const authErrorMessage = (
   t: TFunction<"auth">,
   error: unknown,
   fallback: ParseKeys<"auth">,
-) {
+) => {
   if (error instanceof ApiError && Object.hasOwn(errorKeys, error.code)) {
     return t(errorKeys[error.code as keyof typeof errorKeys]);
   }
@@ -25,4 +25,4 @@ export function authErrorMessage(
     return t("errors.rateLimited");
   }
   return t(fallback);
-}
+};

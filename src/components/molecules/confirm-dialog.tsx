@@ -15,7 +15,7 @@ type ConfirmDialogProps = {
   onConfirm: () => void;
 };
 
-export function ConfirmDialog({
+export const ConfirmDialog = ({
   open,
   title,
   description,
@@ -25,7 +25,7 @@ export function ConfirmDialog({
   error,
   onCancel,
   onConfirm,
-}: ConfirmDialogProps) {
+}: ConfirmDialogProps) => {
   const { t } = useTranslation("common");
 
   return (
@@ -57,4 +57,4 @@ export function ConfirmDialog({
       ) : null}
     </Dialog>
   );
-}
+};

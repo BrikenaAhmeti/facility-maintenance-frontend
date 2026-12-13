@@ -8,13 +8,13 @@ type FieldProps = Pick<
   "name" | "onChange" | "onBlur" | "error"
 > & { value: string };
 
-export function NewPasswordFields({
+export const NewPasswordFields = ({
   password,
   confirmation,
 }: {
   password: FieldProps;
   confirmation: FieldProps;
-}) {
+}) => {
   const { t } = useTranslation("auth");
   const rulesId = useId();
   return (
@@ -41,4 +41,4 @@ export function NewPasswordFields({
       />
     </>
   );
-}
+};

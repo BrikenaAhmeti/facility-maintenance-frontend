@@ -17,7 +17,7 @@ type ClientAction =
 
 const clientsKey = ["clients"] as const;
 
-export function useClientPage(page: number, search: string) {
+export const useClientPage = (page: number, search: string) => {
   return useQuery({
     queryKey: [...clientsKey, "list", page, search],
     queryFn: async ({ signal }) => {
@@ -32,9 +32,9 @@ export function useClientPage(page: number, search: string) {
       return parseApiResponse(clientPageSchema, body);
     },
   });
-}
+};
 
-export function useClient(id: string) {
+export const useClient = (id: string) => {
   return useQuery({
     queryKey: [...clientsKey, "detail", id],
     queryFn: async ({ signal }) => {
@@ -42,9 +42,9 @@ export function useClient(id: string) {
       return parseApiResponse(clientSchema, body);
     },
   });
-}
+};
 
-export function useClientAction() {
+export const useClientAction = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (action: ClientAction) => {
@@ -66,4 +66,4 @@ export function useClientAction() {
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: clientsKey }),
   });
-}
+};

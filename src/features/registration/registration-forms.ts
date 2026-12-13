@@ -6,25 +6,25 @@ import {
   type Registration,
 } from "./registration-model";
 
-export function registrationSetupSchema(t: TFunction<"registration">) {
+export const registrationSetupSchema = (t: TFunction<"registration">) => {
   return z.object({
     organizationType: z.enum(clientTypes, t("validation.clientType")),
     maintenanceMode: z.enum(maintenanceModes, t("validation.maintenanceMode")),
   });
-}
+};
 
 export type RegistrationSetup = z.output<
   ReturnType<typeof registrationSetupSchema>
 >;
 
-function validLength(value: string, max: number) {
+const validLength = (value: string, max: number) => {
   return value.length > 0 && Array.from(value).length <= max;
-}
+};
 
-export function registrationContactSchema(
+export const registrationContactSchema = (
   t: TFunction<"registration">,
   type: Registration["organizationType"],
-) {
+) => {
   const business = type === "business";
   const building = type === "building";
 
@@ -96,19 +96,19 @@ export function registrationContactSchema(
         ...(building && { buildingName, unitCount: Number(unitCount) }),
       }),
     );
-}
+};
 
-export function verificationCodeSchema(t: TFunction<"registration">) {
+export const verificationCodeSchema = (t: TFunction<"registration">) => {
   return z.object({
     code: z.string().regex(/^[0-9]{6}$/, t("validation.code")),
   });
-}
+};
 
-export function rejectionSchema(t: TFunction<"registration">) {
+export const rejectionSchema = (t: TFunction<"registration">) => {
   return z.object({
     reason: z
       .string()
       .trim()
       .refine((value) => validLength(value, 1000), t("validation.reason")),
   });
-}
+};

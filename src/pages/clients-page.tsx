@@ -15,7 +15,7 @@ import { clientSearchSchema } from "@/features/clients/client-forms";
 import type { Client } from "@/features/clients/client-model";
 import { useFormValidation } from "@/lib/use-form-validation";
 
-export function ClientsPage() {
+export const ClientsPage = () => {
   const { t } = useTranslation("management");
   const { t: registration } = useTranslation("registration");
   const navigate = useNavigate({ from: "/admin/clients" });
@@ -125,4 +125,4 @@ export function ClientsPage() {
       )}
     </section>
   );
-}
+};

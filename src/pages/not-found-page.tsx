@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/auth-context";
 import { roleHomes } from "@/features/auth/roles";
 
-export function NotFoundPage() {
+export const NotFoundPage = () => {
   const { t } = useTranslation(["common", "auth"]);
   const { user } = useAuth();
 
@@ -22,4 +22,4 @@ export function NotFoundPage() {
       </div>
     </main>
   );
-}
+};

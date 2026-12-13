@@ -24,7 +24,7 @@ import {
 import { ApiError } from "@/lib/api-client";
 import { useFormValidation } from "@/lib/use-form-validation";
 
-export function InvitePersonDialog({
+export const InvitePersonDialog = ({
   teamRole,
   onClose,
   onInvited,
@@ -32,7 +32,7 @@ export function InvitePersonDialog({
   teamRole?: (typeof teamRoles)[number];
   onClose: () => void;
   onInvited: (role: PersonRole) => void;
-}) {
+}) => {
   const { t, i18n } = useTranslation("management");
   const { t: auth } = useTranslation("auth");
   const showToast = useToast();
@@ -71,13 +71,16 @@ export function InvitePersonDialog({
       onSubmit={() => {
         const result = validate();
         if (!result.success) return;
-        invite.mutate({ type: "invite", body: result.data }, {
-          onSuccess: () => {
-            onInvited(result.data.role);
-            onClose();
-            showToast({ message: t("people.invited"), tone: "success" });
+        invite.mutate(
+          { type: "invite", body: result.data },
+          {
+            onSuccess: () => {
+              onInvited(result.data.role);
+              onClose();
+              showToast({ message: t("people.invited"), tone: "success" });
+            },
           },
-        });
+        );
       }}
     >
       {checkingMode && (
@@ -91,49 +94,49 @@ export function InvitePersonDialog({
           onRetry={() => void mode.refetch()}
         />
       ) : (
-          <fieldset
-            className="grid gap-4"
-            disabled={checkingMode || invite.isPending}
+        <fieldset
+          className="grid gap-4"
+          disabled={checkingMode || invite.isPending}
+        >
+          <InvitationFields
+            field={field}
+            emailError={
+              emailInUse && values.email.trim().toLowerCase() === attempted
+                ? t("errors.emailInUse")
+                : undefined
+            }
+          />
+          <SelectField
+            {...field("role")}
+            label={t("fields.role")}
+            value={
+              options.some((role) => role === values.role) ? values.role : ""
+            }
+            required
           >
-            <InvitationFields
-              field={field}
-              emailError={
-                emailInUse && values.email.trim().toLowerCase() === attempted
-                  ? t("errors.emailInUse")
-                  : undefined
-              }
-            />
-            <SelectField
-              {...field("role")}
-              label={t("fields.role")}
-              value={
-                options.some((role) => role === values.role) ? values.role : ""
-              }
-              required
-            >
-              <option value="" disabled>
-                {t("people.chooseRole")}
+            <option value="" disabled>
+              {t("people.chooseRole")}
+            </option>
+            {options.map((role) => (
+              <option key={role} value={role}>
+                {t(`roles.${role}`)}
               </option>
-              {options.map((role) => (
-                <option key={role} value={role}>
-                  {t(`roles.${role}`)}
-                </option>
-              ))}
-            </SelectField>
-            {error && !emailInUse ? (
-              <p role="alert" className="text-sm text-red-700">
-                {t(
-                  error instanceof ApiError && error.statusCode === 403
-                    ? "errors.role"
-                    : "errors.invite",
-                )}
-              </p>
-            ) : null}
-          </fieldset>
+            ))}
+          </SelectField>
+          {error && !emailInUse ? (
+            <p role="alert" className="text-sm text-red-700">
+              {t(
+                error instanceof ApiError && error.statusCode === 403
+                  ? "errors.role"
+                  : "errors.invite",
+              )}
+            </p>
+          ) : null}
+        </fieldset>
       )}
     </FormDialog>
   );
-}
+};
 
 const skillsSchema = z.object({
   skills: z.string().transform((value) =>
@@ -144,13 +147,13 @@ const skillsSchema = z.object({
   ),
 });
 
-export function SkillsDialog({
+export const SkillsDialog = ({
   person,
   onClose,
 }: {
   person: Person;
   onClose: () => void;
-}) {
+}) => {
   const { t } = useTranslation("management");
   const showToast = useToast();
   const inputId = useId();
@@ -174,12 +177,15 @@ export function SkillsDialog({
           onClose();
           return;
         }
-        save.mutate({ type: "skills", id: person.userId, skills: result.data.skills }, {
-          onSuccess: () => {
-            onClose();
-            showToast({ message: t("people.skillsSaved"), tone: "success" });
+        save.mutate(
+          { type: "skills", id: person.userId, skills: result.data.skills },
+          {
+            onSuccess: () => {
+              onClose();
+              showToast({ message: t("people.skillsSaved"), tone: "success" });
+            },
           },
-        });
+        );
       }}
     >
       <div className="grid gap-2">
@@ -205,15 +211,15 @@ export function SkillsDialog({
       </div>
     </FormDialog>
   );
-}
+};
 
-export function DeactivatePersonDialog({
+export const DeactivatePersonDialog = ({
   person,
   onClose,
 }: {
   person: Person;
   onClose: () => void;
-}) {
+}) => {
   const { t } = useTranslation("management");
   const showToast = useToast();
   const deactivate = usePersonAction();
@@ -242,4 +248,4 @@ export function DeactivatePersonDialog({
       }}
     />
   );
-}
+};

@@ -51,9 +51,9 @@ export type RegistrationStatus = z.output<typeof registrationStatus>;
 export const maxRegistrationPage = 2_147_483_647;
 export const resendDelayMs = 60_000;
 
-export function formatRegistrationDate(value: string, locale?: string) {
+export const formatRegistrationDate = (value: string, locale?: string) => {
   return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
     timeStyle: "short",
   }).format(new Date(value));
-}
+};

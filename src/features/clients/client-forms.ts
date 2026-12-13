@@ -11,7 +11,7 @@ import {
   maintenanceModes,
 } from "@/features/registration/registration-model";
 
-export function clientFormValues(client?: Client) {
+export const clientFormValues = (client?: Client) => {
   return {
     name: client?.name ?? "",
     type: client?.type ?? "",
@@ -20,7 +20,7 @@ export function clientFormValues(client?: Client) {
     unitCount: String(client?.unitCount ?? ""),
     maintenanceMode: client?.maintenanceMode ?? "managed",
   };
-}
+};
 
 type Details = Omit<
   ReturnType<typeof clientFormValues>,
@@ -28,10 +28,10 @@ type Details = Omit<
 > &
   Pick<Client, "type">;
 
-function detailsBody(
+const detailsBody = (
   { name, type, businessNumber, buildingName, unitCount }: Details,
   client?: Client,
-): ClientDetails {
+): ClientDetails => {
   const original = clientFormValues(client);
   return {
     name,
@@ -43,14 +43,14 @@ function detailsBody(
     ...(type === "building" &&
       unitCount !== original.unitCount && { unitCount: Number(unitCount) }),
   };
-}
+};
 
-export function clientFormSchema(
+export const clientFormSchema = (
   t: TFunction<"management">,
   registration: TFunction<"registration">,
   auth: TFunction<"auth">,
   client?: Client,
-) {
+) => {
   const original = clientFormValues(client);
   const details = z.object({
     name: z
@@ -65,7 +65,7 @@ export function clientFormSchema(
     buildingName: z.string().trim(),
     unitCount: z.string().trim(),
   });
-  function validateDetails(values: Details, ctx: z.RefinementCtx) {
+  const validateDetails = (values: Details, ctx: z.RefinementCtx) => {
     const { type, businessNumber, buildingName, unitCount } = values;
     if (
       type === "business" &&
@@ -104,7 +104,7 @@ export function clientFormSchema(
         });
       }
     }
-  }
+  };
   if (client)
     return details.superRefine(validateDetails).transform((values) => ({
       type: "details" as const,
@@ -131,10 +131,10 @@ export function clientFormSchema(
         } satisfies CreateClient,
       }),
     );
-}
+};
 
-export function clientSearchSchema(t: TFunction<"management">) {
+export const clientSearchSchema = (t: TFunction<"management">) => {
   return z.object({
     search: z.string().trim().max(254, t("validation.search")),
   });
-}
+};

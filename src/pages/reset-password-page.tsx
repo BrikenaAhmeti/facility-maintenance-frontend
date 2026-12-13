@@ -9,7 +9,7 @@ import { authErrorMessage } from "@/features/auth/auth-error";
 import { resetPasswordSchema } from "@/features/auth/auth-schemas";
 import { useFormValidation } from "@/lib/use-form-validation";
 
-export function ResetPasswordPage() {
+export const ResetPasswordPage = () => {
   const { t } = useTranslation("auth");
   const navigate = useNavigate();
   const showToast = useToast();
@@ -77,4 +77,4 @@ export function ResetPasswordPage() {
       </Link>
     </>
   );
-}
+};

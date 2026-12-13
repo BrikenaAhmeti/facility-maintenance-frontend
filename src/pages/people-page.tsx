@@ -15,7 +15,7 @@ import { ApiError } from "@/lib/api-client";
 type DialogSelection =
   { type: "invite" } | { type: "skills" | "deactivate"; person: Person };
 
-function PeoplePage({ team }: { team: boolean }) {
+const PeoplePage = ({ team }: { team: boolean }) => {
   const { t } = useTranslation("management");
   const showToast = useToast();
   const [role, setRole] = useState<(typeof teamRoles)[number]>("dispatcher");
@@ -24,7 +24,7 @@ function PeoplePage({ team }: { team: boolean }) {
   const title = t(team ? "people.team" : "people.users");
   const close = () => setDialog(null);
 
-  function actions(person: Person) {
+  const actions = (person: Person) => {
     const canManage =
       team ||
       person.role === "client_user" ||
@@ -85,7 +85,7 @@ function PeoplePage({ team }: { team: boolean }) {
         ) : null}
       </div>
     );
-  }
+  };
 
   return (
     <section className="space-y-5">
@@ -146,12 +146,12 @@ function PeoplePage({ team }: { team: boolean }) {
       )}
     </section>
   );
-}
+};
 
-export function TeamPage() {
+export const TeamPage = () => {
   return <PeoplePage team />;
-}
+};
 
-export function ClientUsersPage() {
+export const ClientUsersPage = () => {
   return <PeoplePage team={false} />;
-}
+};
