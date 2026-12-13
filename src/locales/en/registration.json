@@ -1,0 +1,112 @@
+{
+  "clientType": "Client type",
+  "maintenanceMode": "Maintenance mode",
+  "fullName": "Full name",
+  "email": "Email",
+  "phone": "Phone number",
+  "companyName": "Company name",
+  "companyNumber": "Company number",
+  "buildingName": "Building name",
+  "unitCount": "Number of units",
+  "signIn": "Go to sign in",
+  "retry": "Try again",
+  "clientTypes": {
+    "private": {
+      "label": "Private client",
+      "description": "Register as an individual."
+    },
+    "building": {
+      "label": "Building",
+      "description": "Register a building with multiple units."
+    },
+    "business": {
+      "label": "Business",
+      "description": "Register a company or organization."
+    }
+  },
+  "maintenanceModes": {
+    "managed": {
+      "label": "Managed",
+      "description": "The maintenance team coordinates the work."
+    },
+    "self": {
+      "label": "Self-managed",
+      "description": "You coordinate your own maintenance."
+    }
+  },
+  "statuses": {
+    "pending_verification": "Awaiting email verification",
+    "pending": "Pending review",
+    "approved": "Approved",
+    "rejected": "Rejected"
+  },
+  "wizard": {
+    "title": "Request an account",
+    "contact": "Contact details",
+    "continue": "Continue",
+    "back": "Back",
+    "sendCode": "Send verification code"
+  },
+  "verify": {
+    "title": "Verify your email",
+    "instructions": "Enter the six-digit code from your verification email.",
+    "code": "Verification code",
+    "submit": "Verify email",
+    "resend": "Resend code",
+    "resendIn_one": "Resend in {{count}} second",
+    "resendIn_other": "Resend in {{count}} seconds",
+    "resent": "A new verification code was sent."
+  },
+  "done": {
+    "title": "Request submitted",
+    "message": "Your email is verified. You’ll receive an email when your request has been reviewed."
+  },
+  "review": {
+    "title": "Registrations",
+    "navigationCount": "Registrations, {{count}} pending",
+    "contact": "Applicant",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "empty": "No registration requests found.",
+    "view": "View details",
+    "loading": "Loading registration…",
+    "approve": "Approve request",
+    "reject": "Reject request",
+    "reason": "Rejection reason",
+    "cancel": "Cancel",
+    "approved": "Registration approved.",
+    "rejected": "Registration rejected."
+  },
+  "details": {
+    "title": "Registration details",
+    "organization": "Organization",
+    "received": "Submitted",
+    "reviewed": "Reviewed"
+  },
+  "validation": {
+    "clientType": "Choose a client type.",
+    "maintenanceMode": "Choose a maintenance mode.",
+    "fullName": "Enter a full name up to 120 characters.",
+    "email": "Enter a valid email address.",
+    "phone": "Use up to 32 characters for your phone number.",
+    "companyName": "Enter a company name up to 120 characters.",
+    "companyNumber": "Enter a company number up to 64 characters.",
+    "buildingName": "Enter a building name up to 120 characters.",
+    "unitCount": "Enter a positive whole number of units.",
+    "code": "Enter the six-digit code from your email.",
+    "reason": "Enter a rejection reason up to 1,000 characters."
+  },
+  "errors": {
+    "emailInUse": "This email is already linked to an account or an open request.",
+    "submit": "Could not submit your request. Try again.",
+    "invalidCode": "The verification code is incorrect or has reached its attempt limit. Check the code or request a new one.",
+    "expiredCode": "This code has expired. Request a new code.",
+    "verify": "Could not verify your email. Try again.",
+    "resend": "Could not resend the code. Try again.",
+    "invalidLink": "This verification link is incomplete. Open the link from your verification email.",
+    "loadList": "Could not load registration requests.",
+    "loadDetails": "Could not load the request details.",
+    "alreadyReviewed": "This request is no longer pending review.",
+    "review": "Could not save the decision. Try again."
+  }
+}

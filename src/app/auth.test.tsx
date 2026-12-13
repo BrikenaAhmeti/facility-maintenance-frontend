@@ -19,7 +19,7 @@ it("restores once, protects role routes, and clears the session on logout or exp
   vi.stubEnv("VITE_IDENTITY_URL", "");
   vi.stubEnv("VITE_PROPERTY_URL", "");
   await i18n.changeLanguage("en");
-  window.history.replaceState(null, "", "/admin");
+  window.history.replaceState(null, "", "/admin/registrations");
 
   let user: CurrentUser = {
     userId: "client-user",

@@ -2,8 +2,10 @@ import { createInstance } from "i18next";
 import { initReactI18next } from "react-i18next";
 import enAuth from "@/locales/en/auth.json";
 import enCommon from "@/locales/en/common.json";
+import enRegistration from "@/locales/en/registration.json";
 import sqAuth from "@/locales/sq/auth.json";
 import sqCommon from "@/locales/sq/common.json";
+import sqRegistration from "@/locales/sq/registration.json";
 
 const fallbackLanguage = "en";
 const defaultNamespace = "common";
@@ -12,8 +14,8 @@ const languageStorageKey = "facility-maintenance.language";
 export const languages = [fallbackLanguage, "sq"] as const;
 
 const resources = {
-  en: { common: enCommon, auth: enAuth },
-  sq: { common: sqCommon, auth: sqAuth },
+  en: { common: enCommon, auth: enAuth, registration: enRegistration },
+  sq: { common: sqCommon, auth: sqAuth, registration: sqRegistration },
 };
 
 declare module "i18next" {
@@ -51,7 +53,7 @@ void i18n.use(initReactI18next).init({
   lng: initialLanguage,
   fallbackLng: fallbackLanguage,
   supportedLngs: languages,
-  ns: ["common", "auth"],
+  ns: ["common", "auth", "registration"],
   defaultNS: defaultNamespace,
   initAsync: false,
   interpolation: { escapeValue: false },

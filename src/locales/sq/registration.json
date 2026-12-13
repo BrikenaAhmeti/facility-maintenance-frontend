@@ -1,0 +1,112 @@
+{
+  "clientType": "Lloji i klientit",
+  "maintenanceMode": "Mënyra e mirëmbajtjes",
+  "fullName": "Emri dhe mbiemri",
+  "email": "Adresa e emailit",
+  "phone": "Numri i telefonit",
+  "companyName": "Emri i kompanisë",
+  "companyNumber": "Numri i kompanisë",
+  "buildingName": "Emri i ndërtesës",
+  "unitCount": "Numri i njësive",
+  "signIn": "Shko te faqja e hyrjes",
+  "retry": "Provo përsëri",
+  "clientTypes": {
+    "private": {
+      "label": "Klient privat",
+      "description": "Regjistrohuni si individ."
+    },
+    "building": {
+      "label": "Ndërtesë",
+      "description": "Regjistroni një ndërtesë me disa njësi."
+    },
+    "business": {
+      "label": "Biznes",
+      "description": "Regjistroni një kompani ose organizatë."
+    }
+  },
+  "maintenanceModes": {
+    "managed": {
+      "label": "E menaxhuar",
+      "description": "Ekipi i mirëmbajtjes koordinon punën."
+    },
+    "self": {
+      "label": "E vetëmenaxhuar",
+      "description": "Ju koordinoni mirëmbajtjen tuaj."
+    }
+  },
+  "statuses": {
+    "pending_verification": "Në pritje të verifikimit të emailit",
+    "pending": "Në pritje të shqyrtimit",
+    "approved": "Miratuar",
+    "rejected": "Refuzuar"
+  },
+  "wizard": {
+    "title": "Kërkoni një llogari",
+    "contact": "Të dhënat e kontaktit",
+    "continue": "Vazhdo",
+    "back": "Kthehu",
+    "sendCode": "Dërgo kodin e verifikimit"
+  },
+  "verify": {
+    "title": "Verifikoni emailin",
+    "instructions": "Shkruani kodin gjashtëshifror nga emaili i verifikimit.",
+    "code": "Kodi i verifikimit",
+    "submit": "Verifiko emailin",
+    "resend": "Ridërgo kodin",
+    "resendIn_one": "Ridërgo pas {{count}} sekonde",
+    "resendIn_other": "Ridërgo pas {{count}} sekondash",
+    "resent": "U dërgua një kod i ri verifikimi."
+  },
+  "done": {
+    "title": "Kërkesa u dërgua",
+    "message": "Emaili juaj u verifikua. Do të merrni një email pasi të shqyrtohet kërkesa."
+  },
+  "review": {
+    "title": "Regjistrimet",
+    "navigationCount": "Regjistrimet, {{count}} në pritje",
+    "contact": "Aplikanti",
+    "status": "Statusi",
+    "allStatuses": "Të gjitha statuset",
+    "empty": "Nuk u gjet asnjë kërkesë për regjistrim.",
+    "view": "Shiko detajet",
+    "loading": "Po ngarkohen detajet e regjistrimit…",
+    "approve": "Mirato kërkesën",
+    "reject": "Refuzo kërkesën",
+    "reason": "Arsyeja e refuzimit",
+    "cancel": "Anulo",
+    "approved": "Kërkesa u miratua.",
+    "rejected": "Kërkesa u refuzua."
+  },
+  "details": {
+    "title": "Detajet e regjistrimit",
+    "organization": "Organizata",
+    "received": "Dërguar më",
+    "reviewed": "Shqyrtuar më"
+  },
+  "validation": {
+    "clientType": "Zgjidhni llojin e klientit.",
+    "maintenanceMode": "Zgjidhni mënyrën e mirëmbajtjes.",
+    "fullName": "Shkruani emrin dhe mbiemrin me deri në 120 karaktere.",
+    "email": "Shkruani një adresë të vlefshme emaili.",
+    "phone": "Përdorni deri në 32 karaktere për numrin e telefonit.",
+    "companyName": "Shkruani emrin e kompanisë me deri në 120 karaktere.",
+    "companyNumber": "Shkruani numrin e kompanisë me deri në 64 karaktere.",
+    "buildingName": "Shkruani emrin e ndërtesës me deri në 120 karaktere.",
+    "unitCount": "Shkruani një numër të plotë pozitiv të njësive.",
+    "code": "Shkruani kodin gjashtëshifror nga emaili.",
+    "reason": "Shkruani arsyen e refuzimit me deri në 1.000 karaktere."
+  },
+  "errors": {
+    "emailInUse": "Kjo adresë emaili është e lidhur me një llogari ose një kërkesë të hapur.",
+    "submit": "Dërgimi i kërkesës dështoi. Provoni përsëri.",
+    "invalidCode": "Kodi i verifikimit është i pasaktë ose është arritur kufiri i përpjekjeve. Kontrolloni kodin ose kërkoni një të ri.",
+    "expiredCode": "Ky kod ka skaduar. Kërkoni një kod të ri.",
+    "verify": "Verifikimi i emailit dështoi. Provoni përsëri.",
+    "resend": "Ridërgimi i kodit dështoi. Provoni përsëri.",
+    "invalidLink": "Lidhja e verifikimit është e paplotë. Hapni lidhjen nga emaili i verifikimit.",
+    "loadList": "Kërkesat për regjistrim nuk mund të ngarkoheshin.",
+    "loadDetails": "Detajet e kërkesës nuk mund të ngarkoheshin.",
+    "alreadyReviewed": "Kjo kërkesë nuk është më në pritje të shqyrtimit.",
+    "review": "Ruajtja e vendimit dështoi. Provoni përsëri."
+  }
+}

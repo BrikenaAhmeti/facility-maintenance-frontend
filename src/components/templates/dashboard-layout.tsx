@@ -1,6 +1,7 @@
 import { Link, Outlet } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "@/components/molecules/language-switcher";
+import { RegistrationNavigation } from "@/components/organisms/registration-navigation";
 import { UserMenu } from "@/components/organisms/user-menu";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
 import { roleHomes, roleLabels } from "@/features/auth/roles";
@@ -20,13 +21,15 @@ export function DashboardLayout({ user }: { user: CurrentUser }) {
       </header>
       <div className="flex-1 md:grid md:grid-cols-[14rem_minmax(0,1fr)]">
         <aside className="border-b border-slate-200 bg-white p-3 md:border-r md:border-b-0 md:p-4">
-          <nav aria-label={t("mainNavigation")}>
+          <nav aria-label={t("mainNavigation")} className="grid gap-1">
             <Link
               to={home}
+              activeOptions={{ exact: true }}
               className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-700 data-[status=active]:bg-blue-50 data-[status=active]:text-blue-800"
             >
               {t(roleLabels[home])}
             </Link>
+            {user.role === "platform_admin" ? <RegistrationNavigation /> : null}
           </nav>
         </aside>
         <main className="min-w-0 px-4 py-6 sm:px-6 md:px-8 md:py-8">

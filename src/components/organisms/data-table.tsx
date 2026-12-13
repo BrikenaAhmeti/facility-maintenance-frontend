@@ -21,6 +21,11 @@ type DataTableProps<Row> = {
   loading?: boolean;
   emptyMessage?: ReactNode;
   pageSize?: number;
+  pagination?: {
+    page: number;
+    totalPages: number;
+    onPageChange: (page: number) => void;
+  };
 };
 
 function compareValues(
@@ -46,13 +51,17 @@ export function DataTable<Row>({
   loading = false,
   emptyMessage,
   pageSize = 10,
+  pagination,
 }: DataTableProps<Row>) {
   const { t, i18n } = useTranslation("common");
   const [sort, setSort] = useState<Sort | null>(null);
   const [page, setPage] = useState(1);
   const size = Number.isSafeInteger(pageSize) && pageSize > 0 ? pageSize : 10;
-  const pageCount = Math.max(1, Math.ceil(rows.length / size));
-  const currentPage = Math.min(page, pageCount);
+  const pageCount = Math.max(
+    1,
+    pagination?.totalPages ?? Math.ceil(rows.length / size),
+  );
+  const currentPage = Math.min(pagination?.page ?? page, pageCount);
   const start = (currentPage - 1) * size;
   const sortValue = columns.find(({ id }) => id === sort?.column)?.sortValue;
   let orderedRows = rows;
@@ -66,6 +75,10 @@ export function DataTable<Row>({
       compareValues(sortValue(left), sortValue(right), collator, sort),
     );
   }
+  const pageRows = pagination
+    ? orderedRows
+    : orderedRows.slice(start, start + size);
+  const changePage = pagination?.onPageChange ?? setPage;
 
   function sortBy(column: string) {
     setSort((previous) => ({
@@ -75,7 +88,7 @@ export function DataTable<Row>({
           ? "descending"
           : "ascending",
     }));
-    setPage(1);
+    changePage(1);
   }
 
   return (
@@ -147,7 +160,7 @@ export function DataTable<Row>({
                 </td>
               </tr>
             ) : (
-              orderedRows.slice(start, start + size).map((row) => (
+              pageRows.map((row) => (
                 <tr key={getRowKey(row)}>
                   {columns.map(({ id, cell }) => (
                     <td key={id} className="px-4 py-3">
@@ -169,7 +182,7 @@ export function DataTable<Row>({
             variant="secondary"
             size="sm"
             disabled={currentPage === 1}
-            onClick={() => setPage(currentPage - 1)}
+            onClick={() => changePage(currentPage - 1)}
           >
             {t("table.previous")}
           </Button>
@@ -180,7 +193,7 @@ export function DataTable<Row>({
             variant="secondary"
             size="sm"
             disabled={currentPage === pageCount}
-            onClick={() => setPage(currentPage + 1)}
+            onClick={() => changePage(currentPage + 1)}
           >
             {t("table.next")}
           </Button>

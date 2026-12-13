@@ -2,11 +2,12 @@ import {
   createRootRouteWithContext,
   createRoute,
   createRouter,
+  lazyRouteComponent,
   redirect,
   RouterProvider,
+  type SearchSchemaInput,
 } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { ProtectedRoute } from "@/app/protected-route";
 import { QueryProvider } from "@/app/query-provider";
 import { ToastProvider } from "@/app/toast-provider";
 import { Button } from "@/components/atoms/button";
@@ -17,6 +18,11 @@ import { useAuth } from "@/features/auth/auth-context";
 import { authErrorMessage } from "@/features/auth/auth-error";
 import { AuthProvider } from "@/features/auth/auth-provider";
 import { roleHomes, type RoleHome } from "@/features/auth/roles";
+import {
+  maxRegistrationPage,
+  registrationId,
+  registrationStatus,
+} from "@/features/registration/registration-model";
 import { ActivateAccountPage } from "@/pages/activate-account-page";
 import { DashboardPage } from "@/pages/dashboard-page";
 import { ForgotPasswordPage } from "@/pages/forgot-password-page";
@@ -80,10 +86,45 @@ const resetPasswordRoute = createRoute({
   component: ResetPasswordPage,
 });
 
+const registrationLayoutRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: "registration-layout",
+  component: () => <AuthLayout wide />,
+});
+
+function verificationSearch(
+  search: { requestId?: string } & SearchSchemaInput,
+) {
+  return { requestId: registrationId.safeParse(search.requestId).data };
+}
+
+const registerRoute = createRoute({
+  getParentRoute: () => registrationLayoutRoute,
+  path: "register",
+  validateSearch: verificationSearch,
+  component: lazyRouteComponent(
+    () => import("@/pages/register-page"),
+    "RegisterPage",
+  ),
+});
+
+const verifyEmailRoute = createRoute({
+  getParentRoute: () => registrationLayoutRoute,
+  path: "verify-email",
+  validateSearch: verificationSearch,
+  component: lazyRouteComponent(
+    () => import("@/pages/register-page"),
+    "VerifyEmailPage",
+  ),
+});
+
 const dashboardLayoutRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "dashboard-layout",
-  component: ProtectedRoute,
+  component: lazyRouteComponent(
+    () => import("@/app/protected-route"),
+    "ProtectedRoute",
+  ),
   beforeLoad: ({ context }) => {
     const user = context.getUser();
     if (!user) throw redirect({ to: "/login", replace: true });
@@ -105,6 +146,33 @@ const profileRoute = createRoute({
   component: ProfilePage,
 });
 
+const registrationReviewRoute = createRoute({
+  getParentRoute: () => dashboardLayoutRoute,
+  path: "admin/registrations",
+  validateSearch: ({
+    status,
+    page,
+  }: { status?: string; page?: number } & SearchSchemaInput) => ({
+    status: registrationStatus.safeParse(status).data,
+    page:
+      typeof page === "number" &&
+      Number.isInteger(page) &&
+      page >= 1 &&
+      page <= maxRegistrationPage
+        ? page
+        : 1,
+  }),
+  beforeLoad: ({ context }) => {
+    if (context.user.role !== "platform_admin") {
+      throw redirect({ to: roleHomes[context.user.role], replace: true });
+    }
+  },
+  component: lazyRouteComponent(
+    () => import("@/pages/registration-review-page"),
+    "RegistrationReviewPage",
+  ),
+});
+
 function roleRoute<Path extends RoleHome>(path: Path) {
   return createRoute({
     getParentRoute: () => dashboardLayoutRoute,
@@ -120,6 +188,7 @@ function roleRoute<Path extends RoleHome>(path: Path) {
 const router = createRouter({
   routeTree: rootRoute.addChildren([
     indexRoute,
+    registrationLayoutRoute.addChildren([registerRoute, verifyEmailRoute]),
     authLayoutRoute.addChildren([
       loginRoute,
       activateRoute,
@@ -129,6 +198,7 @@ const router = createRouter({
     dashboardLayoutRoute.addChildren([
       dashboardRoute,
       profileRoute,
+      registrationReviewRoute,
       roleRoute("/admin"),
       roleRoute("/dispatch"),
       roleRoute("/client"),

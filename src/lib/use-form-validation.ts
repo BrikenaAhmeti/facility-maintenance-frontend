@@ -44,5 +44,5 @@ export function useFormValidation<
     setSubmitted(false);
   }
 
-  return { field, validate, reset };
+  return { values, field, validate, reset };
 }

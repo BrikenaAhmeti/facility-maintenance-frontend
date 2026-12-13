@@ -37,6 +37,7 @@ function LoginLockout({ retryAt }: { retryAt: number }) {
 
 export function LoginPage() {
   const { t } = useTranslation("auth");
+  const { t: registration } = useTranslation("registration");
   const navigate = useNavigate();
   const { signIn } = useAuth();
   const { submit, pending, error } = useAuthAction(signIn);
@@ -104,6 +105,12 @@ export function LoginPage() {
           className="justify-self-start rounded-sm text-sm font-medium text-blue-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
         >
           {t("forgotPassword")}
+        </Link>
+        <Link
+          to="/register"
+          className="justify-self-start rounded-sm text-sm font-medium text-blue-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
+        >
+          {registration("wizard.title")}
         </Link>
       </form>
     </>

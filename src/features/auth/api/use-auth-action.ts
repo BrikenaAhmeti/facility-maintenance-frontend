@@ -16,7 +16,7 @@ export function useAuthAction<Values, Result>(
   const [error, setError] = useState<unknown>(null);
 
   async function submit(values: Values) {
-    if (running.current) return { success: false } as const;
+    if (running.current) return { success: false, error: null } as const;
 
     running.current = true;
     setPending(true);
@@ -25,7 +25,7 @@ export function useAuthAction<Values, Result>(
       return { success: true, data: await action(values) } as const;
     } catch (error) {
       setError(() => error);
-      return { success: false } as const;
+      return { success: false, error } as const;
     } finally {
       running.current = false;
       setPending(false);

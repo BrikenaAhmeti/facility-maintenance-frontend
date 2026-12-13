@@ -14,6 +14,7 @@ type DialogProps = PropsWithChildren<{
   description?: ReactNode;
   actions?: ReactNode;
   dismissible?: boolean;
+  placement?: "center" | "right";
   onClose: () => void;
 }>;
 
@@ -23,20 +24,30 @@ export function Dialog({
   description,
   actions,
   dismissible = true,
+  placement = "center",
   onClose,
   children,
 }: DialogProps) {
   const { t } = useTranslation("common");
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const closing = useRef(false);
   const titleId = useId();
   const descriptionId = useId();
+  const position =
+    placement === "right"
+      ? "fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-lg sm:rounded-l-xl"
+      : "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg rounded-xl";
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!open || !dialog) return;
 
     dialog.showModal();
-    return () => dialog.close();
+    return () => {
+      closing.current = true;
+      dialog.close();
+      closing.current = false;
+    };
   }, [open]);
 
   return (
@@ -49,9 +60,14 @@ export function Dialog({
         if (dismissible) onClose();
       }}
       onClose={() => {
-        if (open && !dialogRef.current?.open) onClose();
+        if (open && !closing.current && dialogRef.current?.open === false) {
+          onClose();
+        }
       }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-xl border border-slate-200 bg-white p-6 text-slate-950 shadow-lg backdrop:bg-slate-950/50"
+      className={
+        position +
+        " overflow-y-auto border border-slate-200 bg-white p-6 text-slate-950 shadow-lg backdrop:bg-slate-950/50"
+      }
     >
       <h2 id={titleId} className="text-lg font-semibold tracking-tight">
         {title}

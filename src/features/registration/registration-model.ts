@@ -1,0 +1,59 @@
+import { z } from "zod";
+
+export const clientTypes = ["private", "building", "business"] as const;
+export const maintenanceModes = ["managed", "self"] as const;
+export const registrationStatuses = [
+  "pending_verification",
+  "pending",
+  "approved",
+  "rejected",
+] as const;
+
+export const registrationId = z.uuid();
+export const registrationStatus = z.enum(registrationStatuses);
+
+export const registrationReceiptSchema = z.object({
+  id: registrationId,
+  status: z.literal("pending_verification"),
+  expiresAt: z.iso.datetime({ offset: true }),
+});
+
+export const registrationSchema = z.object({
+  id: registrationId,
+  organizationType: z.enum(clientTypes),
+  organizationName: z.string(),
+  maintenanceMode: z.enum(maintenanceModes),
+  businessNumber: z.string().nullable(),
+  buildingName: z.string().nullable(),
+  unitCount: z.number().nullable(),
+  email: z.string(),
+  fullName: z.string(),
+  phone: z.string().nullable(),
+  status: registrationStatus,
+  reason: z.string().nullable(),
+  createdAt: z.iso.datetime({ offset: true }),
+  reviewedAt: z.iso.datetime({ offset: true }).nullable(),
+});
+
+export const registrationPageSchema = z.object({
+  data: z.array(registrationSchema),
+  meta: z.object({
+    page: z.number().int().positive(),
+    pageSize: z.number().int().positive(),
+    total: z.number().int().nonnegative(),
+    totalPages: z.number().int().nonnegative(),
+  }),
+});
+
+export type Registration = z.output<typeof registrationSchema>;
+export type RegistrationStatus = z.output<typeof registrationStatus>;
+
+export const maxRegistrationPage = 2_147_483_647;
+export const resendDelayMs = 60_000;
+
+export function formatRegistrationDate(value: string, locale?: string) {
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(value));
+}

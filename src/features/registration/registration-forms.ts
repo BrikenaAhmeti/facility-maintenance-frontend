@@ -1,0 +1,114 @@
+import type { TFunction } from "i18next";
+import { z } from "zod";
+import {
+  clientTypes,
+  maintenanceModes,
+  type Registration,
+} from "./registration-model";
+
+export function registrationSetupSchema(t: TFunction<"registration">) {
+  return z.object({
+    organizationType: z.enum(clientTypes, t("validation.clientType")),
+    maintenanceMode: z.enum(maintenanceModes, t("validation.maintenanceMode")),
+  });
+}
+
+export type RegistrationSetup = z.output<
+  ReturnType<typeof registrationSetupSchema>
+>;
+
+function validLength(value: string, max: number) {
+  return value.length > 0 && Array.from(value).length <= max;
+}
+
+export function registrationContactSchema(
+  t: TFunction<"registration">,
+  type: Registration["organizationType"],
+) {
+  const business = type === "business";
+  const building = type === "building";
+
+  return z
+    .object({
+      fullName: z
+        .string()
+        .trim()
+        .refine((value) => validLength(value, 120), t("validation.fullName")),
+      email: z
+        .string()
+        .trim()
+        .toLowerCase()
+        .pipe(z.email(t("validation.email")).max(254, t("validation.email"))),
+      phone: z
+        .string()
+        .trim()
+        .refine(
+          (value) => Array.from(value).length <= 32,
+          t("validation.phone"),
+        ),
+      organizationName: z
+        .string()
+        .trim()
+        .refine(
+          (value) => !business || validLength(value, 120),
+          t("validation.companyName"),
+        ),
+      businessNumber: z
+        .string()
+        .trim()
+        .refine(
+          (value) => !business || validLength(value, 64),
+          t("validation.companyNumber"),
+        ),
+      buildingName: z
+        .string()
+        .trim()
+        .refine(
+          (value) => !building || validLength(value, 120),
+          t("validation.buildingName"),
+        ),
+      unitCount: z
+        .string()
+        .trim()
+        .refine(
+          (value) =>
+            !building ||
+            (/^\d+$/.test(value) &&
+              Number(value) >= 1 &&
+              Number(value) <= 2_147_483_647),
+          t("validation.unitCount"),
+        ),
+    })
+    .transform(
+      ({
+        fullName,
+        email,
+        phone,
+        organizationName,
+        businessNumber,
+        buildingName,
+        unitCount,
+      }) => ({
+        fullName,
+        email,
+        phone: phone || null,
+        ...(business && { organizationName, businessNumber }),
+        ...(building && { buildingName, unitCount: Number(unitCount) }),
+      }),
+    );
+}
+
+export function verificationCodeSchema(t: TFunction<"registration">) {
+  return z.object({
+    code: z.string().regex(/^[0-9]{6}$/, t("validation.code")),
+  });
+}
+
+export function rejectionSchema(t: TFunction<"registration">) {
+  return z.object({
+    reason: z
+      .string()
+      .trim()
+      .refine((value) => validLength(value, 1000), t("validation.reason")),
+  });
+}
