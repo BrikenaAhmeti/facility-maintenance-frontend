@@ -1,0 +1,101 @@
+{
+  "fields": {
+    "name": "Emri i klientit",
+    "role": "Roli",
+    "status": "Statusi",
+    "skills": "Aftësitë",
+    "member": "Emri dhe emaili",
+    "actions": "Veprimet"
+  },
+  "actions": {
+    "save": "Ruaj ndryshimet",
+    "retry": "Provo përsëri",
+    "search": "Kërko"
+  },
+  "roles": {
+    "platform_admin": "Administrator i platformës",
+    "dispatcher": "Dispeçer",
+    "our_technician": "Teknik i mirëmbajtjes",
+    "client_admin": "Administrator i klientit",
+    "client_user": "Përdorues i klientit",
+    "client_technician": "Teknik i klientit"
+  },
+  "statuses": {
+    "invited": "I ftuar",
+    "active": "Aktiv",
+    "deactivated": "I çaktivizuar",
+    "suspended": "I pezulluar"
+  },
+  "people": {
+    "team": "Ekipi",
+    "users": "Përdoruesit",
+    "dispatchers": "Dispeçerët",
+    "technicians": "Teknikët",
+    "teamRole": "Roli në ekip",
+    "invite": "Fto përdorues",
+    "chooseRole": "Zgjidh një rol",
+    "sendInvite": "Dërgo ftesën",
+    "invited": "Ftesa u dërgua.",
+    "checkingMode": "Po kontrollohen rolet e disponueshme…",
+    "editSkills": "Ndrysho aftësitë",
+    "skillsFor": "Aftësitë e {{name}}",
+    "skillInstructions": "Shkruaj një aftësi në çdo rresht.",
+    "skillsSaved": "Aftësitë u ruajtën.",
+    "resend": "Ridërgo ftesën",
+    "resent": "Ftesa e re u dërgua.",
+    "deactivate": "Çaktivizo",
+    "deactivateTitle": "Çaktivizo llogarinë",
+    "deactivateDescription": "Ta çaktivizosh llogarinë e {{name}}? Hyrja do të bllokohet dhe çdo ftesë në pritje do të bëhet e pavlefshme.",
+    "deactivated": "Llogaria u çaktivizua.",
+    "empty": "Nuk u gjetën përdorues."
+  },
+  "clients": {
+    "title": "Klientët",
+    "empty": "Nuk u gjetën klientë.",
+    "create": "Krijo klient",
+    "created": "Klienti u krijua dhe administratori u ftua.",
+    "back": "Kthehu te klientët",
+    "search": "Kërko klientë",
+    "details": "Të dhënat e klientit",
+    "edit": "Ndrysho të dhënat",
+    "saved": "Të dhënat e klientit u ruajtën.",
+    "users": "Përdoruesit e klientit",
+    "chooseType": "Zgjidh llojin e klientit",
+    "admin": "Administratori i klientit",
+    "changeMode": "Ndrysho mënyrën",
+    "modeTitle": "Ndrysho mënyrën e mirëmbajtjes",
+    "modeDescription": "Ta ndryshosh mënyrën e mirëmbajtjes për {{name}} në «{{mode}}»?",
+    "modeChanged": "Mënyra e mirëmbajtjes u ndryshua.",
+    "suspend": "Pezullo",
+    "reactivate": "Riaktivizo",
+    "suspendTitle": "Pezullo klientin",
+    "reactivateTitle": "Riaktivizo klientin",
+    "suspendDescription": "Ta pezullosh klientin {{name}}? Përdoruesit e tij nuk do të mund të hyjnë apo të rifreskojnë sesionet.",
+    "reactivateDescription": "Ta riaktivizosh klientin {{name}} dhe t’u lejosh hyrjen përdoruesve të tij aktivë?",
+    "suspended": "Klienti u pezullua.",
+    "reactivated": "Klienti u riaktivizua.",
+    "notFound": "Klienti nuk u gjet."
+  },
+  "errors": {
+    "loadUsers": "Përdoruesit nuk u ngarkuan.",
+    "loadClients": "Klientët nuk u ngarkuan.",
+    "loadClient": "Ky klient nuk u ngarkua.",
+    "loadMode": "Rolet e disponueshme nuk mund të kontrolloheshin.",
+    "emailInUse": "Ky email është tashmë në përdorim.",
+    "invite": "Ftesa nuk u dërgua. Provo përsëri.",
+    "role": "Zgjidh një rol që lejohet nga mënyra e mirëmbajtjes së klientit.",
+    "skills": "Aftësitë nuk u ruajtën. Provo përsëri.",
+    "resend": "Ftesa nuk u ridërgua. Provo përsëri.",
+    "notInvited": "Ftesa e re mund t’u dërgohet llogarive në pritje të aktivizimit.",
+    "deactivate": "Llogaria nuk u çaktivizua. Provo përsëri.",
+    "createClient": "Klienti nuk u krijua. Provo përsëri.",
+    "saveClient": "Të dhënat e klientit nuk u ruajtën. Provo përsëri.",
+    "changeMode": "Mënyra e mirëmbajtjes nuk u ndryshua. Provo përsëri.",
+    "changeStatus": "Statusi i klientit nuk u ndryshua. Provo përsëri."
+  },
+  "validation": {
+    "name": "Shkruaj emrin e klientit me deri në 120 karaktere.",
+    "role": "Zgjidh një rol të disponueshëm.",
+    "search": "Përdor deri në 254 karaktere për kërkim."
+  }
+}

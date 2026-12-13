@@ -1,0 +1,101 @@
+{
+  "fields": {
+    "name": "Client name",
+    "role": "Role",
+    "status": "Status",
+    "skills": "Skills",
+    "member": "Name and email",
+    "actions": "Actions"
+  },
+  "actions": {
+    "save": "Save changes",
+    "retry": "Try again",
+    "search": "Search"
+  },
+  "roles": {
+    "platform_admin": "Platform administrator",
+    "dispatcher": "Dispatcher",
+    "our_technician": "Facility technician",
+    "client_admin": "Client administrator",
+    "client_user": "Client user",
+    "client_technician": "Client technician"
+  },
+  "statuses": {
+    "invited": "Invited",
+    "active": "Active",
+    "deactivated": "Deactivated",
+    "suspended": "Suspended"
+  },
+  "people": {
+    "team": "Team",
+    "users": "Users",
+    "dispatchers": "Dispatchers",
+    "technicians": "Technicians",
+    "teamRole": "Team role",
+    "invite": "Invite user",
+    "chooseRole": "Choose a role",
+    "sendInvite": "Send invitation",
+    "invited": "Invitation sent.",
+    "checkingMode": "Checking available roles…",
+    "editSkills": "Edit skills",
+    "skillsFor": "Skills for {{name}}",
+    "skillInstructions": "Enter one skill per line.",
+    "skillsSaved": "Skills saved.",
+    "resend": "Resend invitation",
+    "resent": "New invitation sent.",
+    "deactivate": "Deactivate",
+    "deactivateTitle": "Deactivate account",
+    "deactivateDescription": "Deactivate {{name}}’s account? This blocks sign-in and invalidates any pending invitation.",
+    "deactivated": "Account deactivated.",
+    "empty": "No users found."
+  },
+  "clients": {
+    "title": "Clients",
+    "empty": "No clients found.",
+    "create": "Create client",
+    "created": "Client created and administrator invited.",
+    "back": "Back to clients",
+    "search": "Search clients",
+    "details": "Client details",
+    "edit": "Edit details",
+    "saved": "Client details saved.",
+    "users": "Client users",
+    "chooseType": "Choose a client type",
+    "admin": "Client administrator",
+    "changeMode": "Change mode",
+    "modeTitle": "Change maintenance mode",
+    "modeDescription": "Change {{name}} to {{mode}} maintenance?",
+    "modeChanged": "Maintenance mode changed.",
+    "suspend": "Suspend",
+    "reactivate": "Reactivate",
+    "suspendTitle": "Suspend client",
+    "reactivateTitle": "Reactivate client",
+    "suspendDescription": "Suspend {{name}}? Its users will be unable to sign in or refresh their sessions.",
+    "reactivateDescription": "Reactivate {{name}} and restore sign-in for its active users?",
+    "suspended": "Client suspended.",
+    "reactivated": "Client reactivated.",
+    "notFound": "Client not found."
+  },
+  "errors": {
+    "loadUsers": "Could not load users.",
+    "loadClients": "Could not load clients.",
+    "loadClient": "Could not load this client.",
+    "loadMode": "Could not check the available roles.",
+    "emailInUse": "This email is already in use.",
+    "invite": "Could not send the invitation. Try again.",
+    "role": "Choose a role allowed by this client’s maintenance mode.",
+    "skills": "Could not save skills. Try again.",
+    "resend": "Could not resend the invitation. Try again.",
+    "notInvited": "Only invited accounts can receive a new invitation.",
+    "deactivate": "Could not deactivate the account. Try again.",
+    "createClient": "Could not create the client. Try again.",
+    "saveClient": "Could not save the client. Try again.",
+    "changeMode": "Could not change the maintenance mode. Try again.",
+    "changeStatus": "Could not change the client status. Try again."
+  },
+  "validation": {
+    "name": "Enter a client name up to 120 characters.",
+    "role": "Choose an available role.",
+    "search": "Use up to 254 characters for search."
+  }
+}

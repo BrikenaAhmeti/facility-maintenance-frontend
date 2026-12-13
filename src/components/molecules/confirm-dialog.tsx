@@ -10,6 +10,7 @@ type ConfirmDialogProps = {
   confirmLabel?: string;
   destructive?: boolean;
   pending?: boolean;
+  error?: string;
   onCancel: () => void;
   onConfirm: () => void;
 };
@@ -21,6 +22,7 @@ export function ConfirmDialog({
   confirmLabel,
   destructive = false,
   pending = false,
+  error,
   onCancel,
   onConfirm,
 }: ConfirmDialogProps) {
@@ -47,6 +49,12 @@ export function ConfirmDialog({
           </Button>
         </>
       }
-    />
+    >
+      {error ? (
+        <p role="alert" className="text-sm text-red-700">
+          {error}
+        </p>
+      ) : null}
+    </Dialog>
   );
 }

@@ -6,8 +6,12 @@ import { UserMenu } from "@/components/organisms/user-menu";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
 import { roleHomes, roleLabels } from "@/features/auth/roles";
 
+const navigationLink =
+  "block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-700 data-[status=active]:bg-blue-50 data-[status=active]:text-blue-800";
+
 export function DashboardLayout({ user }: { user: CurrentUser }) {
   const { t } = useTranslation("common");
+  const { t: management } = useTranslation("management");
   const home = roleHomes[user.role];
 
   return (
@@ -25,11 +29,26 @@ export function DashboardLayout({ user }: { user: CurrentUser }) {
             <Link
               to={home}
               activeOptions={{ exact: true }}
-              className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-700 data-[status=active]:bg-blue-50 data-[status=active]:text-blue-800"
+              className={navigationLink}
             >
               {t(roleLabels[home])}
             </Link>
-            {user.role === "platform_admin" ? <RegistrationNavigation /> : null}
+            {user.role === "platform_admin" && (
+              <>
+                <RegistrationNavigation />
+                <Link to="/admin/team" className={navigationLink}>
+                  {management("people.team")}
+                </Link>
+                <Link to="/admin/clients" className={navigationLink}>
+                  {management("clients.title")}
+                </Link>
+              </>
+            )}
+            {user.role === "client_admin" && (
+              <Link to="/client/users" className={navigationLink}>
+                {management("people.users")}
+              </Link>
+            )}
           </nav>
         </aside>
         <main className="min-w-0 px-4 py-6 sm:px-6 md:px-8 md:py-8">

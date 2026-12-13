@@ -57,6 +57,21 @@ export function profileSchema(t: TFunction<"auth">) {
   });
 }
 
+export function invitationRecipientSchema(t: TFunction<"auth">) {
+  return profileSchema(t).extend({
+    email: email(t).transform((value) => value.toLowerCase()),
+  });
+}
+
+export function invitationDefaults(language?: string) {
+  return {
+    fullName: "",
+    email: "",
+    phone: "",
+    language: language === "sq" ? "sq" : "en",
+  };
+}
+
 export function changePasswordSchema(t: TFunction<"auth">) {
   return z
     .object({

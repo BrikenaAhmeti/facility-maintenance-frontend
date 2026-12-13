@@ -1,3 +1,4 @@
+import type { ZodType } from "zod";
 import { apiPrefix, serviceRoutes } from "@/lib/api-routes";
 import { i18n } from "@/lib/i18n";
 
@@ -82,7 +83,9 @@ export function readAccessToken(body: unknown) {
   throw new ApiError(200, "INVALID_RESPONSE", i18n.t("api.invalidResponse"));
 }
 
-function tokenSubject(token: string | null) {
+function tokenClaims(
+  token: string | null,
+): Record<string, unknown> | undefined {
   const payload = token?.split(".")[1];
   if (!payload) return;
 
@@ -93,14 +96,23 @@ function tokenSubject(token: string | null) {
     if (
       typeof claims === "object" &&
       claims !== null &&
-      "sub" in claims &&
-      typeof claims.sub === "string"
+      !Array.isArray(claims)
     ) {
-      return claims.sub;
+      return claims as Record<string, unknown>;
     }
   } catch {
     return;
   }
+}
+
+function tokenSubject(token: string | null) {
+  const subject = tokenClaims(token)?.sub;
+  return typeof subject === "string" ? subject : undefined;
+}
+
+export function sessionMaintenanceMode() {
+  const mode = tokenClaims(session.accessToken)?.mode;
+  return mode === "self" || mode === "managed" ? mode : null;
 }
 
 function createRequest(service: Service, path: string, options: RequestInit) {
@@ -279,3 +291,33 @@ export const identityApi = createApiClient("identity");
 export const propertyApi = createApiClient("property");
 export const maintenanceApi = createApiClient("maintenance");
 export const notificationsApi = createApiClient("notifications");
+
+export function identityJson(
+  path: string,
+  method: "POST" | "PATCH",
+  body?: object,
+) {
+  return identityApi(path, {
+    method,
+    ...(body && {
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  });
+}
+
+export function parseApiResponse<T>(
+  schema: ZodType<T>,
+  body: unknown,
+  status = 200,
+) {
+  const result = schema.safeParse(body);
+  if (!result.success) {
+    throw new ApiError(
+      status,
+      "INVALID_RESPONSE",
+      i18n.t("api.invalidResponse"),
+    );
+  }
+  return result.data;
+}

@@ -146,6 +146,13 @@ const profileRoute = createRoute({
   component: ProfilePage,
 });
 
+function requireRole(role: CurrentUser["role"]) {
+  return ({ context: { user } }: { context: { user: CurrentUser } }) => {
+    if (user.role !== role)
+      throw redirect({ to: roleHomes[user.role], replace: true });
+  };
+}
+
 const registrationReviewRoute = createRoute({
   getParentRoute: () => dashboardLayoutRoute,
   path: "admin/registrations",
@@ -162,14 +169,50 @@ const registrationReviewRoute = createRoute({
         ? page
         : 1,
   }),
-  beforeLoad: ({ context }) => {
-    if (context.user.role !== "platform_admin") {
-      throw redirect({ to: roleHomes[context.user.role], replace: true });
-    }
-  },
+  beforeLoad: requireRole("platform_admin"),
   component: lazyRouteComponent(
     () => import("@/pages/registration-review-page"),
     "RegistrationReviewPage",
+  ),
+});
+
+const teamRoute = createRoute({
+  getParentRoute: () => dashboardLayoutRoute,
+  path: "admin/team",
+  beforeLoad: requireRole("platform_admin"),
+  component: lazyRouteComponent(
+    () => import("@/pages/people-page"),
+    "TeamPage",
+  ),
+});
+
+const clientUsersRoute = createRoute({
+  getParentRoute: () => dashboardLayoutRoute,
+  path: "client/users",
+  beforeLoad: requireRole("client_admin"),
+  component: lazyRouteComponent(
+    () => import("@/pages/people-page"),
+    "ClientUsersPage",
+  ),
+});
+
+const clientsRoute = createRoute({
+  getParentRoute: () => dashboardLayoutRoute,
+  path: "admin/clients",
+  beforeLoad: requireRole("platform_admin"),
+  component: lazyRouteComponent(
+    () => import("@/pages/clients-page"),
+    "ClientsPage",
+  ),
+});
+
+const clientDetailRoute = createRoute({
+  getParentRoute: () => dashboardLayoutRoute,
+  path: "admin/clients/$id",
+  beforeLoad: requireRole("platform_admin"),
+  component: lazyRouteComponent(
+    () => import("@/pages/client-detail-page"),
+    "ClientDetailPage",
   ),
 });
 
@@ -199,6 +242,10 @@ const router = createRouter({
       dashboardRoute,
       profileRoute,
       registrationReviewRoute,
+      teamRoute,
+      clientUsersRoute,
+      clientsRoute,
+      clientDetailRoute,
       roleRoute("/admin"),
       roleRoute("/dispatch"),
       roleRoute("/client"),

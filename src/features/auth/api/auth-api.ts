@@ -10,7 +10,7 @@ import {
 } from "@/lib/api-client";
 import { i18n, languages } from "@/lib/i18n";
 
-const userSchema = z.object({
+export const userSchema = z.object({
   userId: z.string(),
   orgId: z.string().nullable(),
   fullName: z.string(),
