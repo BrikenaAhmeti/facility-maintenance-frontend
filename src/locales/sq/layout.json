@@ -1,0 +1,41 @@
+{
+  "title": "Struktura e pronës",
+  "loading": "Duke u ngarkuar struktura…",
+  "firstLocation": "Shto lokacionin e parë",
+  "addLocation": "Shto lokacionin",
+  "name": "Emri",
+  "address": "Adresa",
+  "type": "Lloji",
+  "chooseType": "Zgjidh një lloj",
+  "types": {
+    "location": "Lokacion",
+    "building": "Ndërtesë",
+    "floor": "Kat",
+    "room": "Dhomë",
+    "area": "Zonë",
+    "unit": "Njësi"
+  },
+  "expand": "Zgjero {{name}}",
+  "collapse": "Palos {{name}}",
+  "addChild": "Shto nënnyje",
+  "addChildTo": "Shto nënnyje te {{name}}",
+  "rename": "Riemërto",
+  "renameNode": "Riemërto {{name}}",
+  "saveName": "Ruaj emrin",
+  "delete": "Fshi",
+  "deleteNode": "Fshi {{name}}",
+  "confirmDelete": "Ta fshish {{name}}?",
+  "deleteDescription": "Kjo fshin edhe të gjitha nyjet nën të.",
+  "errors": {
+    "load": "Struktura e pronës nuk u ngarkua.",
+    "create": "Nyja nuk u shtua.",
+    "rename": "Emri nuk u ruajt.",
+    "delete": "Nyja nuk u fshi.",
+    "name": "Shkruaj një emër me 1 deri në 120 karaktere.",
+    "address": "Shkruaj një adresë me 1 deri në 500 karaktere.",
+    "type": "Zgjidh një lloj nyjeje.",
+    "duplicate": "Në këtë nivel ka tashmë një nyje me këtë emër.",
+    "busy": "Po kryhet një ndryshim tjetër. Provo sërish pas pak.",
+    "pending": "Ndryshimi u ruajt dhe ende po përpunohet."
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "title": "Property layout",
+  "loading": "Loading layout…",
+  "firstLocation": "Add your first location",
+  "addLocation": "Add location",
+  "name": "Name",
+  "address": "Address",
+  "type": "Type",
+  "chooseType": "Select a type",
+  "types": {
+    "location": "Location",
+    "building": "Building",
+    "floor": "Floor",
+    "room": "Room",
+    "area": "Area",
+    "unit": "Unit"
+  },
+  "expand": "Expand {{name}}",
+  "collapse": "Collapse {{name}}",
+  "addChild": "Add child",
+  "addChildTo": "Add child to {{name}}",
+  "rename": "Rename",
+  "renameNode": "Rename {{name}}",
+  "saveName": "Save name",
+  "delete": "Delete",
+  "deleteNode": "Delete {{name}}",
+  "confirmDelete": "Delete {{name}}?",
+  "deleteDescription": "This also deletes all nodes under it.",
+  "errors": {
+    "load": "Could not load the property layout.",
+    "create": "Could not add the node.",
+    "rename": "Could not save the name.",
+    "delete": "Could not delete the node.",
+    "name": "Enter a name between 1 and 120 characters.",
+    "address": "Enter an address between 1 and 500 characters.",
+    "type": "Select a node type.",
+    "duplicate": "This level already has a node with that name.",
+    "busy": "Another change is in progress. Try again in a moment.",
+    "pending": "The change was saved and is still being processed."
+  }
+}

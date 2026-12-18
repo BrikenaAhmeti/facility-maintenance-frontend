@@ -3,11 +3,13 @@ import { initReactI18next } from "react-i18next";
 import enAuth from "@/locales/en/auth.json";
 import enCatalog from "@/locales/en/catalog.json";
 import enCommon from "@/locales/en/common.json";
+import enLayout from "@/locales/en/layout.json";
 import enManagement from "@/locales/en/management.json";
 import enRegistration from "@/locales/en/registration.json";
 import sqAuth from "@/locales/sq/auth.json";
 import sqCatalog from "@/locales/sq/catalog.json";
 import sqCommon from "@/locales/sq/common.json";
+import sqLayout from "@/locales/sq/layout.json";
 import sqManagement from "@/locales/sq/management.json";
 import sqRegistration from "@/locales/sq/registration.json";
 
@@ -22,6 +24,7 @@ const resources = {
     common: enCommon,
     auth: enAuth,
     catalog: enCatalog,
+    layout: enLayout,
     registration: enRegistration,
     management: enManagement,
   },
@@ -29,6 +32,7 @@ const resources = {
     common: sqCommon,
     auth: sqAuth,
     catalog: sqCatalog,
+    layout: sqLayout,
     registration: sqRegistration,
     management: sqManagement,
   },
@@ -69,7 +73,7 @@ void i18n.use(initReactI18next).init({
   lng: initialLanguage,
   fallbackLng: fallbackLanguage,
   supportedLngs: languages,
-  ns: ["common", "auth", "registration", "management", "catalog"],
+  ns: ["common", "auth", "registration", "management", "catalog", "layout"],
   defaultNS: defaultNamespace,
   initAsync: false,
   interpolation: { escapeValue: false },
