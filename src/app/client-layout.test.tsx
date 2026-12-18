@@ -23,16 +23,24 @@ it("builds, edits, and deletes a client branch through Property", async () => {
 
   const root: LayoutNode = {
     id: "000000000000000000000001",
+    parentId: null,
     type: "location",
     name: "Main site",
     address: "12 Main Street",
+    isUnit: false,
+    covered: null,
+    effectiveCovered: false,
     children: [],
   };
   const room: LayoutNode = {
     id: "000000000000000000000002",
+    parentId: root.id,
     type: "room",
     name: "Storage",
     address: null,
+    isUnit: false,
+    covered: null,
+    effectiveCovered: false,
     children: [],
   };
   let nodes: LayoutNode[] = [];

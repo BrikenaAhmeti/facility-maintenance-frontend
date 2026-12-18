@@ -6,14 +6,22 @@ import {
   AddLayoutChildDialog,
   RenameLayoutNodeForm,
 } from "@/components/organisms/layout-node-forms";
+import { LayoutNodeSettings } from "@/components/organisms/layout-node-settings";
+import { MoveLayoutNodeDialog } from "@/components/organisms/move-layout-node-dialog";
 import {
   layoutActionError,
   useLayoutAction,
   type LayoutAction,
 } from "@/features/layout/api/use-layout";
-import type { LayoutNode } from "@/features/layout/layout-model";
+import {
+  findLayoutPath,
+  type LayoutNode,
+} from "@/features/layout/layout-model";
 
-type Editor = { type: LayoutAction["type"]; node: LayoutNode };
+type Editor = {
+  type: "create" | "rename" | "delete" | "move" | "settings";
+  nodeId: string;
+};
 
 export const LayoutTree = ({
   nodes,
@@ -30,16 +38,20 @@ export const LayoutTree = ({
   const [editor, setEditor] = useState<Editor | null>(null);
   const renameFocus = useRef<string | null>(null);
   const mutation = useLayoutAction(clientId);
-  const error = editor
-    ? layoutActionError(t, mutation.error, editor.type)
+  const selectedPath = editor
+    ? findLayoutPath(nodes, editor.nodeId)
+    : undefined;
+  const selected = selectedPath?.at(-1);
+  const error = mutation.variables
+    ? layoutActionError(t, mutation.error, mutation.variables.type)
     : undefined;
   const closeEditor = () => {
-    if (editor?.type === "rename") renameFocus.current = editor.node.id;
+    if (editor?.type === "rename") renameFocus.current = editor.nodeId;
     setEditor(null);
   };
-  const openEditor = (type: Editor["type"], node: LayoutNode) => {
+  const openEditor = (type: Editor["type"], nodeId: string) => {
     mutation.reset();
-    setEditor({ type, node });
+    setEditor({ type, nodeId });
   };
 
   const toggleBranch = (id: string) => {
@@ -53,13 +65,20 @@ export const LayoutTree = ({
 
   const save = (action: LayoutAction) => {
     if (mutation.isPending) return;
+    if (action.type === "move" && action.parentId) {
+      const destination = findLayoutPath(nodes, action.parentId) ?? [];
+      setExpanded(
+        (previous) =>
+          new Set([...previous, ...destination.map(({ id }) => id)]),
+      );
+    }
     mutation.mutate(action, {
       onSuccess: () => {
         if (action.type === "create" && action.body.parentId) {
           const { parentId } = action.body;
           setExpanded((previous) => new Set(previous).add(parentId));
         }
-        closeEditor();
+        if (action.type !== "unit" && action.type !== "coverage") closeEditor();
       },
     });
   };
@@ -80,7 +99,7 @@ export const LayoutTree = ({
         const { id, name, type, address, children } = node;
         const open = expanded.has(id);
         const childGroupId = idPrefix + "-" + id;
-        const renaming = editor?.type === "rename" && editor.node.id === id;
+        const renaming = editor?.type === "rename" && editor.nodeId === id;
 
         return (
           <li key={id}>
@@ -127,7 +146,7 @@ export const LayoutTree = ({
                       size="sm"
                       aria-label={t("addChildTo", { name })}
                       disabled={mutation.isPending}
-                      onClick={() => openEditor("create", node)}
+                      onClick={() => openEditor("create", id)}
                     >
                       {t("addChild")}
                     </Button>
@@ -146,16 +165,34 @@ export const LayoutTree = ({
                       size="sm"
                       aria-label={t("renameNode", { name })}
                       disabled={mutation.isPending}
-                      onClick={() => openEditor("rename", node)}
+                      onClick={() => openEditor("rename", id)}
                     >
                       {t("rename")}
                     </Button>
                     <Button
                       variant="secondary"
                       size="sm"
+                      aria-label={t("moveNode", { name })}
+                      disabled={mutation.isPending}
+                      onClick={() => openEditor("move", id)}
+                    >
+                      {t("move")}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      aria-label={t("nodeSettings", { name })}
+                      disabled={mutation.isPending}
+                      onClick={() => openEditor("settings", id)}
+                    >
+                      {t("settings")}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
                       aria-label={t("deleteNode", { name })}
                       disabled={mutation.isPending}
-                      onClick={() => openEditor("delete", node)}
+                      onClick={() => openEditor("delete", id)}
                     >
                       {t("delete")}
                     </Button>
@@ -175,31 +212,59 @@ export const LayoutTree = ({
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-2 sm:p-3">
       {renderBranches(nodes)}
-      {editor?.type === "create" && (
+      {editor?.type === "create" && selected && (
         <AddLayoutChildDialog
-          node={editor.node}
+          node={selected}
           pending={mutation.isPending}
           error={error}
           onClose={closeEditor}
           onSave={(child) =>
             save({
               type: "create",
-              body: { ...child, parentId: editor.node.id },
+              body: { ...child, parentId: selected.id },
             })
           }
         />
       )}
-      {editor?.type === "delete" && (
+      {editor?.type === "delete" && selected && (
         <ConfirmDialog
           open
-          title={t("confirmDelete", { name: editor.node.name })}
+          title={t("confirmDelete", { name: selected.name })}
           description={t("deleteDescription")}
           confirmLabel={t("delete")}
           destructive
           pending={mutation.isPending}
           error={error}
           onCancel={closeEditor}
-          onConfirm={() => save({ type: "delete", id: editor.node.id })}
+          onConfirm={() => save({ type: "delete", id: selected.id })}
+        />
+      )}
+      {editor?.type === "move" && selected && (
+        <MoveLayoutNodeDialog
+          nodes={nodes}
+          node={selected}
+          pending={mutation.isPending}
+          error={error}
+          onClose={closeEditor}
+          onSave={(parentId) =>
+            save({ type: "move", id: selected.id, parentId })
+          }
+        />
+      )}
+      {editor?.type === "settings" && selected && (
+        <LayoutNodeSettings
+          clientId={clientId}
+          node={selected}
+          inheritedCoverage={selectedPath?.at(-2)?.effectiveCovered ?? false}
+          pending={mutation.isPending}
+          error={error}
+          onClose={closeEditor}
+          onUnitChange={(isUnit) =>
+            save({ type: "unit", id: selected.id, isUnit })
+          }
+          onCoverageChange={(covered) =>
+            save({ type: "coverage", id: selected.id, covered })
+          }
         />
       )}
     </div>

@@ -1,7 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   peoplePageSchema,
   type InvitePerson,
+  type Person,
   type PersonRole,
 } from "@/features/people/people-model";
 import {
@@ -22,21 +28,84 @@ type PersonAction =
 
 const peopleKey = ["people"] as const;
 const invitationModeKey = ["client-invitation-mode"] as const;
+const clientUsersKey = (clientId: string) =>
+  [...peopleKey, "client-users", clientId] as const;
 
-export const usePeoplePage = (filters: PeopleFilters) => {
-  return useQuery({
+const getPeoplePage = async (
+  { page, role, orgId }: PeopleFilters,
+  signal: AbortSignal,
+  pageSize = listPageSize,
+) => {
+  const params = new URLSearchParams({
+    page: String(page),
+    pageSize: String(pageSize),
+  });
+  if (role) params.set("role", role);
+  if (orgId) params.set("orgId", orgId);
+  return parseApiResponse(
+    peoplePageSchema,
+    await identityApi("users?" + params.toString(), { signal }),
+  );
+};
+
+export const usePeoplePage = (filters: PeopleFilters) =>
+  useQuery({
     queryKey: [...peopleKey, filters],
+    queryFn: ({ signal }) => getPeoplePage(filters, signal),
+  });
+
+export const useClientUsers = (clientId: string) =>
+  useQuery({
+    queryKey: clientUsersKey(clientId),
     queryFn: async ({ signal }) => {
-      const { page, role, orgId } = filters;
-      const params = new URLSearchParams({
-        page: String(page),
-        pageSize: String(listPageSize),
-      });
-      if (role) params.set("role", role);
-      if (orgId) params.set("orgId", orgId);
-      const body = await identityApi("users?" + params.toString(), { signal });
-      return parseApiResponse(peoplePageSchema, body);
+      const readPage = (page: number) =>
+        getPeoplePage({ page, role: "client_user" }, signal, 100);
+      const first = await readPage(1);
+      const people = new Map(
+        first.data.map((person) => [person.userId, person]),
+      );
+      for (let page = 2; page <= first.meta.totalPages; page += 1) {
+        for (const person of (await readPage(page)).data)
+          people.set(person.userId, person);
+      }
+      return [...people.values()].filter(
+        (person) => person.role === "client_user" && person.orgId === clientId,
+      );
     },
+  });
+
+export const useIsUpdatingUserUnits = (clientId: string) =>
+  useIsMutating({ mutationKey: clientUsersKey(clientId), exact: true }) > 0;
+
+export const useUserUnitAction = (clientId: string) => {
+  const queryClient = useQueryClient();
+  const queryKey = clientUsersKey(clientId);
+
+  return useMutation({
+    mutationKey: queryKey,
+    mutationFn: ({ userId, unitIds }: Pick<Person, "userId" | "unitIds">) =>
+      identityJson("users/" + userId, "PATCH", { unitIds }),
+    onMutate: async ({ userId, unitIds }) => {
+      await queryClient.cancelQueries({ queryKey });
+      const previous = queryClient.getQueryData<Person[]>(queryKey);
+      if (!previous) return;
+      const optimistic = queryClient.setQueryData(
+        queryKey,
+        previous.map((person) =>
+          person.userId === userId ? { ...person, unitIds } : person,
+        ),
+      );
+      return { previous, optimistic };
+    },
+    onError: (_error, _action, snapshot) => {
+      if (
+        snapshot &&
+        queryClient.getQueryData(queryKey) === snapshot.optimistic
+      ) {
+        queryClient.setQueryData(queryKey, snapshot.previous);
+      }
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: peopleKey }),
   });
 };
 

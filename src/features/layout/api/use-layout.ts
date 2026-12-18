@@ -1,7 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import {
+  applyLayoutEdit,
   layoutTreeSchema,
+  type LayoutEdit,
   type LayoutNode,
 } from "@/features/layout/layout-model";
 import { ApiError, parseApiResponse, propertyApi } from "@/lib/api-client";
@@ -16,7 +23,18 @@ type CreateNode = Pick<LayoutNode, "name" | "type"> & {
 export type LayoutAction =
   | { type: "create"; body: CreateNode }
   | { type: "rename"; id: string; name: string }
-  | { type: "delete"; id: string };
+  | { type: "delete"; id: string }
+  | LayoutEdit;
+
+const writeNode = (path: string, method: "POST" | "PATCH", body: object) =>
+  propertyApi(path, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+const changeSaved = (error: unknown) =>
+  error instanceof ApiError && error.code === "NODE_CHANGE_PENDING";
 
 export const useLayoutTree = (clientId: string | null) =>
   useQuery({
@@ -31,30 +49,64 @@ export const useLayoutTree = (clientId: string | null) =>
 
 export const useLayoutAction = (clientId: string) => {
   const queryClient = useQueryClient();
+  const queryKey = layoutKey(clientId);
+  const pending = useIsMutating({ mutationKey: queryKey, exact: true });
 
-  return useMutation({
-    mutationFn: async (action: LayoutAction) => {
-      if (action.type === "delete") {
-        await propertyApi("nodes/" + action.id, { method: "DELETE" });
-        return;
+  const mutation = useMutation({
+    mutationKey: queryKey,
+    mutationFn: (action: LayoutAction) => {
+      if (action.type === "create")
+        return writeNode("nodes", "POST", action.body);
+      const path = "nodes/" + action.id;
+      switch (action.type) {
+        case "rename":
+          return writeNode(path, "PATCH", { name: action.name });
+        case "delete":
+          return propertyApi(path, { method: "DELETE" });
+        case "move":
+          return writeNode(path + "/move", "PATCH", {
+            parentId: action.parentId,
+          });
+        case "coverage":
+          return writeNode(path + "/coverage", "PATCH", {
+            covered: action.covered,
+          });
+        case "unit":
+          return writeNode(path + "/unit", "PATCH", { isUnit: action.isUnit });
       }
-
-      const create = action.type === "create";
-      await propertyApi(create ? "nodes" : "nodes/" + action.id, {
-        method: create ? "POST" : "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(create ? action.body : { name: action.name }),
-      });
+    },
+    onMutate: async (action) => {
+      if (
+        action.type !== "move" &&
+        action.type !== "coverage" &&
+        action.type !== "unit"
+      )
+        return;
+      await queryClient.cancelQueries({ queryKey });
+      const previous = queryClient.getQueryData<LayoutNode[]>(queryKey);
+      if (!previous) return;
+      const optimistic = queryClient.setQueryData(
+        queryKey,
+        applyLayoutEdit(previous, action),
+      );
+      return { previous, optimistic };
+    },
+    onError: (error, _action, snapshot) => {
+      if (
+        snapshot &&
+        !changeSaved(error) &&
+        queryClient.getQueryData(queryKey) === snapshot.optimistic
+      ) {
+        queryClient.setQueryData(queryKey, snapshot.previous);
+      }
     },
     onSettled: (_data, error) => {
-      if (
-        !error ||
-        (error instanceof ApiError && error.code === "NODE_CHANGE_PENDING")
-      ) {
-        return queryClient.invalidateQueries({ queryKey: layoutKey(clientId) });
+      if (!error || changeSaved(error)) {
+        return queryClient.invalidateQueries({ queryKey });
       }
     },
   });
+  return { ...mutation, isPending: mutation.isPending || pending > 0 };
 };
 
 export const layoutActionError = (
@@ -66,6 +118,8 @@ export const layoutActionError = (
   if (error instanceof ApiError) {
     if (error.code === "NODE_NAME_IN_USE") return t("errors.duplicate");
     if (error.code === "NODE_LAYOUT_BUSY") return t("errors.busy");
+    if (error.code === "NODE_MOVE_CYCLE") return t("errors.cycle");
+    if (error.code === "NODE_ADDRESS_REQUIRED") return t("moveRequiresAddress");
     if (error.code === "NODE_CHANGE_PENDING") return t("errors.pending");
   }
   return t(`errors.${action}`);
