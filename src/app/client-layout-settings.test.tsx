@@ -222,7 +222,11 @@ it("moves branches and edits unit settings and residents with optimistic rollbac
     fireEvent.click(picker.getByRole("button", { name: "Move" }));
 
     const branch = (name: string) =>
-      within(screen.getByText(name, { selector: "p" }).closest("li")!);
+      within(
+        screen
+          .getByText(name, { selector: "button[aria-pressed]" })
+          .closest("li")!,
+      );
     await waitFor(() =>
       expect(branch("Annex").getByText("Unit 2")).toBeTruthy(),
     );

@@ -55,10 +55,12 @@ export const ItemTypePicker = ({
   value,
   onChange,
   disabled = false,
+  globalOnly = false,
 }: {
   value: string | null;
   onChange: (id: string) => void;
   disabled?: boolean;
+  globalOnly?: boolean;
 }) => {
   const { t, i18n } = useTranslation("catalog");
   const { t: common } = useTranslation("common");
@@ -98,6 +100,7 @@ export const ItemTypePicker = ({
   ];
   const choices = itemTypes.data.filter(
     (itemType) =>
+      (!globalOnly || itemType.clientId === null) &&
       (itemType.active || itemType.id === value) &&
       (!category || itemType.category === category) &&
       (!term ||
@@ -173,7 +176,7 @@ export const ItemTypePicker = ({
           </p>
         )}
       </fieldset>
-      {canCreate && !disabled && categories.data.length > 0 && (
+      {canCreate && !globalOnly && !disabled && categories.data.length > 0 && (
         <CustomTypeAction
           categories={categories.data}
           category={category || undefined}

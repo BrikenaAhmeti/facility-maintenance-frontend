@@ -9,8 +9,10 @@ export const nodeTypes = [
   "unit",
 ] as const;
 
+export const layoutNodeId = z.string().regex(/^[a-f0-9]{24}$/i);
+
 const nodeSchema = z.object({
-  id: z.string().regex(/^[a-f0-9]{24}$/i),
+  id: layoutNodeId,
   parentId: z.string().nullable(),
   type: z.enum(nodeTypes),
   name: z.string(),
@@ -29,6 +31,9 @@ const branchSchema: z.ZodType<LayoutNode> = nodeSchema.extend({
 });
 
 export const layoutTreeSchema = z.array(branchSchema);
+export const layoutPathSchema = z.object({
+  path: z.array(z.object({ name: z.string() })).min(1),
+});
 
 export type LayoutEdit =
   | { type: "move"; id: string; parentId: string | null }

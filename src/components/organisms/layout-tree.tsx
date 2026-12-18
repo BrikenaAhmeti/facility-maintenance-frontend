@@ -26,14 +26,23 @@ type Editor = {
 export const LayoutTree = ({
   nodes,
   clientId,
+  activeNodeId,
+  onSelectNode,
 }: {
   nodes: LayoutNode[];
   clientId: string;
+  activeNodeId?: string;
+  onSelectNode: (id: string) => void;
 }) => {
   const { t } = useTranslation("layout");
   const idPrefix = useId();
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(
-    () => new Set(),
+    () =>
+      new Set(
+        (activeNodeId ? findLayoutPath(nodes, activeNodeId) : undefined)
+          ?.slice(0, -1)
+          .map(({ id }) => id),
+      ),
   );
   const [editor, setEditor] = useState<Editor | null>(null);
   const renameFocus = useRef<string | null>(null);
@@ -103,7 +112,9 @@ export const LayoutTree = ({
 
         return (
           <li key={id}>
-            <div className="grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-x-2 gap-y-2 px-2 py-3 lg:grid-cols-[2rem_minmax(0,1fr)_auto] lg:items-center">
+            <div
+              className={`grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-x-2 gap-y-2 rounded-lg px-2 py-3 ${activeNodeId === id ? "bg-blue-50" : ""}`}
+            >
               {children.length > 0 ? (
                 <button
                   type="button"
@@ -132,7 +143,14 @@ export const LayoutTree = ({
               ) : (
                 <>
                   <div className="min-w-0 wrap-anywhere">
-                    <p className="font-medium">{name}</p>
+                    <button
+                      type="button"
+                      aria-pressed={activeNodeId === id}
+                      className="cursor-pointer rounded-sm text-start font-medium wrap-anywhere text-blue-800 underline underline-offset-4 hover:text-blue-950 focus-visible:outline-2 focus-visible:outline-blue-700"
+                      onClick={() => onSelectNode(id)}
+                    >
+                      {name}
+                    </button>
                     <p className="text-sm text-slate-600">
                       {t(`types.${type}`)}
                     </p>
@@ -140,7 +158,7 @@ export const LayoutTree = ({
                       <p className="text-sm text-slate-600">{address}</p>
                     )}
                   </div>
-                  <div className="col-start-2 flex flex-wrap gap-2 lg:col-start-3">
+                  <div className="col-start-2 flex flex-wrap gap-2">
                     <Button
                       variant="secondary"
                       size="sm"

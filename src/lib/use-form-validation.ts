@@ -26,6 +26,8 @@ export const useFormValidation = <
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
   const result = schema.safeParse(values);
+  const setValue = (name: Field, value: string) =>
+    setValues((previous) => ({ ...previous, [name]: value }));
 
   const field = (name: Field): FormControl => {
     const issue = result.error?.issues.find(({ path }) => path[0] === name);
@@ -39,8 +41,7 @@ export const useFormValidation = <
           HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
         >,
       ) {
-        const { value } = event.currentTarget;
-        setValues((previous) => ({ ...previous, [name]: value }));
+        setValue(name, event.currentTarget.value);
       },
       onBlur() {
         setTouched((previous) => ({ ...previous, [name]: true }));
@@ -59,5 +60,5 @@ export const useFormValidation = <
     setSubmitted(false);
   };
 
-  return { values, field, validate, reset };
+  return { values, field, setValue, validate, reset };
 };

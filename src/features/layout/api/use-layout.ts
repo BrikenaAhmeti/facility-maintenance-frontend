@@ -7,6 +7,7 @@ import {
 import type { TFunction } from "i18next";
 import {
   applyLayoutEdit,
+  layoutPathSchema,
   layoutTreeSchema,
   type LayoutEdit,
   type LayoutNode,
@@ -45,6 +46,16 @@ export const useLayoutTree = (clientId: string | null) =>
         layoutTreeSchema,
         await propertyApi("nodes", { signal }),
       ),
+  });
+
+export const useLayoutPath = (clientId: string, nodeId: string) =>
+  useQuery({
+    queryKey: [...layoutKey(clientId), "path", nodeId],
+    queryFn: async ({ signal }) =>
+      parseApiResponse(
+        layoutPathSchema,
+        await propertyApi("nodes/" + nodeId, { signal }),
+      ).path,
   });
 
 export const useLayoutAction = (clientId: string) => {

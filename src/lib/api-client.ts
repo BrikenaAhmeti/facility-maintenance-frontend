@@ -22,9 +22,10 @@ type ApiErrorBody = {
 };
 
 type Service = keyof typeof serviceRoutes;
-type ApiRequestOptions = RequestInit & {
+type ApiRequestOptions<T> = RequestInit & {
   auth?: boolean;
   retryUnauthorized?: boolean;
+  readResponse?: (response: Response) => Promise<T>;
 };
 type Session = {
   accessToken: string | null;
@@ -154,7 +155,10 @@ const retryDeadline = (headers: Headers) => {
   return Number.isSafeInteger(deadline) ? deadline : undefined;
 };
 
-const sendRequest = async <T>(request: Request): Promise<T> => {
+const sendRequest = async <T>(
+  request: Request,
+  readResponse?: ApiRequestOptions<T>["readResponse"],
+): Promise<T> => {
   request.headers.set(
     "Accept-Language",
     i18n.resolvedLanguage ?? i18n.language,
@@ -169,6 +173,7 @@ const sendRequest = async <T>(request: Request): Promise<T> => {
   let body: unknown;
 
   try {
+    if (response.ok && readResponse) return await readResponse(response);
     const text = await response.text();
     body = text ? JSON.parse(text) : undefined;
   } catch (error) {
@@ -266,8 +271,9 @@ const createApiClient = (service: Service) => {
     {
       auth = true,
       retryUnauthorized = true,
+      readResponse,
       ...options
-    }: ApiRequestOptions = {},
+    }: ApiRequestOptions<T> = {},
   ): Promise<T> => {
     const current = session;
     const { accessToken, revision } = current;
@@ -277,7 +283,7 @@ const createApiClient = (service: Service) => {
     const retry = auth && retryUnauthorized ? request.clone() : undefined;
 
     try {
-      return await sendRequest<T>(request);
+      return await sendRequest(request, readResponse);
     } catch (error) {
       if (
         !retry ||
@@ -299,7 +305,7 @@ const createApiClient = (service: Service) => {
       if (current !== session || !current.accessToken) throw error;
 
       retry.headers.set("Authorization", `Bearer ${current.accessToken}`);
-      return await sendRequest<T>(retry);
+      return await sendRequest(retry, readResponse);
     } finally {
       if (retry && !retry.bodyUsed)
         void retry.body?.cancel().catch(() => undefined);

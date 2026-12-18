@@ -18,6 +18,7 @@ import { useAuth } from "@/features/auth/auth-context";
 import { authErrorMessage } from "@/features/auth/auth-error";
 import { AuthProvider } from "@/features/auth/auth-provider";
 import { roleHomes, type RoleHome } from "@/features/auth/roles";
+import { layoutNodeId } from "@/features/layout/layout-model";
 import {
   maxRegistrationPage,
   registrationId,
@@ -147,7 +148,13 @@ const profileRoute = createRoute({
 });
 
 const requireRole = (role: CurrentUser["role"]) => {
-  return ({ context: { user } }: { context: { user: CurrentUser } }) => {
+  return ({
+    context: { getUser },
+  }: {
+    context: { getUser: () => CurrentUser | null };
+  }) => {
+    const user = getUser();
+    if (!user) throw redirect({ to: "/login", replace: true });
     if (user.role !== role)
       throw redirect({ to: roleHomes[user.role], replace: true });
   };
@@ -200,9 +207,22 @@ const clientLayoutRoute = createRoute({
   getParentRoute: () => dashboardLayoutRoute,
   path: "client/layout",
   beforeLoad: requireRole("client_admin"),
+  validateSearch: ({ nodeId }: { nodeId?: string } & SearchSchemaInput) => ({
+    nodeId: layoutNodeId.safeParse(nodeId).data?.toLowerCase(),
+  }),
   component: lazyRouteComponent(
     () => import("@/pages/client-layout-page"),
     "ClientLayoutPage",
+  ),
+});
+
+const clientLayoutQrRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "client/layout/$nodeId/qr",
+  beforeLoad: requireRole("client_admin"),
+  component: lazyRouteComponent(
+    () => import("@/pages/client-layout-qr-page"),
+    "ClientLayoutQrPage",
   ),
 });
 
@@ -251,6 +271,7 @@ const roleRoute = <Path extends RoleHome>(path: Path) => {
 const router = createRouter({
   routeTree: rootRoute.addChildren([
     indexRoute,
+    clientLayoutQrRoute,
     registrationLayoutRoute.addChildren([registerRoute, verifyEmailRoute]),
     authLayoutRoute.addChildren([
       loginRoute,
