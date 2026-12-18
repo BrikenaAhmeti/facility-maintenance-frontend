@@ -4,6 +4,7 @@ import { StatusBadge } from "@/components/molecules/status-badge";
 const priorityTones = {
   low: "neutral",
   medium: "info",
+  normal: "info",
   high: "warning",
   urgent: "danger",
 } as const;

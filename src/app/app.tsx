@@ -147,6 +147,24 @@ const profileRoute = createRoute({
   component: ProfilePage,
 });
 
+const reportRoute = createRoute({
+  getParentRoute: () => dashboardLayoutRoute,
+  path: "report",
+  component: lazyRouteComponent(
+    () => import("@/pages/report-page"),
+    "ReportPage",
+  ),
+});
+
+const workOrderRoute = createRoute({
+  getParentRoute: () => dashboardLayoutRoute,
+  path: "work-orders/$id",
+  component: lazyRouteComponent(
+    () => import("@/pages/work-order-page"),
+    "WorkOrderPage",
+  ),
+});
+
 const requireRole = (role: CurrentUser["role"]) => {
   return ({
     context: { getUser },
@@ -282,6 +300,8 @@ const router = createRouter({
     dashboardLayoutRoute.addChildren([
       dashboardRoute,
       profileRoute,
+      reportRoute,
+      workOrderRoute,
       registrationReviewRoute,
       teamRoute,
       clientUsersRoute,

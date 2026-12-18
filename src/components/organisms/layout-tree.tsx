@@ -28,11 +28,13 @@ export const LayoutTree = ({
   clientId,
   activeNodeId,
   onSelectNode,
+  readOnly = false,
 }: {
   nodes: LayoutNode[];
   clientId: string;
   activeNodeId?: string;
   onSelectNode: (id: string) => void;
+  readOnly?: boolean;
 }) => {
   const { t } = useTranslation("layout");
   const idPrefix = useId();
@@ -158,63 +160,65 @@ export const LayoutTree = ({
                       <p className="text-sm text-slate-600">{address}</p>
                     )}
                   </div>
-                  <div className="col-start-2 flex flex-wrap gap-2">
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      aria-label={t("addChildTo", { name })}
-                      disabled={mutation.isPending}
-                      onClick={() => openEditor("create", id)}
-                    >
-                      {t("addChild")}
-                    </Button>
-                    <Button
-                      ref={(button) => {
-                        if (
-                          button &&
-                          !button.disabled &&
-                          renameFocus.current === id
-                        ) {
-                          renameFocus.current = null;
-                          button.focus();
-                        }
-                      }}
-                      variant="secondary"
-                      size="sm"
-                      aria-label={t("renameNode", { name })}
-                      disabled={mutation.isPending}
-                      onClick={() => openEditor("rename", id)}
-                    >
-                      {t("rename")}
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      aria-label={t("moveNode", { name })}
-                      disabled={mutation.isPending}
-                      onClick={() => openEditor("move", id)}
-                    >
-                      {t("move")}
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      aria-label={t("nodeSettings", { name })}
-                      disabled={mutation.isPending}
-                      onClick={() => openEditor("settings", id)}
-                    >
-                      {t("settings")}
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      aria-label={t("deleteNode", { name })}
-                      disabled={mutation.isPending}
-                      onClick={() => openEditor("delete", id)}
-                    >
-                      {t("delete")}
-                    </Button>
-                  </div>
+                  {!readOnly && (
+                    <div className="col-start-2 flex flex-wrap gap-2">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        aria-label={t("addChildTo", { name })}
+                        disabled={mutation.isPending}
+                        onClick={() => openEditor("create", id)}
+                      >
+                        {t("addChild")}
+                      </Button>
+                      <Button
+                        ref={(button) => {
+                          if (
+                            button &&
+                            !button.disabled &&
+                            renameFocus.current === id
+                          ) {
+                            renameFocus.current = null;
+                            button.focus();
+                          }
+                        }}
+                        variant="secondary"
+                        size="sm"
+                        aria-label={t("renameNode", { name })}
+                        disabled={mutation.isPending}
+                        onClick={() => openEditor("rename", id)}
+                      >
+                        {t("rename")}
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        aria-label={t("moveNode", { name })}
+                        disabled={mutation.isPending}
+                        onClick={() => openEditor("move", id)}
+                      >
+                        {t("move")}
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        aria-label={t("nodeSettings", { name })}
+                        disabled={mutation.isPending}
+                        onClick={() => openEditor("settings", id)}
+                      >
+                        {t("settings")}
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        aria-label={t("deleteNode", { name })}
+                        disabled={mutation.isPending}
+                        onClick={() => openEditor("delete", id)}
+                      >
+                        {t("delete")}
+                      </Button>
+                    </div>
+                  )}
                 </>
               )}
             </div>

@@ -1,0 +1,60 @@
+{
+  "report": {
+    "title": "Report a problem",
+    "clientId": "Client ID",
+    "chooseItem": "Choose an item",
+    "chooseLocation": "Choose a location to see its items.",
+    "items": "Items",
+    "emptyLayout": "There are no locations for this client.",
+    "emptyItems": "There are no items at this location.",
+    "uncoveredLocation": "This location is outside maintenance coverage.",
+    "fields": {
+      "title": "Title",
+      "description": "Description",
+      "priority": "Priority"
+    },
+    "urgentWarning": "Use urgent for problems that need immediate maintenance.",
+    "submit": "Submit report",
+    "created": "Work order created",
+    "another": "Report another problem",
+    "errors": {
+      "clientId": "Enter a valid client ID.",
+      "item": "Choose a covered item.",
+      "title": "Enter a title of up to 160 characters.",
+      "description": "Enter a description of up to 5,000 characters.",
+      "priority": "Choose a priority.",
+      "layout": "The layout could not be loaded.",
+      "items": "The items could not be loaded.",
+      "submit": "The report could not be submitted. Try again.",
+      "itemNotCovered": "This item is outside maintenance coverage. Choose a covered item to continue."
+    },
+    "photos": {
+      "choose": "Add photos",
+      "hint": "Optional. Up to 5 photos, 5 MB each.",
+      "remove": "Remove",
+      "removeNamed": "Remove {{name}}",
+      "uploading": "Uploading photos…",
+      "failed_one": "{{count}} photo could not be uploaded.",
+      "failed_other": "{{count}} photos could not be uploaded.",
+      "retry": "Retry photo uploads",
+      "errors": {
+        "count": "Choose up to 5 photos.",
+        "size": "Choose photos between 1 byte and 5 MB.",
+        "type": "Choose a JPEG, PNG, GIF, WebP, AVIF, or HEIC/HEIF image."
+      }
+    }
+  },
+  "detail": {
+    "loadError": "The work order could not be loaded.",
+    "status": {
+      "reported": "Reported",
+      "assigned": "Assigned",
+      "in_progress": "In progress",
+      "waiting_parts": "Waiting for parts",
+      "done": "Done",
+      "confirmed": "Confirmed",
+      "reopened": "Reopened",
+      "cancelled": "Cancelled"
+    }
+  }
+}

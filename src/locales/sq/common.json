@@ -29,6 +29,7 @@
   "priority": {
     "low": "I ulët",
     "medium": "Mesatar",
+    "normal": "Normal",
     "high": "I lartë",
     "urgent": "Urgjent"
   },

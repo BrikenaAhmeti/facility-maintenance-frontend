@@ -1,4 +1,5 @@
 import {
+  skipToken,
   useIsMutating,
   useMutation,
   useQueries,
@@ -9,7 +10,7 @@ import type { TFunction } from "i18next";
 import { itemsSchema, type Item } from "@/features/items/item-model";
 import { ApiError, parseApiResponse, propertyApi } from "@/lib/api-client";
 
-const nodeItemsKey = (clientId: string, nodeId: string) =>
+const nodeItemsKey = (clientId: string | null, nodeId: string | undefined) =>
   ["items", clientId, nodeId] as const;
 const nodeItemsPath = (nodeId: string) => "nodes/" + nodeId + "/items";
 
@@ -18,14 +19,17 @@ export type ItemAction =
   | { type: "rename"; id: string; name: string }
   | { type: "remove"; id: string };
 
-export const useNodeItems = (clientId: string, nodeId: string) =>
+export const useNodeItems = (clientId: string | null, nodeId?: string) =>
   useQuery({
     queryKey: nodeItemsKey(clientId, nodeId),
-    queryFn: async ({ signal }) =>
-      parseApiResponse(
-        itemsSchema,
-        await propertyApi(nodeItemsPath(nodeId), { signal }),
-      ),
+    queryFn:
+      clientId && nodeId
+        ? async ({ signal }) =>
+            parseApiResponse(
+              itemsSchema,
+              await propertyApi(nodeItemsPath(nodeId), { signal }),
+            )
+        : skipToken,
   });
 
 export const useItemAction = (clientId: string, nodeId: string) => {

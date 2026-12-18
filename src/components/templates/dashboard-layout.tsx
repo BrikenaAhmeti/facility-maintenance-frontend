@@ -14,6 +14,7 @@ export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
   const { t: management } = useTranslation("management");
   const { t: catalog } = useTranslation("catalog");
   const { t: layout } = useTranslation("layout");
+  const { t: workOrders } = useTranslation("work-orders");
   const home = roleHomes[user.role];
 
   return (
@@ -34,6 +35,9 @@ export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
               className={navigationLink}
             >
               {t(roleLabels[home])}
+            </Link>
+            <Link to="/report" className={navigationLink}>
+              {workOrders("report.title")}
             </Link>
             {user.role === "platform_admin" && (
               <>

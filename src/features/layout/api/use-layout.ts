@@ -1,4 +1,5 @@
 import {
+  skipToken,
   useIsMutating,
   useMutation,
   useQuery,
@@ -40,12 +41,15 @@ const changeSaved = (error: unknown) =>
 export const useLayoutTree = (clientId: string | null) =>
   useQuery({
     queryKey: layoutKey(clientId),
-    enabled: Boolean(clientId),
-    queryFn: async ({ signal }) =>
-      parseApiResponse(
-        layoutTreeSchema,
-        await propertyApi("nodes", { signal }),
-      ),
+    queryFn: clientId
+      ? async ({ signal }) =>
+          parseApiResponse(
+            layoutTreeSchema,
+            await propertyApi(`nodes?${new URLSearchParams({ clientId })}`, {
+              signal,
+            }),
+          )
+      : skipToken,
   });
 
 export const useLayoutPath = (clientId: string, nodeId: string) =>

@@ -1,0 +1,60 @@
+{
+  "report": {
+    "title": "Raporto një problem",
+    "clientId": "ID-ja e klientit",
+    "chooseItem": "Zgjidh një pajisje",
+    "chooseLocation": "Zgjidh një vendndodhje për të parë pajisjet e saj.",
+    "items": "Pajisjet",
+    "emptyLayout": "Ky klient nuk ka vendndodhje.",
+    "emptyItems": "Në këtë vendndodhje nuk ka pajisje.",
+    "uncoveredLocation": "Kjo vendndodhje është jashtë mbulimit të mirëmbajtjes.",
+    "fields": {
+      "title": "Titulli",
+      "description": "Përshkrimi",
+      "priority": "Prioriteti"
+    },
+    "urgentWarning": "Zgjidh urgjent vetëm për problemet që kërkojnë mirëmbajtje të menjëhershme.",
+    "submit": "Dërgo raportin",
+    "created": "Urdhri i punës u krijua",
+    "another": "Raporto një problem tjetër",
+    "errors": {
+      "clientId": "Shkruaj një ID të vlefshme të klientit.",
+      "item": "Zgjidh një pajisje të mbuluar.",
+      "title": "Shkruaj një titull me deri në 160 karaktere.",
+      "description": "Shkruaj një përshkrim me deri në 5 000 karaktere.",
+      "priority": "Zgjidh një prioritet.",
+      "layout": "Struktura nuk mund të ngarkohej.",
+      "items": "Pajisjet nuk mund të ngarkoheshin.",
+      "submit": "Raporti nuk mund të dërgohej. Provo përsëri.",
+      "itemNotCovered": "Kjo pajisje është jashtë mbulimit të mirëmbajtjes. Zgjidh një pajisje të mbuluar për të vazhduar."
+    },
+    "photos": {
+      "choose": "Shto foto",
+      "hint": "Opsionale. Deri në 5 foto, nga 5 MB secila.",
+      "remove": "Hiq",
+      "removeNamed": "Hiq {{name}}",
+      "uploading": "Fotot po ngarkohen…",
+      "failed_one": "{{count}} foto nuk mund të ngarkohej.",
+      "failed_other": "{{count}} foto nuk mund të ngarkoheshin.",
+      "retry": "Provo përsëri ngarkimin e fotove",
+      "errors": {
+        "count": "Zgjidh deri në 5 foto.",
+        "size": "Zgjidh foto me madhësi nga 1 bajt deri në 5 MB.",
+        "type": "Zgjidh një imazh JPEG, PNG, GIF, WebP, AVIF ose HEIC/HEIF."
+      }
+    }
+  },
+  "detail": {
+    "loadError": "Urdhri i punës nuk mund të ngarkohej.",
+    "status": {
+      "reported": "I raportuar",
+      "assigned": "I caktuar",
+      "in_progress": "Në punë",
+      "waiting_parts": "Në pritje të pjesëve",
+      "done": "I përfunduar",
+      "confirmed": "I konfirmuar",
+      "reopened": "I rihapur",
+      "cancelled": "I anuluar"
+    }
+  }
+}

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const itemId = z.string().regex(/^[a-f0-9]{24}$/i);
+export const itemId = z.string().regex(/^[a-f0-9]{24}$/i);
 
 const itemSchema = z.object({
   id: itemId,
