@@ -1,22 +1,128 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw/http";
 import { StrictMode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
-import App from "@/app/app";
-import { i18n } from "@/lib/i18n";
+import type { Plan } from "@/features/plans/plan-model";
+import type { QuoteInput } from "@/features/registration/registration-quote";
 import { server } from "@/test/setup";
 
 const endpoint = (path: string) =>
   new URL("/api/v1/" + path, window.location.origin).href;
 const requestId = "e96b9c14-34aa-4e67-8459-d2956e207fc4";
+const comfort: Plan = {
+  id: "69463f5c-e74a-4520-a4ec-a38f30597bc1",
+  code: "comfort",
+  name: "Comfort",
+  version: 2,
+  maintenanceMode: "managed",
+  status: "published",
+  billingIntervalMonths: 1,
+  basePriceCents: 0,
+  domusCareDispatch: true,
+  segmentCodes: ["business", "private"],
+  sitePricing: { includedSites: 0, extraSitePriceCents: 2500 },
+  limits: null,
+  categoryCoverage: [],
+  itemCoverage: [],
+  serviceHours: [],
+  addOns: [],
+};
+
+const catalog = () => {
+  server.use(
+    http.post(
+      endpoint("auth/refresh"),
+      () => new HttpResponse(null, { status: 401 }),
+    ),
+    http.get(endpoint("segments"), () =>
+      HttpResponse.json([
+        {
+          code: "private",
+          nameEn: "Private home",
+          nameSq: "Shtëpi private",
+          organizationType: "private",
+        },
+        {
+          code: "business",
+          nameEn: "Business",
+          nameSq: "Biznes",
+          organizationType: "business",
+        },
+        {
+          code: "university",
+          nameEn: "University",
+          nameSq: "Universitet",
+          organizationType: "business",
+        },
+      ]),
+    ),
+    http.get(endpoint("cities"), () =>
+      HttpResponse.json([
+        { code: "tirana", nameEn: "Tirana", nameSq: "Tiranë" },
+      ]),
+    ),
+  );
+};
+
+const quoteResponse = (
+  plan: Plan,
+  sites: QuoteInput["sites"],
+  monthlyTotalCents: number,
+) =>
+  HttpResponse.json(
+    {
+      id: crypto.randomUUID(),
+      planVersionId: plan.id,
+      monthlyTotalCents,
+      annualTotalCents: monthlyTotalCents * 10,
+      expiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
+      snapshot: {
+        planName: plan.name,
+        currency: "EUR",
+        basePriceCents: 0,
+        sites: sites.map((site) => ({
+          city: site.city,
+          address: site.address,
+          scope: site.scope,
+          planPriceCents: plan.sitePricing?.extraSitePriceCents,
+          siteSurchargeCents:
+            site.scope === "business"
+              ? Number(site.staffCount) > 20
+                ? 1600
+                : 600
+              : 0,
+          extras: site.extras?.urgent
+            ? [{ code: "urgent", quantity: 1, unitPriceCents: 600 }]
+            : [],
+          monthlyTotalCents:
+            sites.length === 1
+              ? monthlyTotalCents
+              : site.staffCount === 22
+                ? 4700
+                : 3700,
+        })),
+      },
+    },
+    { status: 201 },
+  );
+
+const openRegistration = async () => {
+  vi.stubEnv("VITE_IDENTITY_URL", "");
+  vi.resetModules();
+  window.history.replaceState(null, "", "/register");
+  const { default: App } = await import("@/app/app");
+  const { i18n } = await import("@/lib/i18n");
+  await i18n.changeLanguage("en");
+  render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+};
 
 afterEach(() => vi.unstubAllEnvs());
 
-it("submits a business registration and verifies its email, with errors on their fields", async () => {
-  vi.stubEnv("VITE_IDENTITY_URL", "");
-  await i18n.changeLanguage("en");
-  window.history.replaceState(null, "", "/register");
-
+it("requotes two business addresses in one city and verifies the applicant email", async () => {
   const register = vi.fn(async ({ request }: { request: Request }) => {
     const registration = await request.json();
     expect(registration).toMatchObject({
@@ -25,7 +131,23 @@ it("submits a business registration and verifies its email, with errors on their
       fullName: "Business Applicant",
       organizationName: "Applicant Company",
       businessNumber: "00124",
+      sites: [
+        {
+          name: "North office",
+          city: "Tirana",
+          address: "10 Park Street",
+          scope: "business",
+        },
+        {
+          name: "South office",
+          city: "Tirana",
+          address: "20 Park Street",
+          scope: "business",
+        },
+      ],
     });
+    expect(registration).not.toHaveProperty("planVersionId");
+    expect(registration).not.toHaveProperty("monthlyTotalCents");
     if (register.mock.calls.length === 1) {
       return HttpResponse.json({ code: "EMAIL_IN_USE" }, { status: 409 });
     }
@@ -51,11 +173,49 @@ it("submits a business registration and verifies its email, with errors on their
     return HttpResponse.json({ id: requestId, status: "pending" });
   });
 
+  const quote = vi.fn(async ({ request }: { request: Request }) => {
+    const body = (await request.json()) as QuoteInput;
+    expect(body).toEqual({
+      planVersionId: comfort.id,
+      buyerEmail:
+        quote.mock.calls.length < 3
+          ? "existing@example.test"
+          : "applicant@example.test",
+      segmentCode: "business",
+      sites: [
+        {
+          city: "Tirana",
+          address: "10 Park Street",
+          scope: "business",
+          staffCount: quote.mock.calls.length === 1 ? 12 : 22,
+          extras: { urgent: true },
+        },
+        {
+          city: "Tirana",
+          address: "20 Park Street",
+          scope: "business",
+          staffCount: 8,
+          extras: { urgent: true },
+        },
+      ],
+    });
+    return quoteResponse(
+      comfort,
+      body.sites,
+      body.sites[0].staffCount === 12 ? 7400 : 8400,
+    );
+  });
+
+  catalog();
   server.use(
-    http.post(
-      endpoint("auth/refresh"),
-      () => new HttpResponse(null, { status: 401 }),
-    ),
+    http.get(endpoint("plans"), ({ request }) => {
+      expect(Object.fromEntries(new URL(request.url).searchParams)).toEqual({
+        mode: "managed",
+        segment: "business",
+      });
+      return HttpResponse.json([comfort]);
+    }),
+    http.post(endpoint("quotes"), quote),
     http.post(endpoint("registration-requests"), register),
     http.post(
       endpoint("registration-requests/" + requestId + "/verify"),
@@ -63,11 +223,7 @@ it("submits a business registration and verifies its email, with errors on their
     ),
   );
 
-  render(
-    <StrictMode>
-      <App />
-    </StrictMode>,
-  );
+  await openRegistration();
   await screen.findByRole("heading", { name: "Request an account" });
   fireEvent.click(screen.getByRole("radio", { name: /^Business/ }));
   fireEvent.click(screen.getByRole("radio", { name: /^Managed/ }));
@@ -83,6 +239,66 @@ it("submits a business registration and verifies its email, with errors on their
   fill("Email", "existing@example.test");
   fill("Company name", "Applicant Company");
   fill("Company number", "00124");
+  const businessType = await screen.findByLabelText("Business type");
+  expect(
+    within(businessType).getByRole("option", { name: "University" }),
+  ).toBeTruthy();
+  fireEvent.change(businessType, { target: { value: "business" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add address" }));
+
+  for (const [index, name, city, street, count] of [
+    [1, "North office", "Tirana", "10 Park Street", "12"],
+    [2, "South office", "Tiranë", "20 Park Street", "8"],
+  ] as const) {
+    const address = within(
+      screen.getByRole("group", { name: "Address " + index }),
+    );
+    fireEvent.change(address.getByLabelText("Site name"), {
+      target: { value: name },
+    });
+    fireEvent.change(address.getByLabelText("City"), {
+      target: { value: city },
+    });
+    fireEvent.change(address.getByLabelText("Street address"), {
+      target: { value: street },
+    });
+    fireEvent.change(address.getByLabelText("Staff count"), {
+      target: { value: count },
+    });
+  }
+
+  fireEvent.click(await screen.findByRole("radio", { name: /^Comfort/ }));
+  for (const label of [
+    "Add-ons for North office",
+    "Add-ons for South office",
+  ]) {
+    const addOns = within(screen.getByRole("group", { name: label }));
+    fireEvent.change(addOns.getByLabelText("Response option"), {
+      target: { value: "urgent" },
+    });
+  }
+
+  await screen.findByText("€74.00", { exact: true });
+  expect(
+    screen.getByRole("heading", { name: "10 Park Street, Tirana" }),
+  ).toBeTruthy();
+  expect(
+    screen.getByRole("heading", { name: "20 Park Street, Tirana" }),
+  ).toBeTruthy();
+  expect(screen.getAllByText("Urgent response × 1")).toHaveLength(2);
+  fireEvent.change(screen.getByLabelText("Billing period"), {
+    target: { value: "annual" },
+  });
+  expect(screen.getByText("€740.00")).toBeTruthy();
+
+  const firstAddress = within(screen.getByRole("group", { name: "Address 1" }));
+  fireEvent.change(firstAddress.getByLabelText("Staff count"), {
+    target: { value: "22" },
+  });
+  expect(screen.queryByText("€740.00")).toBeNull();
+  await screen.findByText("€840.00");
+  expect(quote).toHaveBeenCalledTimes(2);
+
   fireEvent.click(
     screen.getByRole("button", { name: "Send verification code" }),
   );
@@ -94,6 +310,8 @@ it("submits a business registration and verifies its email, with errors on their
   ).toContain(emailError.id);
 
   fill("Email", "applicant@example.test");
+  await screen.findByText("€840.00");
+  expect(quote).toHaveBeenCalledTimes(3);
   fireEvent.click(
     screen.getByRole("button", { name: "Send verification code" }),
   );
@@ -141,4 +359,82 @@ it("submits a business registration and verifies its email, with errors on their
   });
   expect(retry.disabled).toBe(true);
   expect(resendFromLink).toHaveBeenCalledOnce();
+});
+
+it("refreshes eligibility when a selected plan is retired before quoting", async () => {
+  catalog();
+  const replacement: Plan = {
+    ...comfort,
+    id: "ec0ea101-a7f7-43a1-af14-2f8434647cd5",
+    code: "plus",
+    name: "Plus",
+    sitePricing: { includedSites: 0, extraSitePriceCents: 3900 },
+  };
+  const archived = {
+    ...comfort,
+    id: "c4e44f3a-fa50-4154-8971-b424fc2a238f",
+    name: "Retired plan",
+    status: "archived",
+  };
+  let retired = false;
+  const plans = vi.fn(() =>
+    HttpResponse.json(
+      retired
+        ? [{ ...comfort, status: "archived" }, archived, replacement]
+        : [comfort, archived, replacement],
+    ),
+  );
+  const registration = vi.fn(() => HttpResponse.json({}, { status: 500 }));
+  server.use(
+    http.get(endpoint("plans"), plans),
+    http.post(endpoint("registration-requests"), registration),
+    http.post(endpoint("quotes"), async ({ request }) => {
+      const body = (await request.json()) as QuoteInput;
+      if (body.planVersionId === comfort.id) {
+        retired = true;
+        return HttpResponse.json(
+          { code: "QUOTE_PLAN_NOT_AVAILABLE" },
+          { status: 404 },
+        );
+      }
+      expect(body.planVersionId).toBe(replacement.id);
+      return quoteResponse(replacement, body.sites, 3900);
+    }),
+  );
+
+  await openRegistration();
+  await screen.findByRole("heading", { name: "Request an account" });
+  fireEvent.click(screen.getByRole("radio", { name: /^Private client/ }));
+  fireEvent.click(screen.getByRole("radio", { name: /^Managed/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+  await screen.findByRole("heading", { name: "Contact details" });
+
+  for (const [label, value] of [
+    ["Full name", "Applicant"],
+    ["Email", "buyer@example.test"],
+    ["Site name", "Home"],
+    ["City", "Tirana"],
+    ["Street address", "15 Main Road"],
+  ]) {
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  }
+
+  const plan = await screen.findByRole("radio", { name: /^Comfort/ });
+  expect(screen.queryByRole("radio", { name: /^Retired plan/ })).toBeNull();
+  fireEvent.click(plan);
+  await screen.findByText(/The selected plan is no longer available/);
+  expect(screen.queryByRole("radio", { name: /^Comfort/ })).toBeNull();
+  expect(plans.mock.calls.length).toBeGreaterThan(1);
+  fireEvent.click(
+    screen.getByRole("button", { name: "Send verification code" }),
+  );
+  expect(registration).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByRole("radio", { name: /^Plus/ }));
+  await screen.findByRole("heading", { name: "Your quote" });
+  expect(screen.getByText("Monthly total")).toBeTruthy();
+  expect(screen.getByLabelText("Street address")).toHaveProperty(
+    "value",
+    "15 Main Road",
+  );
 });

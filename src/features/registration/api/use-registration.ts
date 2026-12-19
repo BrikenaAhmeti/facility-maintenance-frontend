@@ -7,9 +7,12 @@ import type {
   RegistrationSetup,
 } from "../registration-forms";
 import { registrationReceiptSchema } from "../registration-model";
+import type { RegistrationSiteInput } from "../registration-quote";
 
 type RegistrationInput = RegistrationSetup &
-  z.output<ReturnType<typeof registrationContactSchema>>;
+  z.output<ReturnType<typeof registrationContactSchema>> & {
+    sites: RegistrationSiteInput[];
+  };
 type VerificationAction = { code: string } | { resend: true };
 
 const post = (path: string, body?: object) => {

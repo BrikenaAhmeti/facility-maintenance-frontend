@@ -3,10 +3,25 @@ import { useId, useState, type ComponentProps } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/atoms/button";
 import { FormField } from "@/components/molecules/form-field";
+import { LoadError } from "@/components/molecules/load-error";
+import { SelectField } from "@/components/molecules/select-field";
+import { RegistrationAddresses } from "@/components/organisms/registration-addresses";
+import {
+  RegistrationAddOns,
+  RegistrationQuoteSummary,
+} from "@/components/organisms/registration-quote";
 import { RegistrationVerification } from "@/components/organisms/registration-verification";
+import {
+  useCities,
+  usePublishedPlans,
+  useSegments,
+} from "@/features/plans/api/use-plans";
+import { catalogLabel } from "@/features/plans/plan-model";
+import { useRegistrationQuote } from "@/features/registration/api/use-registration-quote";
 import { useRegistrationSubmission } from "@/features/registration/api/use-registration";
 import {
   registrationContactSchema,
+  registrationEmailSchema,
   registrationSetupSchema,
   type RegistrationSetup,
 } from "@/features/registration/registration-forms";
@@ -15,6 +30,16 @@ import {
   maintenanceModes,
   resendDelayMs,
 } from "@/features/registration/registration-model";
+import {
+  allowedExtras,
+  eligibleSegments,
+  newRegistrationSite,
+  registrationSitesSchema,
+  scopesByType,
+  selectedExtras,
+  type QuoteInput,
+  type RegistrationSiteValues,
+} from "@/features/registration/registration-quote";
 import { ApiError } from "@/lib/api-client";
 import { useFormValidation } from "@/lib/use-form-validation";
 
@@ -29,6 +54,12 @@ const initialContact = {
 };
 
 type Contact = typeof initialContact;
+type RegistrationDetails = {
+  sites: RegistrationSiteValues[];
+  segmentCode: string;
+  planId: string;
+  annual: boolean;
+};
 type Choice = { value: string; label: string; description: string };
 type ChoiceField = Pick<
   ComponentProps<"input">,
@@ -60,7 +91,7 @@ const ChoiceCards = ({
         {choices.map(({ value, label, description }) => (
           <label
             key={value}
-            className="flex cursor-pointer gap-2 rounded-lg border border-slate-300 p-3 hover:bg-slate-50 has-checked:border-blue-700 has-checked:bg-blue-50"
+            className="flex cursor-pointer gap-2 rounded-lg border border-slate-300 p-3 hover:bg-slate-50 has-checked:border-brand-deep has-checked:bg-brand-ground/60"
           >
             <input
               name={field.name}
@@ -69,7 +100,7 @@ const ChoiceCards = ({
               checked={field.value === value}
               onChange={field.onChange}
               onBlur={field.onBlur}
-              className="mt-0.5 size-4 shrink-0 accent-blue-700"
+              className="mt-0.5 size-4 shrink-0 accent-brand-deep"
               required
             />
             <span className="grid gap-1">
@@ -150,15 +181,19 @@ const RegistrationChoices = ({
 const RegistrationContact = ({
   setup,
   initial,
+  details,
+  onDetailsChange,
   onBack,
   onSubmitted,
 }: {
   setup: RegistrationSetup;
   initial: Contact;
+  details: RegistrationDetails;
+  onDetailsChange: (details: RegistrationDetails) => void;
   onBack: (values: Contact) => void;
   onSubmitted: (id: string, resendAt: number) => Promise<void>;
 }) => {
-  const { t } = useTranslation("registration");
+  const { t, i18n } = useTranslation("registration");
   const { submit, pending, error } = useRegistrationSubmission();
   const { values, field, validate } = useFormValidation(
     registrationContactSchema(t, setup.organizationType),
@@ -166,7 +201,67 @@ const RegistrationContact = ({
   );
   const [attemptedEmail, setAttemptedEmail] = useState("");
   const email = field("email");
-  const duplicate = error instanceof ApiError && error.code === "EMAIL_IN_USE";
+  const errorCode = error instanceof ApiError ? error.code : undefined;
+  const duplicate = errorCode === "EMAIL_IN_USE";
+  const [attempted, setAttempted] = useState(false);
+  const cities = useCities().data ?? [];
+  const segmentQuery = useSegments();
+  const segments = eligibleSegments(
+    segmentQuery.data ?? [],
+    setup.organizationType,
+    details.sites,
+  );
+  const segmentCode =
+    segments.length === 1
+      ? segments[0].code
+      : (segments.find(({ code }) => code === details.segmentCode)?.code ?? "");
+  const plans = usePublishedPlans(setup.maintenanceMode, segmentCode);
+  const plan = plans.data?.find(({ id }) => id === details.planId);
+  const siteForm = registrationSitesSchema(t, cities).safeParse(details.sites);
+  const buyer = registrationEmailSchema(t).safeParse(values.email);
+  const scopes = scopesByType[setup.organizationType];
+  const extras = plan
+    ? details.sites.map((site) =>
+        selectedExtras(allowedExtras(plan, site.scope, segmentCode), site),
+      )
+    : [];
+  const input: QuoteInput | null =
+    plan &&
+    buyer.success &&
+    siteForm.success &&
+    extras.every((extra) => extra !== null)
+      ? {
+          planVersionId: plan.id,
+          segmentCode,
+          buyerEmail: buyer.data,
+          sites: siteForm.data.map(
+            (
+              { city, address, scope, staffCount, coveredUnitCount },
+              index,
+            ) => ({
+              city,
+              address,
+              scope,
+              staffCount,
+              coveredUnitCount,
+              ...(Object.keys(extras[index]).length > 0 && {
+                extras: extras[index],
+              }),
+            }),
+          ),
+        }
+      : null;
+  const quote = useRegistrationQuote(input);
+  const currentQuote =
+    quote.quote && !quote.expired && !quote.pending && !quote.error
+      ? quote.quote
+      : undefined;
+  const retired = Boolean(details.planId && plans.data && !plan);
+  const update = (changes: Partial<RegistrationDetails>) =>
+    onDetailsChange({ ...details, ...changes });
+  const siteErrors = siteForm.error?.issues ?? [];
+  const quoteCode =
+    quote.error instanceof ApiError ? quote.error.code : undefined;
 
   return (
     <section className="mt-6">
@@ -178,10 +273,27 @@ const RegistrationContact = ({
         noValidate
         onSubmit={async (event) => {
           event.preventDefault();
+          setAttempted(true);
           const form = validate();
-          if (!form.success) return;
+          if (
+            !form.success ||
+            !siteForm.success ||
+            !currentQuote ||
+            Date.parse(currentQuote.expiresAt) <= Date.now()
+          )
+            return;
+
           setAttemptedEmail(form.data.email);
-          const result = await submit({ ...setup, ...form.data });
+          const result = await submit({
+            ...setup,
+            ...form.data,
+            sites: siteForm.data.map(({ name, city, address, scope }) => ({
+              name,
+              city,
+              address,
+              scope,
+            })),
+          });
           if (result.success)
             await onSubmitted(result.data.id, Date.now() + resendDelayMs);
         }}
@@ -240,11 +352,145 @@ const RegistrationContact = ({
             />
           </div>
         ) : null}
-        {error && !duplicate ? (
+        <fieldset
+          className="grid gap-5 border-t border-brand-border pt-4"
+          disabled={pending}
+        >
+          <RegistrationAddresses
+            sites={details.sites}
+            scopes={scopes}
+            cities={cities}
+            issues={attempted ? siteErrors : []}
+            onChange={(sites) => update({ sites })}
+          />
+          {segmentQuery.isError && (
+            <LoadError
+              message={t("quote.loadSegmentsFailed")}
+              onRetry={() => void segmentQuery.refetch()}
+            />
+          )}
+          {segmentQuery.isPending && (
+            <p role="status">{t("quote.loadingSegments")}</p>
+          )}
+          {segmentQuery.isSuccess && segments.length === 0 && (
+            <p role="status">{t("quote.noSegments")}</p>
+          )}
+          {segments.length > 1 && (
+            <SelectField
+              label={t(
+                setup.organizationType === "business"
+                  ? "sites.businessType"
+                  : "sites.segment",
+              )}
+              value={segmentCode}
+              error={
+                attempted && !segmentCode ? t("sites.chooseSegment") : undefined
+              }
+              onChange={(event) =>
+                update({ segmentCode: event.currentTarget.value, planId: "" })
+              }
+              required
+            >
+              <option value="" disabled>
+                {t("sites.chooseSegment")}
+              </option>
+              {segments.map((segment) => (
+                <option key={segment.code} value={segment.code}>
+                  {catalogLabel(segment, i18n.resolvedLanguage)}
+                </option>
+              ))}
+            </SelectField>
+          )}
+          {plans.isError && (
+            <LoadError
+              message={t("quote.loadPlansFailed")}
+              onRetry={() => void plans.refetch()}
+            />
+          )}
+          {plans.isLoading && <p role="status">{t("quote.loadingPlans")}</p>}
+          {plans.isSuccess && !plans.data.length && (
+            <p role="status">{t("quote.noPlans")}</p>
+          )}
+          {retired && (
+            <p role="alert" className="text-sm text-red-700">
+              {t("quote.retired")}
+            </p>
+          )}
+          {Boolean(plans.data?.length) && (
+            <ChoiceCards
+              label={t("quote.plan")}
+              choices={(plans.data ?? []).map(
+                ({ id, name, maintenanceMode }) => ({
+                  value: id,
+                  label: name,
+                  description: t(
+                    `maintenanceModes.${maintenanceMode}.description`,
+                  ),
+                }),
+              )}
+              field={{
+                name: "planVersion",
+                value: plan?.id ?? "",
+                error:
+                  attempted && !plan && !retired
+                    ? t("quote.choosePlan")
+                    : undefined,
+                onChange: (event) =>
+                  update({ planId: event.currentTarget.value }),
+              }}
+            />
+          )}
+          {plan && (
+            <RegistrationAddOns
+              plan={plan}
+              segmentCode={segmentCode}
+              sites={details.sites}
+              onChange={(sites) => update({ sites })}
+            />
+          )}
+          {plan && !input && (
+            <p className="text-sm text-slate-700">
+              {t("quote.completeDetails")}
+            </p>
+          )}
+          {quote.pending && <p role="status">{t("quote.refreshing")}</p>}
+          {quote.error && (
+            <LoadError
+              message={t(
+                quoteCode === "QUOTE_PLAN_NOT_AVAILABLE"
+                  ? "quote.retired"
+                  : quoteCode === "QUOTE_EXTRA_INCOMPATIBLE"
+                    ? "quote.incompatible"
+                    : quoteCode === "QUOTE_DUPLICATE_ADDRESS"
+                      ? "sites.duplicate"
+                      : "quote.quoteFailed",
+              )}
+              onRetry={() => void quote.refresh()}
+            />
+          )}
+          {quote.expired && !quote.pending && !quote.error && (
+            <LoadError
+              message={t("quote.expired")}
+              onRetry={() => void quote.refresh()}
+            />
+          )}
+          {currentQuote && (
+            <RegistrationQuoteSummary
+              quote={currentQuote}
+              annual={details.annual}
+              onPeriodChange={(annual) => update({ annual })}
+            />
+          )}
+        </fieldset>
+        {Boolean(error) && !duplicate && (
           <p role="alert" className="text-sm text-red-700">
-            {t("errors.submit")}
+            {t(
+              errorCode === "REGISTRATION_DUPLICATE_ADDRESS"
+                ? "sites.duplicate"
+                : "errors.submit",
+            )}
           </p>
-        ) : null}
+        )}
         <div className="flex flex-wrap justify-between gap-3">
           <Button
             variant="secondary"
@@ -253,7 +499,7 @@ const RegistrationContact = ({
           >
             {t("wizard.back")}
           </Button>
-          <Button type="submit" loading={pending}>
+          <Button type="submit" loading={pending} disabled={quote.pending}>
             {t("wizard.sendCode")}
           </Button>
         </div>
@@ -267,6 +513,12 @@ export const RegisterPage = () => {
   const navigate = useNavigate({ from: "/register" });
   const [setup, setSetup] = useState<RegistrationSetup | null>(null);
   const [contact, setContact] = useState(initialContact);
+  const [details, setDetails] = useState<RegistrationDetails>(() => ({
+    sites: [newRegistrationSite("home")],
+    segmentCode: "",
+    planId: "",
+    annual: false,
+  }));
   const [step, setStep] = useState<"setup" | "contact">("setup");
   const [receipt, setReceipt] = useState<{
     id: string;
@@ -287,6 +539,8 @@ export const RegisterPage = () => {
       <RegistrationContact
         setup={setup}
         initial={contact}
+        details={details}
+        onDetailsChange={setDetails}
         onBack={(values) => {
           setContact(values);
           setStep("setup");
@@ -302,6 +556,25 @@ export const RegisterPage = () => {
     <RegistrationChoices
       initial={setup}
       onContinue={(selection) => {
+        const scopes = scopesByType[selection.organizationType];
+        if (
+          setup?.organizationType !== selection.organizationType ||
+          setup.maintenanceMode !== selection.maintenanceMode
+        ) {
+          setDetails((previous) => ({
+            ...previous,
+            planId: "",
+            segmentCode:
+              setup?.organizationType === selection.organizationType
+                ? previous.segmentCode
+                : "",
+            sites: previous.sites.map((site) =>
+              scopes.some((scope) => scope === site.scope)
+                ? site
+                : { ...site, scope: scopes[0] },
+            ),
+          }));
+        }
         setSetup(selection);
         setStep("contact");
       }}

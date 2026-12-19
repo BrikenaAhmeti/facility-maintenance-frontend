@@ -21,6 +21,13 @@ const validLength = (value: string, max: number) => {
   return value.length > 0 && Array.from(value).length <= max;
 };
 
+export const registrationEmailSchema = (t: TFunction<"registration">) =>
+  z
+    .string()
+    .trim()
+    .toLowerCase()
+    .pipe(z.email(t("validation.email")).max(254, t("validation.email")));
+
 export const registrationContactSchema = (
   t: TFunction<"registration">,
   type: Registration["organizationType"],
@@ -34,11 +41,7 @@ export const registrationContactSchema = (
         .string()
         .trim()
         .refine((value) => validLength(value, 120), t("validation.fullName")),
-      email: z
-        .string()
-        .trim()
-        .toLowerCase()
-        .pipe(z.email(t("validation.email")).max(254, t("validation.email"))),
+      email: registrationEmailSchema(t),
       phone: z
         .string()
         .trim()

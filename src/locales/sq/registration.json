@@ -17,7 +17,7 @@
     },
     "building": {
       "label": "Ndërtesë",
-      "description": "Regjistroni një ndërtesë me disa njësi."
+      "description": "Regjistroni një ndërtesë me hapësira të përbashkëta ose njësi private."
     },
     "business": {
       "label": "Biznes",
@@ -108,5 +108,79 @@
     "loadDetails": "Detajet e kërkesës nuk mund të ngarkoheshin.",
     "alreadyReviewed": "Kjo kërkesë nuk është më në pritje të shqyrtimit.",
     "review": "Ruajtja e vendimit dështoi. Provoni përsëri."
+  },
+  "sites": {
+    "title": "Adresat e shërbimit",
+    "addressNumber": "Adresa {{count}}",
+    "addAddress": "Shto adresë",
+    "removeAddress": "Hiq adresën {{count}}",
+    "name": "Emri i objektit",
+    "city": "Qyteti",
+    "street": "Adresa e rrugës",
+    "scope": "Pjesa e mbuluar e pronës",
+    "staff": "Numri i punonjësve",
+    "coveredUnits": "Njësitë e mbuluara",
+    "businessType": "Lloji i biznesit",
+    "segment": "Segmenti i klientit",
+    "chooseSegment": "Zgjidhni një segment",
+    "scopes": {
+      "home": "Shtëpi",
+      "common_areas": "Hapësirat e përbashkëta",
+      "building_with_units": "Ndërtesë me njësi private",
+      "business": "Biznes"
+    },
+    "required": "Shkruani një vlerë deri në 120 karaktere.",
+    "addressTooLong": "Shkruani një adresë deri në 254 karaktere.",
+    "staffInvalid": "Shkruani një numër të plotë pozitiv të punonjësve.",
+    "coveredUnitsInvalid": "Shkruani zero ose një numër të plotë pozitiv të njësive të mbuluara.",
+    "duplicate": "Shkruani një adresë tjetër rruge për këtë objekt."
+  },
+  "quote": {
+    "title": "Oferta juaj",
+    "plan": "Zgjidhni një plan",
+    "choosePlan": "Zgjidhni një plan për të vazhduar.",
+    "addOns": "Shërbimet shtesë",
+    "addOnsAt": "Shërbimet shtesë për {{site}}",
+    "response": "Opsioni i reagimit",
+    "standard": "Reagim standard",
+    "options": {
+      "elevatorCoordination": "Koordinimi i ashensorit",
+      "heating": "Ngrohja",
+      "extraAcUnits": "Kondicionerë shtesë",
+      "urgent": "Reagim urgjent",
+      "roundTheClock": "Reagim 24/7, përfshirë urgjencat"
+    },
+    "lines": {
+      "elevator_coordination": "Koordinimi i ashensorit",
+      "heating": "Ngrohja",
+      "extra_ac": "Kondicionerë shtesë",
+      "urgent": "Reagim urgjent",
+      "round_the_clock": "Reagim 24/7"
+    },
+    "breakdown": "Zërat e kostos mujore",
+    "basePrice": "Çmimi bazë i planit {{plan}}",
+    "addressLine": "{{address}}, {{city}}",
+    "sitePrice": "Çmimi i planit për këtë objekt",
+    "scopePrice": "Tarifa e mbulimit · {{scope}}",
+    "extraLine": "{{extra}} × {{count}}",
+    "siteTotal": "Nëntotali i objektit",
+    "billingPeriod": "Periudha e faturimit",
+    "monthly": "Mujore",
+    "annual": "Vjetore",
+    "monthlyTotal": "Totali mujor",
+    "annualTotal": "Totali vjetor",
+    "loadingSegments": "Po ngarkohen segmentet e klientëve…",
+    "loadingPlans": "Po ngarkohen planet e disponueshme…",
+    "loadSegmentsFailed": "Segmentet e klientëve nuk mund të ngarkoheshin.",
+    "loadPlansFailed": "Planet nuk mund të ngarkoheshin.",
+    "noSegments": "Nuk ka segment klientësh për këto prona.",
+    "noPlans": "Nuk ka oferta për këtë mënyrë mirëmbajtjeje dhe segment.",
+    "retired": "Plani i zgjedhur nuk është më i disponueshëm për këto të dhëna. Zgjidhni një plan tjetër.",
+    "completeDetails": "Shkruani adresën e emailit dhe plotësoni adresat e shërbimit për të marrë një ofertë.",
+    "refreshing": "Po përditësohet oferta juaj…",
+    "expired": "Kjo ofertë ka skaduar. Kërkoni një ofertë të përditësuar.",
+    "quoteFailed": "Oferta nuk mund të merrej. Kontrolloni të dhënat dhe provoni përsëri.",
+    "incompatible": "Një shërbim shtesë nuk ofrohet për planin ose adresën e zgjedhur.",
+    "extraAcInvalid": "Shkruani zero ose një numër të plotë pozitiv të kondicionerëve shtesë."
   }
 }

@@ -17,7 +17,7 @@
     },
     "building": {
       "label": "Building",
-      "description": "Register a building with multiple units."
+      "description": "Register a building with shared areas or private units."
     },
     "business": {
       "label": "Business",
@@ -108,5 +108,79 @@
     "loadDetails": "Could not load the request details.",
     "alreadyReviewed": "This request is no longer pending review.",
     "review": "Could not save the decision. Try again."
+  },
+  "sites": {
+    "title": "Service addresses",
+    "addressNumber": "Address {{count}}",
+    "addAddress": "Add address",
+    "removeAddress": "Remove address {{count}}",
+    "name": "Site name",
+    "city": "City",
+    "street": "Street address",
+    "scope": "Property scope",
+    "staff": "Staff count",
+    "coveredUnits": "Covered units",
+    "businessType": "Business type",
+    "segment": "Customer segment",
+    "chooseSegment": "Choose a segment",
+    "scopes": {
+      "home": "Home",
+      "common_areas": "Common areas",
+      "building_with_units": "Building with private units",
+      "business": "Business"
+    },
+    "required": "Enter a value up to 120 characters.",
+    "addressTooLong": "Enter an address up to 254 characters.",
+    "staffInvalid": "Enter a positive whole number of staff.",
+    "coveredUnitsInvalid": "Enter zero or a positive whole number of covered units.",
+    "duplicate": "Enter a different street address for this site."
+  },
+  "quote": {
+    "title": "Your quote",
+    "plan": "Choose a plan",
+    "choosePlan": "Select a plan to continue.",
+    "addOns": "Service add-ons",
+    "addOnsAt": "Add-ons for {{site}}",
+    "response": "Response option",
+    "standard": "Standard response",
+    "options": {
+      "elevatorCoordination": "Elevator coordination",
+      "heating": "Heating",
+      "extraAcUnits": "Extra AC units",
+      "urgent": "Urgent response",
+      "roundTheClock": "24/7 response, including urgent"
+    },
+    "lines": {
+      "elevator_coordination": "Elevator coordination",
+      "heating": "Heating",
+      "extra_ac": "Extra AC units",
+      "urgent": "Urgent response",
+      "round_the_clock": "24/7 response"
+    },
+    "breakdown": "Monthly breakdown",
+    "basePrice": "{{plan}} base price",
+    "addressLine": "{{address}}, {{city}}",
+    "sitePrice": "Plan price for this site",
+    "scopePrice": "Scope charge · {{scope}}",
+    "extraLine": "{{extra}} × {{count}}",
+    "siteTotal": "Site subtotal",
+    "billingPeriod": "Billing period",
+    "monthly": "Monthly",
+    "annual": "Annual",
+    "monthlyTotal": "Monthly total",
+    "annualTotal": "Annual total",
+    "loadingSegments": "Loading customer segments…",
+    "loadingPlans": "Loading eligible plans…",
+    "loadSegmentsFailed": "Could not load customer segments.",
+    "loadPlansFailed": "Could not load plans.",
+    "noSegments": "There is no customer segment for these properties.",
+    "noPlans": "There are no offers for this mode and segment.",
+    "retired": "The selected plan is no longer available for these details. Choose another plan.",
+    "completeDetails": "Enter your email and complete the service addresses to get a quote.",
+    "refreshing": "Updating your quote…",
+    "expired": "This quote has expired. Request an updated quote.",
+    "quoteFailed": "Could not get a quote. Check your details and try again.",
+    "incompatible": "An add-on is unavailable for the selected plan or address.",
+    "extraAcInvalid": "Enter zero or a positive whole number of extra AC units."
   }
 }
