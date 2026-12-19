@@ -116,6 +116,7 @@
     "by": "By {{name}}",
     "you": "You",
     "assignedTo": "Assigned to {{name}}",
+    "previousAssignee": "Previously assigned to {{name}}",
     "historyActions": {
       "reported": "Work order reported",
       "assigned": "Technician assigned",
@@ -146,7 +147,8 @@
       "assignment": "Assign",
       "acknowledge": "Acknowledge",
       "in_progress": "Start work",
-      "waiting_parts": "Wait for parts",
+      "waiting_parts": "Pause for parts",
+      "resume": "Resume work",
       "done": "Mark as done",
       "confirm": "Confirm work",
       "reopen": "Reopen",
@@ -160,7 +162,6 @@
       "select": "Technician",
       "choose": "Choose a technician",
       "suggested": "Suggested technicians",
-      "others": "Other eligible technicians",
       "none": "No eligible technicians are available.",
       "loading": "Finding technicians…",
       "loadError": "Suggested technicians could not be loaded.",
@@ -168,7 +169,10 @@
       "jobs_other": "{{name}} ({{count}} open jobs)"
     },
     "fields": {
-      "reason": "Cancellation reason",
+      "reason": {
+        "cancel": "Cancellation reason",
+        "reopen": "Reopening reason"
+      },
       "minutes": "Minutes",
       "note": "Note",
       "photo": "Photo",
@@ -181,7 +185,10 @@
       "forbidden": "You no longer have permission to make this change.",
       "ineligible": "This technician is no longer eligible for this work order.",
       "technician": "Choose an eligible technician.",
-      "reason": "Enter a cancellation reason of up to 1,000 characters.",
+      "reason": {
+        "cancel": "Enter a cancellation reason of up to 1,000 characters.",
+        "reopen": "Enter a reopening reason of up to 1,000 characters."
+      },
       "minutes": "Enter a positive whole number of minutes.",
       "note": "Enter a note of up to 5,000 characters.",
       "part": "Enter a part name of up to 160 characters.",

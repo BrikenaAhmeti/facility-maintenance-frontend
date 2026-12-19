@@ -7,9 +7,9 @@ import { LoadError } from "@/components/molecules/load-error";
 import {
   AddPartDialog,
   AssignTechnicianDialog,
-  CancelWorkOrderDialog,
   LogTimeDialog,
   UploadWorkOrderPhotoDialog,
+  WorkOrderReasonDialog,
 } from "@/components/organisms/work-order-dialogs";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
 import type { Person } from "@/features/people/people-model";
@@ -25,10 +25,11 @@ import {
 } from "@/features/work-orders/work-order-model";
 import { ApiError } from "@/lib/api-client";
 
-type FormAction = "assignment" | "cancel" | "logs" | "parts" | "attachments";
+type FormAction =
+  "assignment" | "reopen" | "cancel" | "logs" | "parts" | "attachments";
 type ActionButton =
   | {
-      label: "acknowledge" | "confirm" | "reopen" | TechnicianStatus;
+      label: "acknowledge" | "confirm" | "resume" | TechnicianStatus;
       action: WorkOrderAction;
     }
   | { label: FormAction; dialog: FormAction };
@@ -66,6 +67,10 @@ export const WorkOrderActions = ({
   );
   const change = useWorkOrderAction(order.id);
   const buttons: ActionButton[] = [];
+  const statusLabel = (status: TechnicianStatus) =>
+    status === "in_progress" && order.status === "waiting_parts"
+      ? "resume"
+      : status;
 
   if (permissions.checkAssignment && suggestions.isSuccess) {
     buttons.push({ label: "assignment", dialog: "assignment" });
@@ -73,16 +78,16 @@ export const WorkOrderActions = ({
   if (permissions.acknowledge) {
     buttons.push({ label: "acknowledge", action: { type: "acknowledge" } });
   }
-  if (permissions.technicianStatus) {
+  for (const status of permissions.technicianStatuses) {
     buttons.push({
-      label: permissions.technicianStatus,
-      action: { type: "status", status: permissions.technicianStatus },
+      label: statusLabel(status),
+      action: { type: "status", status },
     });
   }
   if (permissions.review) {
     buttons.push(
       { label: "confirm", action: { type: "confirm" } },
-      { label: "reopen", action: { type: "reopen" } },
+      { label: "reopen", dialog: "reopen" },
     );
   }
   if (permissions.cancel) buttons.push({ label: "cancel", dialog: "cancel" });
@@ -121,6 +126,11 @@ export const WorkOrderActions = ({
         setDialog(undefined);
         toast({ message: t("detail.saved"), tone: "success" });
       },
+      onError: (failure) => {
+        if (failure instanceof ApiError && failure.statusCode === 409) {
+          setDialog(undefined);
+        }
+      },
     });
   };
   const dialogProps = {
@@ -135,7 +145,9 @@ export const WorkOrderActions = ({
 
   const variables = change.variables;
   const pendingAction =
-    variables?.type === "status" ? variables.status : variables?.type;
+    variables?.type === "status"
+      ? statusLabel(variables.status)
+      : variables?.type;
 
   return (
     <section
@@ -193,18 +205,13 @@ export const WorkOrderActions = ({
         <AssignTechnicianDialog
           {...dialogProps}
           suggestions={suggestions.data ?? []}
-          people={people.filter(
-            (person) =>
-              person.active &&
-              (user.role === "dispatcher"
-                ? person.role === "our_technician" && person.orgId === null
-                : person.role === "client_technician" &&
-                  person.orgId === order.clientId),
-          )}
+          people={people}
           assigneeId={order.assigneeId}
         />
       )}
-      {allowedDialog === "cancel" && <CancelWorkOrderDialog {...dialogProps} />}
+      {(allowedDialog === "reopen" || allowedDialog === "cancel") && (
+        <WorkOrderReasonDialog {...dialogProps} type={allowedDialog} />
+      )}
       {allowedDialog === "logs" && <LogTimeDialog {...dialogProps} />}
       {allowedDialog === "parts" && <AddPartDialog {...dialogProps} />}
       {allowedDialog === "attachments" && (

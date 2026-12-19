@@ -114,10 +114,12 @@ export const workOrderStatusTones = {
   cancelled: "neutral",
 } as const satisfies Record<WorkOrderStatus, string>;
 
-const nextStatus: Partial<Record<WorkOrderStatus, TechnicianStatus>> = {
-  assigned: "in_progress",
-  in_progress: "waiting_parts",
-  waiting_parts: "done",
+const technicianTransitions: Partial<
+  Record<WorkOrderStatus, readonly TechnicianStatus[]>
+> = {
+  assigned: ["in_progress"],
+  in_progress: ["waiting_parts", "done"],
+  waiting_parts: ["in_progress", "done"],
 };
 
 export const workOrderPermissions = (order: WorkOrder, user: CurrentUser) => {
@@ -144,7 +146,9 @@ export const workOrderPermissions = (order: WorkOrder, user: CurrentUser) => {
     review: reviewer && order.status === "done",
     acknowledge:
       assignee && order.status === "assigned" && !order.acknowledgedAt,
-    technicianStatus: assignee ? nextStatus[order.status] : undefined,
+    technicianStatuses: assignee
+      ? (technicianTransitions[order.status] ?? [])
+      : [],
     addEntries: assignee,
   };
 };

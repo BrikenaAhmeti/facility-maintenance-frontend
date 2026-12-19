@@ -220,8 +220,14 @@ it("keeps filters, sorting and pagination in the URL and restores them from a wo
 
 it("assigns a suggested technician and requires a cancellation reason", async () => {
   const user = person("Dispatcher", "dispatcher");
-  const technician = person("Mira Hoxha", "our_technician");
-  const backup = person("Arben Dema", "our_technician");
+  const technician = {
+    ...person("Mira Hoxha", "our_technician"),
+    skills: ["electrical"],
+  };
+  const wrongSkill = {
+    ...person("Arben Dema", "our_technician"),
+    skills: ["plumbing"],
+  };
   const order = makeOrder();
   const { path, save } = stubDetail(order);
   const assignment = vi.fn(async ({ request }: { request: Request }) => {
@@ -240,13 +246,15 @@ it("assigns a suggested technician and requires a cancellation reason", async ()
     http.post(`${path}/cancel`, cancel),
   );
 
-  await open(`/work-orders/${order.id}`, user, [technician, backup]);
+  await open(`/work-orders/${order.id}`, user, [technician, wrongSkill]);
   await clickAction("Assign");
   const assign = within(
     await screen.findByRole("dialog", { name: "Assign a technician" }),
   );
   await assign.findByRole("option", { name: "Mira Hoxha (1 open job)" });
-  expect(assign.getByRole("option", { name: backup.fullName })).toBeTruthy();
+  expect(
+    assign.queryByRole("option", { name: wrongSkill.fullName }),
+  ).toBeNull();
   fireEvent.change(assign.getByLabelText("Technician"), {
     target: { value: technician.userId },
   });
@@ -278,7 +286,7 @@ it("assigns a suggested technician and requires a cancellation reason", async ()
   expect(screen.queryByRole("button", { name: "Assign" })).toBeNull();
 });
 
-it("shows a technician's jobs and refreshes the timeline, parts and gallery after entries", async () => {
+it("lets a technician pause, resume and finish, then refreshes the details after entries", async () => {
   const user = person("Technician", "our_technician");
   const order = makeOrder({
     status: "assigned",
@@ -296,6 +304,8 @@ it("shows a technician's jobs and refreshes the timeline, parts and gallery afte
     ],
   });
   const { path, save } = stubDetail(order);
+  const statuses: WorkOrderDetail["status"][] = [];
+  const downloadUrl = "http://127.0.0.1:9000/repaired.png?X-Amz-Signature=test";
   server.use(
     http.get(workOrders, ({ request }) => {
       const query = new URL(request.url).searchParams;
@@ -310,6 +320,7 @@ it("shows a technician's jobs and refreshes the timeline, parts and gallery afte
       const { status } = (await request.json()) as {
         status: WorkOrderDetail["status"];
       };
+      statuses.push(status);
       return save({ status });
     }),
     http.post(`${path}/logs`, async ({ request }) => {
@@ -357,7 +368,7 @@ it("shows a technician's jobs and refreshes the timeline, parts and gallery afte
             id: crypto.randomUUID(),
             kind: "after",
             createdAt: timestamp,
-            downloadUrl: "http://127.0.0.1:9000/repaired.png",
+            downloadUrl,
           },
         ],
       });
@@ -372,10 +383,19 @@ it("shows a technician's jobs and refreshes the timeline, parts and gallery afte
   await waitFor(() =>
     expect(screen.queryByRole("button", { name: "Acknowledge" })).toBeNull(),
   );
-  for (const label of ["Start work", "Wait for parts", "Mark as done"]) {
-    await clickAction(label);
-  }
+  await clickAction("Start work");
+  await screen.findByRole("button", { name: "Mark as done" });
+  await clickAction("Pause for parts");
+  await screen.findByRole("button", { name: "Mark as done" });
+  await clickAction("Resume work");
+  await clickAction("Mark as done");
   await screen.findByText("Done");
+  expect(statuses).toEqual([
+    "in_progress",
+    "waiting_parts",
+    "in_progress",
+    "done",
+  ]);
 
   await clickAction("Log time");
   const log = within(await screen.findByRole("dialog", { name: "Log time" }));
@@ -423,40 +443,123 @@ it("shows a technician's jobs and refreshes the timeline, parts and gallery afte
   });
   fireEvent.click(photo.getByRole("button", { name: "Upload photo" }));
   const preview = await screen.findByRole("img", { name: "After photo 1" });
-  expect(preview.getAttribute("src")).toBe(
-    "http://127.0.0.1:9000/repaired.png",
-  );
+  expect(preview.getAttribute("src")).toBe(downloadUrl);
+  expect(
+    screen
+      .getByRole("link", { name: "Open After photo 1" })
+      .getAttribute("href"),
+  ).toBe(downloadUrl);
 });
 
-it.each([
-  ["Confirm work", "confirm", "confirmed", "Confirmed"],
-  ["Reopen", "reopen", "reopened", "Reopened"],
-] as const)(
-  "lets the reporter use %s on a completed report",
-  async (button, route, status, label) => {
-    const user = person("Resident", "client_user");
-    const order = makeOrder({ status: "done", reporterId: user.userId });
-    const { path, save } = stubDetail(order);
-    const review = vi.fn(() => save({ status }));
-    server.use(
-      http.get(workOrders, ({ request }) => {
-        expect(new URL(request.url).searchParams.get("reporterId")).toBe(
-          user.userId,
-        );
-        return HttpResponse.json({
-          data: [order],
-          meta: { page: 1, pageSize: 10, total: 1, totalPages: 1 },
-        });
-      }),
-      http.post(`${path}/${route}`, review),
-    );
+it("lets the reporter confirm a completed report from My reports", async () => {
+  const user = person("Resident", "client_user");
+  const order = makeOrder({ status: "done", reporterId: user.userId });
+  const { path, save } = stubDetail(order);
+  const confirm = vi.fn(() => save({ status: "confirmed" }));
+  server.use(
+    http.get(workOrders, ({ request }) => {
+      expect(new URL(request.url).searchParams.get("reporterId")).toBe(
+        user.userId,
+      );
+      return HttpResponse.json({
+        data: [order],
+        meta: { page: 1, pageSize: 10, total: 1, totalPages: 1 },
+      });
+    }),
+    http.post(`${path}/confirm`, confirm),
+  );
 
-    await open("/work-orders", user);
-    fireEvent.click(await screen.findByRole("link", { name: order.number }));
-    fireEvent.click(await screen.findByRole("button", { name: button }));
-    await screen.findByText(label);
-    expect(review).toHaveBeenCalledOnce();
-    expect(screen.queryByRole("button", { name: "Log time" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Upload photo" })).toBeNull();
-  },
-);
+  await open("/work-orders", user);
+  fireEvent.click(await screen.findByRole("link", { name: order.number }));
+  await clickAction("Confirm work");
+  await screen.findByText("Confirmed");
+  expect(confirm).toHaveBeenCalledOnce();
+  expect(screen.queryByRole("button", { name: "Log time" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Upload photo" })).toBeNull();
+});
+
+it("requires a reason when the reporter reopens and shows it in the timeline", async () => {
+  const user = person("Resident", "client_user");
+  const previousAssigneeId = crypto.randomUUID();
+  const order = makeOrder({
+    status: "done",
+    reporterId: user.userId,
+    assigneeId: previousAssigneeId,
+    acknowledgedAt: timestamp,
+  });
+  const { path, save } = stubDetail(order);
+  const reason = "The socket failed again";
+  const reopen = vi.fn(async ({ request }: { request: Request }) => {
+    expect(await request.json()).toEqual({ reason });
+    return save({
+      status: "reopened",
+      assigneeId: null,
+      acknowledgedAt: null,
+      history: [
+        {
+          id: crypto.randomUUID(),
+          action: "reopened",
+          toStatus: "reopened",
+          actorId: user.userId,
+          assigneeId: previousAssigneeId,
+          reason,
+          occurredAt: timestamp,
+        },
+      ],
+    });
+  });
+  server.use(http.post(`${path}/reopen`, reopen));
+
+  await open(`/work-orders/${order.id}`, user);
+  await clickAction("Reopen");
+  const dialog = within(await screen.findByRole("dialog", { name: "Reopen" }));
+  const input = dialog.getByLabelText("Reopening reason");
+  const submit = dialog.getByRole("button", { name: "Reopen" });
+  fireEvent.change(input, { target: { value: "   " } });
+  fireEvent.click(submit);
+  expect(
+    dialog.getByText("Enter a reopening reason of up to 1,000 characters."),
+  ).toBeTruthy();
+  expect(reopen).not.toHaveBeenCalled();
+  fireEvent.change(input, { target: { value: ` ${reason} ` } });
+  fireEvent.click(submit);
+
+  await screen.findByText("Reopened");
+  expect(reopen).toHaveBeenCalledOnce();
+  expect(screen.getByText("Unassigned")).toBeTruthy();
+  expect(screen.getByText(reason)).toBeTruthy();
+  expect(
+    screen.getByText(`Previously assigned to ${previousAssigneeId}`),
+  ).toBeTruthy();
+});
+
+it("refreshes a stale order when reopening returns 409", async () => {
+  const user = person("Resident", "client_user");
+  const order = makeOrder({ status: "done", reporterId: user.userId });
+  const { path, save } = stubDetail(order);
+  const reopen = vi.fn(() => {
+    save({ status: "confirmed" });
+    return HttpResponse.json(
+      { code: "WORK_ORDER_INVALID_TRANSITION" },
+      { status: 409 },
+    );
+  });
+  server.use(http.post(`${path}/reopen`, reopen));
+
+  await open(`/work-orders/${order.id}`, user);
+  await clickAction("Reopen");
+  const dialog = within(await screen.findByRole("dialog", { name: "Reopen" }));
+  fireEvent.change(dialog.getByLabelText("Reopening reason"), {
+    target: { value: "Still broken" },
+  });
+  fireEvent.click(dialog.getByRole("button", { name: "Reopen" }));
+
+  await screen.findByText("Confirmed");
+  const alert = await screen.findByRole("alert");
+  expect(alert.textContent).toBe(
+    "The work order has changed. Check its current status and try again.",
+  );
+  expect(reopen).toHaveBeenCalledOnce();
+  expect(screen.queryByRole("dialog", { name: "Reopen" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Reopen" })).toBeNull();
+});

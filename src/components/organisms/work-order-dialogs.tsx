@@ -50,17 +50,19 @@ export const AssignTechnicianDialog = ({
 }) => {
   const { t } = useTranslation("work-orders");
   const suggestedIds = new Set(suggestions.map(({ userId }) => userId));
-  const otherPeople = people.filter(({ userId }) => !suggestedIds.has(userId));
   const names = new Map(
     people.map(({ userId, fullName }) => [userId, fullName]),
   );
-  const isOption = (id: string) => suggestedIds.has(id) || names.has(id);
   const message = t("detail.errors.technician");
   const form = useFormValidation(
-    z.object({ assigneeId: z.uuid(message).refine(isOption, message) }),
-    { assigneeId: assigneeId && isOption(assigneeId) ? assigneeId : "" },
+    z.object({
+      assigneeId: z.uuid(message).refine((id) => suggestedIds.has(id), message),
+    }),
+    {
+      assigneeId: assigneeId && suggestedIds.has(assigneeId) ? assigneeId : "",
+    },
   );
-  const hasOptions = suggestions.length > 0 || otherPeople.length > 0;
+  const hasOptions = suggestions.length > 0;
 
   return (
     <ActionDialog
@@ -83,27 +85,16 @@ export const AssignTechnicianDialog = ({
           {...form.field("assigneeId")}
         >
           <option value="">{t("detail.assignment.choose")}</option>
-          {suggestions.length > 0 && (
-            <optgroup label={t("detail.assignment.suggested")}>
-              {suggestions.map(({ userId, openJobs }) => (
-                <option key={userId} value={userId}>
-                  {t("detail.assignment.jobs", {
-                    name: names.get(userId) ?? userId,
-                    count: openJobs,
-                  })}
-                </option>
-              ))}
-            </optgroup>
-          )}
-          {otherPeople.length > 0 && (
-            <optgroup label={t("detail.assignment.others")}>
-              {otherPeople.map(({ userId, fullName }) => (
-                <option key={userId} value={userId}>
-                  {fullName}
-                </option>
-              ))}
-            </optgroup>
-          )}
+          <optgroup label={t("detail.assignment.suggested")}>
+            {suggestions.map(({ userId, openJobs }) => (
+              <option key={userId} value={userId}>
+                {t("detail.assignment.jobs", {
+                  name: names.get(userId) ?? userId,
+                  count: openJobs,
+                })}
+              </option>
+            ))}
+          </optgroup>
         </SelectField>
       ) : (
         <p className="text-sm text-slate-700">{t("detail.assignment.none")}</p>
@@ -112,29 +103,32 @@ export const AssignTechnicianDialog = ({
   );
 };
 
-export const CancelWorkOrderDialog = (dialog: DialogProps) => {
+export const WorkOrderReasonDialog = ({
+  type,
+  ...dialog
+}: DialogProps & { type: "reopen" | "cancel" }) => {
   const { t } = useTranslation("work-orders");
-  const message = t("detail.errors.reason");
+  const message = t(`detail.errors.reason.${type}`);
   const form = useFormValidation(
     z.object({ reason: z.string().trim().min(1, message).max(1000, message) }),
     { reason: "" },
   );
-  const title = t("detail.action.cancel");
+  const title = t(`detail.action.${type}`);
   return (
     <ActionDialog
       title={title}
       submitLabel={title}
-      submitVariant="danger"
+      submitVariant={type === "cancel" ? "danger" : undefined}
       pending={dialog.pending}
       error={dialog.error}
       onClose={dialog.onClose}
       onSubmit={() => {
         const result = form.validate();
-        if (result.success) dialog.onSave({ type: "cancel", ...result.data });
+        if (result.success) dialog.onSave({ type, ...result.data });
       }}
     >
       <TextareaField
-        label={t("detail.fields.reason")}
+        label={t(`detail.fields.reason.${type}`)}
         rows={3}
         maxLength={1000}
         required

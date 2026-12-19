@@ -72,10 +72,10 @@ export const uploadWorkOrderPhoto = (
 };
 
 export type WorkOrderAction =
-  | { type: "acknowledge" | "confirm" | "reopen" }
+  | { type: "acknowledge" | "confirm" }
   | { type: "assignment"; assigneeId: string }
   | { type: "status"; status: TechnicianStatus }
-  | { type: "cancel"; reason: string }
+  | { type: "reopen" | "cancel"; reason: string }
   | { type: "logs"; minutes: number; note: string }
   | { type: "parts"; name: string; quantity: number; unitPrice: number }
   | { type: "attachments"; kind: Exclude<PhotoKind, "report">; file: File };

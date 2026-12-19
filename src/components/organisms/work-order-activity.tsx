@@ -68,12 +68,16 @@ export const WorkOrderTimeline = ({
                   {t("detail.by", { name: personName(authorId) })}
                 </p>
                 {item.type === "history" &&
-                  item.entry.action === "assigned" &&
+                  (item.entry.action === "assigned" ||
+                    item.entry.action === "reopened") &&
                   item.entry.assigneeId && (
                     <p className="text-sm wrap-anywhere text-slate-700">
-                      {t("detail.assignedTo", {
-                        name: personName(item.entry.assigneeId),
-                      })}
+                      {t(
+                        item.entry.action === "assigned"
+                          ? "detail.assignedTo"
+                          : "detail.previousAssignee",
+                        { name: personName(item.entry.assigneeId) },
+                      )}
                     </p>
                   )}
                 {note && (
