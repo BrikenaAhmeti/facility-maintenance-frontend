@@ -5,14 +5,17 @@ import { FormDialog } from "@/components/molecules/form-dialog";
 import { FormField } from "@/components/molecules/form-field";
 import { InvitationFields } from "@/components/molecules/invitation-fields";
 import { SelectField } from "@/components/molecules/select-field";
+import { TextareaField } from "@/components/molecules/textarea-field";
 import { invitationDefaults } from "@/features/auth/auth-schemas";
 import { useClientAction } from "@/features/clients/api/use-clients";
 import {
+  clientBillingDefaults,
   clientFormSchema,
   clientFormValues,
 } from "@/features/clients/client-forms";
-import type { Client } from "@/features/clients/client-model";
+import type { Client, CreatedClient } from "@/features/clients/client-model";
 import {
+  billingPeriod,
   clientTypes,
   maintenanceModes,
 } from "@/features/registration/registration-model";
@@ -26,22 +29,32 @@ export const ClientFormDialog = ({
 }: {
   client?: Client;
   onClose: () => void;
-  onCreated?: (client: Client) => void;
+  onCreated?: (client: CreatedClient) => void;
 }) => {
   const { t, i18n } = useTranslation("management");
   const { t: registration } = useTranslation("registration");
   const { t: auth } = useTranslation("auth");
+  const { t: billing } = useTranslation("billing");
   const save = useClientAction();
   const showToast = useToast();
   const { field, validate, values } = useFormValidation(
-    clientFormSchema(t, registration, auth, client),
+    clientFormSchema(t, registration, auth, billing, client),
     {
       ...clientFormValues(client),
+      ...clientBillingDefaults,
       ...invitationDefaults(i18n.resolvedLanguage),
     },
   );
-  const emailInUse =
-    save.error instanceof ApiError && save.error.code === "EMAIL_IN_USE";
+  const errorCode =
+    save.error instanceof ApiError ? save.error.code : undefined;
+  const emailInUse = errorCode === "EMAIL_IN_USE";
+  const createError =
+    errorCode === "CLIENT_GRANT_EXPIRED"
+      ? billing("errors.grant")
+      : errorCode?.startsWith("QUOTE_") ||
+          errorCode === "REGISTRATION_QUOTE_NOT_PAYABLE"
+        ? billing("errors.quote")
+        : t("errors.createClient");
   const attempted =
     save.variables?.type === "create"
       ? save.variables.body.admin.email
@@ -61,7 +74,10 @@ export const ClientFormDialog = ({
             onClose();
             if (!client) onCreated?.(saved);
             showToast({
-              message: t(client ? "clients.saved" : "clients.created"),
+              message:
+                saved.status === "awaiting_payment"
+                  ? billing("pendingClientCreated")
+                  : t(client ? "clients.saved" : "clients.created"),
               tone: "success",
             });
           },
@@ -132,11 +148,51 @@ export const ClientFormDialog = ({
                 }
               />
             </fieldset>
+            <SelectField
+              {...field("paymentSetup")}
+              label={billing("paymentSetup")}
+            >
+              <option value="quote">{billing("payableQuote")}</option>
+              <option value="grant">{billing("accessGrant")}</option>
+            </SelectField>
+            {values.paymentSetup === "quote" ? (
+              <>
+                <FormField
+                  {...field("quoteId")}
+                  label={billing("quoteId")}
+                  required
+                />
+                <SelectField
+                  {...field("billingPeriod")}
+                  label={billing("billingPeriod")}
+                >
+                  {billingPeriod.options.map((period) => (
+                    <option key={period} value={period}>
+                      {billing(period)}
+                    </option>
+                  ))}
+                </SelectField>
+              </>
+            ) : (
+              <>
+                <FormField
+                  {...field("validThrough")}
+                  type="date"
+                  label={billing("validThrough")}
+                  required
+                />
+                <TextareaField
+                  {...field("grantReason")}
+                  label={billing("grantReason")}
+                  required
+                />
+              </>
+            )}
           </>
         )}
         {save.error && !emailInUse ? (
           <p role="alert" className="text-sm text-red-700">
-            {t(client ? "errors.saveClient" : "errors.createClient")}
+            {client ? t("errors.saveClient") : createError}
           </p>
         ) : null}
       </fieldset>
@@ -159,41 +215,37 @@ export const ClientChangeDialog = ({
 }) => {
   const { t } = useTranslation("management");
   const { t: registration } = useTranslation("registration");
+  const { t: billing } = useTranslation("billing");
   const showToast = useToast();
   const save = useClientAction();
   const mode = change.type === "mode";
   const suspend = change.type === "status" && change.status === "suspended";
-  const title = t(
-    mode
-      ? "clients.modeTitle"
-      : suspend
-        ? "clients.suspendTitle"
-        : "clients.reactivateTitle",
-  );
+  const title = mode
+    ? t("clients.modeTitle")
+    : billing(suspend ? "applyHold" : "releaseHold");
   const description = mode
     ? t("clients.modeDescription", {
         name: client.name,
         mode: registration(`maintenanceModes.${change.maintenanceMode}.label`),
       })
-    : t(
-        suspend
-          ? "clients.suspendDescription"
-          : "clients.reactivateDescription",
-        { name: client.name },
-      );
+    : billing(suspend ? "applyHoldQuestion" : "releaseHoldQuestion", {
+        name: client.name,
+      });
 
   return (
     <ConfirmDialog
       open
       title={title}
-      description={description}
-      confirmLabel={t(
-        mode
-          ? "clients.changeMode"
-          : suspend
-            ? "clients.suspend"
-            : "clients.reactivate",
-      )}
+      description={
+        mode || suspend || !client.billingSuspendedAt ? (
+          description
+        ) : (
+          <>
+            {description} {billing("otherHold")}
+          </>
+        )
+      }
+      confirmLabel={mode ? t("clients.changeMode") : title}
       destructive={suspend}
       pending={save.isPending}
       error={
@@ -219,13 +271,9 @@ export const ClientChangeDialog = ({
           onSuccess: () => {
             onClose();
             showToast({
-              message: t(
-                mode
-                  ? "clients.modeChanged"
-                  : suspend
-                    ? "clients.suspended"
-                    : "clients.reactivated",
-              ),
+              message: mode
+                ? t("clients.modeChanged")
+                : billing(suspend ? "holdApplied" : "holdReleased"),
               tone: "success",
             });
           },

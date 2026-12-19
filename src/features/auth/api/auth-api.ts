@@ -74,10 +74,14 @@ export const logout = () => {
   });
 };
 
-export const getCurrentUser = async () => {
+export const getCurrentUser = async (options?: {
+  signal?: AbortSignal;
+  retryUnauthorized?: boolean;
+}) => {
   const body = await identityApi("users/me", {
     cache: "no-store",
     retryUnauthorized: false,
+    ...options,
   });
   return parseUser(body);
 };

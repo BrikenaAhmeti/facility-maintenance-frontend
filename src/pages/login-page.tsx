@@ -8,7 +8,7 @@ import { useAuth } from "@/features/auth/auth-context";
 import { authErrorMessage } from "@/features/auth/auth-error";
 import { loginSchema } from "@/features/auth/auth-schemas";
 import { roleHomes } from "@/features/auth/roles";
-import { ApiError } from "@/lib/api-client";
+import { ApiError, isOrganizationSuspended } from "@/lib/api-client";
 import { useFormValidation } from "@/lib/use-form-validation";
 
 const loginLink =
@@ -41,8 +41,9 @@ const LoginLockout = ({ retryAt }: { retryAt: number }) => {
 export const LoginPage = () => {
   const { t } = useTranslation("auth");
   const { t: registration } = useTranslation("registration");
+  const { t: billing } = useTranslation("billing");
   const navigate = useNavigate();
-  const { signIn } = useAuth();
+  const { signIn, suspended } = useAuth();
   const { submit, pending, error } = useAuthAction(signIn);
   const [attemptedEmail, setAttemptedEmail] = useState("");
   const { field, validate } = useFormValidation(loginSchema(t), {
@@ -61,6 +62,11 @@ export const LoginPage = () => {
   return (
     <>
       <h1 className="text-4xl leading-tight">{t("signIn")}</h1>
+      {suspended && !visibleError && (
+        <p role="alert" className="mt-4 text-sm text-red-700">
+          {t("errors.suspended")}
+        </p>
+      )}
       <form
         className="mt-6 grid gap-4"
         noValidate
@@ -109,6 +115,11 @@ export const LoginPage = () => {
         <Link to="/register" className={loginLink}>
           {registration("wizard.title")}
         </Link>
+        {(suspended || isOrganizationSuspended(visibleError)) && (
+          <Link to="/subscription-recovery" className={loginLink}>
+            {billing("recovery.title")}
+          </Link>
+        )}
       </div>
     </>
   );

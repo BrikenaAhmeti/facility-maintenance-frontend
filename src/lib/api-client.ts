@@ -33,6 +33,7 @@ type Session = {
   revision: number;
   refresh?: Promise<void>;
 };
+type SessionEndReason = "suspended" | undefined;
 
 const serviceUrls = {
   identity: () => import.meta.env.VITE_IDENTITY_URL,
@@ -43,7 +44,7 @@ const serviceUrls = {
 
 let session: Session = { accessToken: null, revision: 0 };
 let cookieRequests: Promise<unknown> = Promise.resolve();
-const sessionEnded = new Set<() => void>();
+const sessionEnded = new Set<(reason: SessionEndReason) => void>();
 const accessTokenListeners = new Set<() => void>();
 
 const notifyAccessTokenChange = () => {
@@ -62,12 +63,21 @@ export const onAccessTokenChange = (listener: () => void) => {
   };
 };
 
-export const endSession = () => {
+const stopSession = (reason?: SessionEndReason) => {
   setAccessToken(null);
-  for (const listener of sessionEnded) listener();
+  for (const listener of sessionEnded) listener(reason);
 };
 
-export const onSessionEnded = (listener: () => void) => {
+export const endSession = () => stopSession();
+
+export const isOrganizationSuspended = (error: unknown) =>
+  error instanceof ApiError &&
+  error.statusCode === 403 &&
+  error.code === "AUTH_ORGANIZATION_SUSPENDED";
+
+export const onSessionEnded = (
+  listener: (reason: SessionEndReason) => void,
+) => {
   sessionEnded.add(listener);
   return () => {
     sessionEnded.delete(listener);
@@ -234,7 +244,7 @@ const refreshSession = (current: Session) => {
           error instanceof ApiError &&
           [401, 403].includes(error.statusCode)
         ) {
-          endSession();
+          stopSession(isOrganizationSuspended(error) ? "suspended" : undefined);
         } else {
           notifyAccessTokenChange();
         }
@@ -281,9 +291,27 @@ const createApiClient = (service: Service) => {
     if (auth && accessToken)
       request.headers.set("Authorization", `Bearer ${accessToken}`);
     const retry = auth && retryUnauthorized ? request.clone() : undefined;
+    const send = async (outgoing: Request) => {
+      try {
+        const result = await sendRequest(outgoing, readResponse);
+        if (auth && current !== session) {
+          throw new ApiError(
+            401,
+            "AUTH_SESSION_CHANGED",
+            i18n.t("api.requestFailed"),
+          );
+        }
+        return result;
+      } catch (error) {
+        if (auth && current === session && isOrganizationSuspended(error)) {
+          stopSession("suspended");
+        }
+        throw error;
+      }
+    };
 
     try {
-      return await sendRequest(request, readResponse);
+      return await send(request);
     } catch (error) {
       if (
         !retry ||
@@ -305,7 +333,7 @@ const createApiClient = (service: Service) => {
       if (current !== session || !current.accessToken) throw error;
 
       retry.headers.set("Authorization", `Bearer ${current.accessToken}`);
-      return await sendRequest(retry, readResponse);
+      return await send(retry);
     } finally {
       if (retry && !retry.bodyUsed)
         void retry.body?.cancel().catch(() => undefined);

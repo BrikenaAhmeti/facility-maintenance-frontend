@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   clientPageSchema,
+  createdClientSchema,
   clientSchema,
   type Client,
   type ClientDetails,
@@ -15,7 +16,7 @@ type ClientAction =
   | { type: "mode"; id: string; body: Pick<Client, "maintenanceMode"> }
   | { type: "status"; id: string; body: Pick<Client, "status"> };
 
-const clientsKey = ["clients"] as const;
+export const clientsKey = ["clients"] as const;
 
 export const useClientPage = (page: number, search: string) => {
   return useQuery({
@@ -50,7 +51,7 @@ export const useClientAction = () => {
     mutationFn: async (action: ClientAction) => {
       if (action.type === "create") {
         return parseApiResponse(
-          clientSchema,
+          createdClientSchema,
           await identityJson("clients", "POST", action.body),
           201,
         );

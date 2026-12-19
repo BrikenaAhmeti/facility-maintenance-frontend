@@ -1,6 +1,7 @@
 import { createInstance } from "i18next";
 import { initReactI18next } from "react-i18next";
 import enAuth from "@/locales/en/auth.json";
+import enBilling from "@/locales/en/billing.json";
 import enCatalog from "@/locales/en/catalog.json";
 import enCommon from "@/locales/en/common.json";
 import enLayout from "@/locales/en/layout.json";
@@ -9,6 +10,7 @@ import enPlans from "@/locales/en/plans.json";
 import enRegistration from "@/locales/en/registration.json";
 import enWorkOrders from "@/locales/en/work-orders.json";
 import sqAuth from "@/locales/sq/auth.json";
+import sqBilling from "@/locales/sq/billing.json";
 import sqCatalog from "@/locales/sq/catalog.json";
 import sqCommon from "@/locales/sq/common.json";
 import sqLayout from "@/locales/sq/layout.json";
@@ -27,6 +29,7 @@ const resources = {
   en: {
     common: enCommon,
     auth: enAuth,
+    billing: enBilling,
     catalog: enCatalog,
     layout: enLayout,
     registration: enRegistration,
@@ -37,6 +40,7 @@ const resources = {
   sq: {
     common: sqCommon,
     auth: sqAuth,
+    billing: sqBilling,
     catalog: sqCatalog,
     layout: sqLayout,
     registration: sqRegistration,
@@ -84,6 +88,7 @@ void i18n.use(initReactI18next).init({
   ns: [
     "common",
     "auth",
+    "billing",
     "registration",
     "plans",
     "management",

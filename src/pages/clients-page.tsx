@@ -118,8 +118,19 @@ export const ClientsPage = () => {
       {creating && (
         <ClientFormDialog
           onClose={() => setCreating(false)}
-          onCreated={({ id }) =>
-            void navigate({ to: "/admin/clients/$id", params: { id } })
+          onCreated={(created) =>
+            void navigate({
+              to: "/admin/clients/$id",
+              params: {
+                id:
+                  created.status === "awaiting_payment"
+                    ? created.subscriptionId
+                    : created.id,
+              },
+              search: {
+                pending: created.status === "awaiting_payment" || undefined,
+              },
+            })
           }
         />
       )}

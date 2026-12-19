@@ -16,6 +16,7 @@ export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
   const { t: management } = useTranslation("management");
   const { t: catalog } = useTranslation("catalog");
   const { t: plans } = useTranslation("plans");
+  const { t: billing } = useTranslation("billing");
   const { t: layout } = useTranslation("layout");
   const { t: workOrders } = useTranslation("work-orders");
   const home = roleHomes[user.role];
@@ -83,6 +84,9 @@ export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
                 </Link>
                 <Link to="/client/layout" className={navigationLink}>
                   {layout("title")}
+                </Link>
+                <Link to="/client/billing" className={navigationLink}>
+                  {billing("title")}
                 </Link>
               </>
             )}

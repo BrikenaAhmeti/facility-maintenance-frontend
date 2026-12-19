@@ -1,12 +1,14 @@
 import type { TFunction } from "i18next";
 import { z } from "zod";
 import { invitationRecipientSchema } from "@/features/auth/auth-schemas";
+import { billingDate, billingToday } from "@/features/billing/billing-model";
 import type {
   Client,
   ClientDetails,
   CreateClient,
 } from "@/features/clients/client-model";
 import {
+  billingPeriod,
   clientTypes,
   maintenanceModes,
 } from "@/features/registration/registration-model";
@@ -20,6 +22,14 @@ export const clientFormValues = (client?: Client) => {
     unitCount: String(client?.unitCount ?? ""),
     maintenanceMode: client?.maintenanceMode ?? "managed",
   };
+};
+
+export const clientBillingDefaults = {
+  paymentSetup: "quote",
+  quoteId: "",
+  billingPeriod: "monthly",
+  validThrough: "",
+  grantReason: "",
 };
 
 type Details = Omit<
@@ -49,6 +59,7 @@ export const clientFormSchema = (
   t: TFunction<"management">,
   registration: TFunction<"registration">,
   auth: TFunction<"auth">,
+  billing: TFunction<"billing">,
   client?: Client,
 ) => {
   const original = clientFormValues(client);
@@ -119,17 +130,72 @@ export const clientFormSchema = (
         maintenanceModes,
         registration("validation.maintenanceMode"),
       ),
+      paymentSetup: z.enum(["quote", "grant"]),
+      quoteId: z.string().trim(),
+      billingPeriod,
+      validThrough: z.string(),
+      grantReason: z.string().trim(),
     })
     .superRefine(validateDetails)
+    .superRefine(
+      ({ paymentSetup, quoteId, validThrough, grantReason }, ctx) => {
+        if (paymentSetup === "quote") {
+          if (!z.uuid().safeParse(quoteId).success) {
+            ctx.addIssue({
+              code: "custom",
+              path: ["quoteId"],
+              message: billing("validation.quote"),
+            });
+          }
+          return;
+        }
+        if (
+          !billingDate.safeParse(validThrough).success ||
+          validThrough < billingToday()
+        ) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["validThrough"],
+            message: billing("validation.grantDate"),
+          });
+        }
+        if (!grantReason || Array.from(grantReason).length > 1000) {
+          ctx.addIssue({
+            code: "custom",
+            path: ["grantReason"],
+            message: billing("validation.reason"),
+          });
+        }
+      },
+    )
     .transform(
-      ({ fullName, email, phone, language, maintenanceMode, ...values }) => ({
-        type: "create" as const,
-        body: {
-          ...detailsBody(values),
-          maintenanceMode,
-          admin: { fullName, email, phone, language },
-        } satisfies CreateClient,
-      }),
+      ({
+        fullName,
+        email,
+        phone,
+        language,
+        maintenanceMode,
+        paymentSetup,
+        quoteId,
+        billingPeriod,
+        validThrough,
+        grantReason,
+        ...values
+      }) => {
+        const terms =
+          paymentSetup === "quote"
+            ? { quoteId, billingPeriod }
+            : { grant: { validThrough, reason: grantReason } };
+        return {
+          type: "create" as const,
+          body: {
+            ...detailsBody(values),
+            maintenanceMode,
+            admin: { fullName, email, phone, language },
+            ...terms,
+          } satisfies CreateClient,
+        };
+      },
     );
 };
 

@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   getCurrentUser,
   login,
@@ -35,6 +35,7 @@ const restoreSession = async () => {
 
 export const useAuthSession = () => {
   const queryClient = useQueryClient();
+  const [suspended, setSuspended] = useState(false);
   const session = useQuery({
     queryKey: sessionKey,
     queryFn: restoreSession,
@@ -55,7 +56,52 @@ export const useAuthSession = () => {
     [queryClient],
   );
 
-  useEffect(() => onSessionEnded(() => updateUser(null)), [updateUser]);
+  useEffect(
+    () =>
+      onSessionEnded((reason) => {
+        setSuspended(reason === "suspended");
+        updateUser(null);
+      }),
+    [updateUser],
+  );
+
+  const observedUser = session.data;
+  useEffect(() => {
+    if (!observedUser?.orgId) return;
+
+    const controller = new AbortController();
+    let checking = false;
+    const check = async () => {
+      if (checking || document.visibilityState === "hidden") return;
+      checking = true;
+      try {
+        const current = await getCurrentUser({
+          signal: controller.signal,
+          retryUnauthorized: true,
+        });
+        if (
+          !controller.signal.aborted &&
+          (current.role !== observedUser.role ||
+            current.orgId !== observedUser.orgId ||
+            current.userId !== observedUser.userId)
+        ) {
+          updateUser(current);
+        }
+      } catch {
+        return;
+      } finally {
+        checking = false;
+      }
+    };
+    const checkAccess = () => void check();
+    const timer = window.setInterval(checkAccess, 60_000);
+    window.addEventListener("focus", checkAccess);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      window.removeEventListener("focus", checkAccess);
+    };
+  }, [observedUser, updateUser]);
 
   const getUser = () => {
     return queryClient.getQueryData<CurrentUser | null>(sessionKey) ?? null;
@@ -65,6 +111,7 @@ export const useAuthSession = () => {
     await login(credentials);
     try {
       const user = await getCurrentUser();
+      setSuspended(false);
       updateUser(user);
       return user;
     } catch (error) {
@@ -85,6 +132,7 @@ export const useAuthSession = () => {
 
   return {
     user: session.data ?? null,
+    suspended,
     getUser,
     isLoading:
       session.isPending || (session.isFetching && session.data === undefined),

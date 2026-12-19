@@ -18,6 +18,11 @@ import { useAuth } from "@/features/auth/auth-context";
 import { authErrorMessage } from "@/features/auth/auth-error";
 import { AuthProvider } from "@/features/auth/auth-provider";
 import { roleHomes, type RoleHome } from "@/features/auth/roles";
+import {
+  billingId,
+  recoveryTokenSchema,
+} from "@/features/billing/billing-model";
+import { saveRecoveryLink } from "@/features/billing/recovery-link";
 import { layoutNodeId } from "@/features/layout/layout-model";
 import {
   maxRegistrationPage,
@@ -144,6 +149,34 @@ const checkoutRoute = createRoute({
   ),
 });
 
+const billingRecoveryRoute = createRoute({
+  getParentRoute: () => authLayoutRoute,
+  path: "subscription-recovery",
+  validateSearch: ({
+    subscriptionId,
+    token,
+  }: { subscriptionId?: string; token?: string } & SearchSchemaInput) => ({
+    subscriptionId: billingId.safeParse(subscriptionId).data,
+    token: recoveryTokenSchema.safeParse(token).data,
+  }),
+  beforeLoad: ({ search, context }) => {
+    const { subscriptionId, token } = search;
+    if (!token) return;
+    const user = context.getUser();
+    if (subscriptionId && (!user || user.role === "client_admin"))
+      saveRecoveryLink(subscriptionId, token);
+    throw redirect({
+      to: "/subscription-recovery",
+      search: { subscriptionId },
+      replace: true,
+    });
+  },
+  component: lazyRouteComponent(
+    () => import("@/pages/billing-recovery-page"),
+    "BillingRecoveryPage",
+  ),
+});
+
 const dashboardLayoutRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "dashboard-layout",
@@ -220,7 +253,7 @@ const workOrderRoute = createRoute({
   ),
 });
 
-const requireRole = (role: CurrentUser["role"]) => {
+const requireRole = (...roles: CurrentUser["role"][]) => {
   return ({
     context: { getUser },
   }: {
@@ -228,7 +261,7 @@ const requireRole = (role: CurrentUser["role"]) => {
   }) => {
     const user = getUser();
     if (!user) throw redirect({ to: "/login", replace: true });
-    if (user.role !== role)
+    if (!roles.includes(user.role))
       throw redirect({ to: roleHomes[user.role], replace: true });
   };
 };
@@ -273,6 +306,16 @@ const clientUsersRoute = createRoute({
   component: lazyRouteComponent(
     () => import("@/pages/people-page"),
     "ClientUsersPage",
+  ),
+});
+
+const clientBillingRoute = createRoute({
+  getParentRoute: () => dashboardLayoutRoute,
+  path: "client/billing",
+  beforeLoad: requireRole("client_admin"),
+  component: lazyRouteComponent(
+    () => import("@/pages/client-billing-page"),
+    "ClientBillingPage",
   ),
 });
 
@@ -332,7 +375,14 @@ const plansRoute = createRoute({
 const clientDetailRoute = createRoute({
   getParentRoute: () => dashboardLayoutRoute,
   path: "admin/clients/$id",
-  beforeLoad: requireRole("platform_admin"),
+  beforeLoad: requireRole("platform_admin", "dispatcher", "our_technician"),
+  validateSearch: ({
+    pending,
+    cash,
+  }: { pending?: boolean; cash?: boolean } & SearchSchemaInput) => ({
+    pending: pending === true || undefined,
+    cash: cash === true || undefined,
+  }),
   component: lazyRouteComponent(
     () => import("@/pages/client-detail-page"),
     "ClientDetailPage",
@@ -365,6 +415,7 @@ const router = createRouter({
       activateRoute,
       forgotPasswordRoute,
       resetPasswordRoute,
+      billingRecoveryRoute,
     ]),
     dashboardLayoutRoute.addChildren([
       dashboardRoute,
@@ -376,6 +427,7 @@ const router = createRouter({
       registrationReviewRoute,
       teamRoute,
       clientUsersRoute,
+      clientBillingRoute,
       clientLayoutRoute,
       clientsRoute,
       catalogRoute,

@@ -116,6 +116,7 @@ export const RegistrationQuoteSummary = ({
   onPeriodChange: (annual: boolean) => void;
 }) => {
   const { t, i18n } = useTranslation("registration");
+  const { t: billing } = useTranslation("billing");
   const price = (cents: number) => euro(cents, i18n.resolvedLanguage);
   const { snapshot } = quote;
   const line = (label: string, cents: number, key = label) => (
@@ -128,6 +129,9 @@ export const RegistrationQuoteSummary = ({
   return (
     <section className="grid gap-4 rounded-xl border border-brand-border bg-brand-ground/35 p-4">
       <h2 className="text-xl font-semibold">{t("quote.title")}</h2>
+      <p className="text-sm wrap-anywhere">
+        <span className="font-semibold">{billing("quoteId")}</span> {quote.id}
+      </p>
       <h3 className="text-base font-semibold">{t("quote.breakdown")}</h3>
       <dl className="grid gap-2 text-sm">
         {line(
