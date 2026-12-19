@@ -1,21 +1,38 @@
+import type { ParseKeys } from "i18next";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/app/toast-context";
 import { Button } from "@/components/atoms/button";
 import { Spinner } from "@/components/atoms/spinner";
 import { Dialog } from "@/components/molecules/dialog";
+import { FormField } from "@/components/molecules/form-field";
+import { SelectField } from "@/components/molecules/select-field";
 import { RegistrationStatusBadge } from "@/components/molecules/registration-status-badge";
 import {
   useRegistrationDetail,
   useReviewRegistration,
 } from "@/features/registration/api/use-registration-review";
-import { rejectionSchema } from "@/features/registration/registration-forms";
 import {
+  approvalSchema,
+  rejectionSchema,
+} from "@/features/registration/registration-forms";
+import {
+  billingPeriod,
   formatRegistrationDate,
   type Registration,
 } from "@/features/registration/registration-model";
 import { ApiError } from "@/lib/api-client";
 import { useFormValidation } from "@/lib/use-form-validation";
+
+const reviewErrors = new Map<string, ParseKeys<"registration">>([
+  ["REGISTRATION_NOT_PENDING", "errors.alreadyReviewed"],
+  ["REGISTRATION_QUOTE_REQUIRED", "review.quoteRequired"],
+  ["QUOTE_NOT_FOUND", "review.quoteNotFound"],
+  ["QUOTE_EXPIRED", "review.quoteExpired"],
+  ["QUOTE_ALREADY_USED", "review.quoteUsed"],
+  ["QUOTE_SITES_MISMATCH", "quote.sitesMismatch"],
+  ["REGISTRATION_QUOTE_NOT_PAYABLE", "review.quoteNotPayable"],
+]);
 
 const Details = ({ registration }: { registration: Registration }) => {
   const { t, i18n } = useTranslation("registration");
@@ -53,6 +70,20 @@ const Details = ({ registration }: { registration: Registration }) => {
         formatRegistrationDate(registration.reviewedAt, i18n.resolvedLanguage),
     },
     { label: t("review.reason"), value: registration.reason },
+    {
+      label: t("sites.title"),
+      value: registration.sites?.length ? (
+        <ul className="grid gap-2">
+          {registration.sites.map(({ ref, name, city, address, scope }) => (
+            <li key={ref}>
+              <span className="font-medium">{name}</span>
+              <div>{t("quote.addressLine", { address, city })}</div>
+              <div className="text-slate-600">{t(`sites.scopes.${scope}`)}</div>
+            </li>
+          ))}
+        </ul>
+      ) : null,
+    },
   ];
 
   return (
@@ -86,6 +117,12 @@ export const RegistrationReviewDrawer = ({
   const { field, validate } = useFormValidation(rejectionSchema(t), {
     reason: "",
   });
+  const approval = useFormValidation(approvalSchema(t), {
+    quoteId: "",
+    billingPeriod: "",
+  });
+  const decisionError =
+    review.error instanceof ApiError ? review.error.code : undefined;
   const deciding = useRef(false);
   const reasonId = useId();
   const { error: reasonError, ...reason } = field("reason");
@@ -138,12 +175,7 @@ export const RegistrationReviewDrawer = ({
       )}
       {review.error ? (
         <p role="alert" className="mt-4 text-sm text-red-700">
-          {t(
-            review.error instanceof ApiError &&
-              review.error.code === "REGISTRATION_NOT_PENDING"
-              ? "errors.alreadyReviewed"
-              : "errors.review",
-          )}
+          {t(reviewErrors.get(decisionError ?? "") ?? "errors.review")}
         </p>
       ) : null}
       {detail.data?.status === "pending" && !detail.isError ? (
@@ -195,21 +227,49 @@ export const RegistrationReviewDrawer = ({
               </div>
             </form>
           ) : (
-            <div className="flex flex-wrap gap-2">
-              <Button
-                loading={review.isPending}
-                onClick={() => void decide({ decision: "approve" })}
-              >
-                {t("review.approve")}
-              </Button>
-              <Button
-                variant="danger"
+            <form
+              className="grid gap-3"
+              noValidate
+              onSubmit={(event) => {
+                event.preventDefault();
+                const result = approval.validate();
+                if (result.success)
+                  void decide({ decision: "approve", ...result.data });
+              }}
+            >
+              <FormField
+                {...approval.field("quoteId")}
+                label={t("review.quoteId")}
                 disabled={review.isPending}
-                onClick={() => setRejecting(true)}
+              />
+              <p className="text-sm text-slate-600">
+                {t("review.quoteInstructions")}
+              </p>
+              <SelectField
+                {...approval.field("billingPeriod")}
+                label={t("quote.billingPeriod")}
+                disabled={review.isPending}
               >
-                {t("review.reject")}
-              </Button>
-            </div>
+                <option value="">{t("review.keepBillingPeriod")}</option>
+                {billingPeriod.options.map((period) => (
+                  <option key={period} value={period}>
+                    {t(`quote.${period}`)}
+                  </option>
+                ))}
+              </SelectField>
+              <div className="flex flex-wrap gap-2">
+                <Button type="submit" loading={review.isPending}>
+                  {t("review.approve")}
+                </Button>
+                <Button
+                  variant="danger"
+                  disabled={review.isPending}
+                  onClick={() => setRejecting(true)}
+                >
+                  {t("review.reject")}
+                </Button>
+              </div>
+            </form>
           )}
         </div>
       ) : null}

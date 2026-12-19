@@ -86,14 +86,14 @@ export const RegistrationReviewPage = () => {
           </label>
           <select
             id={filterId}
-            value={status ?? ""}
+            value={status}
             onChange={(event) => {
               const value = registrationStatus.safeParse(event.target.value);
-              void navigate({ search: { status: value.data, page: 1 } });
+              if (value.success)
+                void navigate({ search: { status: value.data, page: 1 } });
             }}
             className="rounded-lg border border-slate-500 bg-white px-3 py-2 text-sm text-slate-950 focus-visible:outline-2 focus-visible:outline-blue-700"
           >
-            <option value="">{t("review.allStatuses")}</option>
             {registrationStatuses.map((option) => (
               <option key={option} value={option}>
                 {t(`statuses.${option}`)}

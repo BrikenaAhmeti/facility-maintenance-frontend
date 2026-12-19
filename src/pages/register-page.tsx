@@ -53,6 +53,12 @@ const initialContact = {
   unitCount: "",
 };
 
+const unavailableQuoteCodes = new Set([
+  "QUOTE_EXPIRED",
+  "QUOTE_NOT_FOUND",
+  "QUOTE_ALREADY_USED",
+]);
+
 type Contact = typeof initialContact;
 type RegistrationDetails = {
   sites: RegistrationSiteValues[];
@@ -216,6 +222,11 @@ const RegistrationContact = ({
       ? segments[0].code
       : (segments.find(({ code }) => code === details.segmentCode)?.code ?? "");
   const plans = usePublishedPlans(setup.maintenanceMode, segmentCode);
+  const customReview =
+    (segmentQuery.isSuccess &&
+      !segmentQuery.isFetching &&
+      segments.length === 0) ||
+    (plans.isSuccess && !plans.isFetching && plans.data.length === 0);
   const plan = plans.data?.find(({ id }) => id === details.planId);
   const siteForm = registrationSitesSchema(t, cities).safeParse(details.sites);
   const buyer = registrationEmailSchema(t).safeParse(values.email);
@@ -278,13 +289,14 @@ const RegistrationContact = ({
           if (
             !form.success ||
             !siteForm.success ||
-            !currentQuote ||
-            Date.parse(currentQuote.expiresAt) <= Date.now()
+            (!currentQuote && !customReview) ||
+            (currentQuote && Date.parse(currentQuote.expiresAt) <= Date.now())
           )
             return;
 
           setAttemptedEmail(form.data.email);
-          const result = await submit({
+          const billingPeriod = details.annual ? "annual" : "monthly";
+          const registration = {
             ...setup,
             ...form.data,
             sites: siteForm.data.map(({ name, city, address, scope }) => ({
@@ -293,9 +305,20 @@ const RegistrationContact = ({
               address,
               scope,
             })),
-          });
-          if (result.success)
+          };
+          const result = await submit(
+            currentQuote
+              ? { ...registration, quoteId: currentQuote.id, billingPeriod }
+              : registration,
+          );
+          if (result.success) {
             await onSubmitted(result.data.id, Date.now() + resendDelayMs);
+          } else if (
+            result.error instanceof ApiError &&
+            unavailableQuoteCodes.has(result.error.code)
+          ) {
+            await quote.refresh();
+          }
         }}
       >
         <FormField
@@ -474,6 +497,9 @@ const RegistrationContact = ({
               onRetry={() => void quote.refresh()}
             />
           )}
+          {customReview && (
+            <p className="text-sm text-brand-deep">{t("quote.customReview")}</p>
+          )}
           {currentQuote && (
             <RegistrationQuoteSummary
               quote={currentQuote}
@@ -487,7 +513,11 @@ const RegistrationContact = ({
             {t(
               errorCode === "REGISTRATION_DUPLICATE_ADDRESS"
                 ? "sites.duplicate"
-                : "errors.submit",
+                : errorCode === "QUOTE_SITES_MISMATCH"
+                  ? "quote.sitesMismatch"
+                  : unavailableQuoteCodes.has(errorCode ?? "")
+                    ? "quote.updated"
+                    : "errors.submit",
             )}
           </p>
         )}

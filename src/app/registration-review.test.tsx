@@ -19,7 +19,7 @@ afterEach(() => {
 it("loads filtered pages, reviews requests, and refreshes the pending badge", async () => {
   vi.stubEnv("VITE_IDENTITY_URL", "");
   await i18n.changeLanguage("en");
-  window.history.replaceState(null, "", "/admin/registrations?status=pending");
+  window.history.replaceState(null, "", "/admin/registrations");
 
   const registrations: Registration[] = Array.from(
     { length: 11 },
@@ -40,6 +40,13 @@ it("loads filtered pages, reviews requests, and refreshes the pending badge", as
       createdAt: "2026-01-01T12:00:00.000Z",
     }),
   );
+  const quoteId = crypto.randomUUID();
+  registrations.push({
+    ...registrations[0],
+    id: crypto.randomUUID(),
+    fullName: "Awaiting Buyer",
+    status: "awaiting_payment",
+  });
   const review = vi.fn(
     async ({
       params,
@@ -56,8 +63,15 @@ it("loads filtered pages, reviews requests, and refreshes the pending badge", as
       const registration = registrations.find(({ id }) => id === params.id);
       expect(registration).toBeDefined();
       if (!registration) return new HttpResponse(null, { status: 404 });
+      if (input.decision === "approve") {
+        expect(input).toEqual({
+          decision: "approve",
+          quoteId,
+          billingPeriod: "annual",
+        });
+      }
       registration.status =
-        input.decision === "approve" ? "approved" : "rejected";
+        input.decision === "approve" ? "awaiting_payment" : "rejected";
       registration.reason = input.reason ?? null;
       return HttpResponse.json(registration);
     },
@@ -87,7 +101,7 @@ it("loads filtered pages, reviews requests, and refreshes the pending badge", as
       const page = Number(query.get("page"));
       const pageSize = Number(query.get("pageSize"));
       const rows = registrations.filter(
-        (registration) => !status || registration.status === status,
+        (registration) => registration.status === status,
       );
       return HttpResponse.json({
         data: rows.slice((page - 1) * pageSize, page * pageSize),
@@ -118,21 +132,33 @@ it("loads filtered pages, reviews requests, and refreshes the pending badge", as
   ).toBe("pending");
   fireEvent.click(await screen.findByRole("button", { name: "Next" }));
   await screen.findByText("Applicant 11");
+  expect(screen.queryByText("Awaiting Buyer")).toBeNull();
   expect(new URLSearchParams(window.location.search).get("page")).toBe("2");
 
   fireEvent.click(screen.getByRole("button", { name: "View details" }));
   const approveDrawer = await screen.findByRole("dialog", {
     name: "Registration details",
   });
+  fireEvent.change(
+    await within(approveDrawer).findByLabelText("Buyer quote ID"),
+    {
+      target: { value: quoteId },
+    },
+  );
+  fireEvent.change(within(approveDrawer).getByLabelText("Billing period"), {
+    target: { value: "annual" },
+  });
   fireEvent.click(
     await within(approveDrawer).findByRole("button", {
-      name: "Approve request",
+      name: "Approve for payment",
     }),
   );
-  await screen.findByText("Registration approved.");
+  await screen.findByText(
+    "Approved for payment. The applicant will receive a new verification code.",
+  );
   await screen.findByRole("link", { name: "Registrations, 10 pending" });
   await screen.findByText("Applicant 1");
-  expect(registrations[10].status).toBe("approved");
+  expect(registrations[10].status).toBe("awaiting_payment");
   expect(screen.queryByRole("dialog")).toBeNull();
 
   const firstRow = screen.getByText("Applicant 1").closest("tr");
@@ -173,4 +199,24 @@ it("loads filtered pages, reviews requests, and refreshes the pending badge", as
   expect(new URLSearchParams(window.location.search).get("status")).toBe(
     "rejected",
   );
+
+  fireEvent.change(screen.getByRole("combobox", { name: "Status" }), {
+    target: { value: "awaiting_payment" },
+  });
+  const awaitingRow = await screen.findByRole("row", {
+    name: /Awaiting Buyer/,
+  });
+  fireEvent.click(
+    within(awaitingRow).getByRole("button", { name: "View details" }),
+  );
+  const awaitingDrawer = within(
+    await screen.findByRole("dialog", { name: "Registration details" }),
+  );
+  await awaitingDrawer.findByText("Awaiting payment");
+  expect(
+    awaitingDrawer.queryByRole("button", { name: "Approve for payment" }),
+  ).toBeNull();
+  expect(
+    awaitingDrawer.queryByRole("button", { name: "Reject request" }),
+  ).toBeNull();
 });

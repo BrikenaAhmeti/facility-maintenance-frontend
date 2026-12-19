@@ -68,10 +68,11 @@ const quoteResponse = (
   plan: Plan,
   sites: QuoteInput["sites"],
   monthlyTotalCents: number,
+  id = crypto.randomUUID(),
 ) =>
   HttpResponse.json(
     {
-      id: crypto.randomUUID(),
+      id,
       planVersionId: plan.id,
       monthlyTotalCents,
       annualTotalCents: monthlyTotalCents * 10,
@@ -123,6 +124,7 @@ const openRegistration = async () => {
 afterEach(() => vi.unstubAllEnvs());
 
 it("requotes two business addresses in one city and verifies the applicant email", async () => {
+  let quoteId: string;
   const register = vi.fn(async ({ request }: { request: Request }) => {
     const registration = await request.json();
     expect(registration).toMatchObject({
@@ -131,6 +133,8 @@ it("requotes two business addresses in one city and verifies the applicant email
       fullName: "Business Applicant",
       organizationName: "Applicant Company",
       businessNumber: "00124",
+      quoteId,
+      billingPeriod: "annual",
       sites: [
         {
           name: "North office",
@@ -199,10 +203,13 @@ it("requotes two business addresses in one city and verifies the applicant email
         },
       ],
     });
+    const responseId = crypto.randomUUID();
+    quoteId = responseId;
     return quoteResponse(
       comfort,
       body.sites,
       body.sites[0].staffCount === 12 ? 7400 : 8400,
+      responseId,
     );
   });
 
@@ -437,4 +444,67 @@ it("refreshes eligibility when a selected plan is retired before quoting", async
     "value",
     "15 Main Road",
   );
+});
+
+it("submits for custom review when the selected segment has no offers", async () => {
+  catalog();
+  const register = vi.fn(async ({ request }: { request: Request }) => {
+    const input = await request.json();
+    expect(input).toMatchObject({
+      email: "buyer@example.test",
+      sites: [
+        {
+          name: "Home",
+          city: "Tirana",
+          address: "15 Main Road",
+          scope: "home",
+        },
+      ],
+    });
+    expect(input).not.toHaveProperty("quoteId");
+    expect(input).not.toHaveProperty("billingPeriod");
+    return HttpResponse.json(
+      {
+        id: requestId,
+        status: "pending_verification",
+        expiresAt: new Date(Date.now() + 900_000).toISOString(),
+      },
+      { status: 201 },
+    );
+  });
+  server.use(
+    http.get(endpoint("plans"), () => HttpResponse.json([])),
+    http.post(endpoint("registration-requests"), register),
+    http.post(endpoint("registration-requests/" + requestId + "/verify"), () =>
+      HttpResponse.json({ id: requestId, status: "pending" }),
+    ),
+  );
+
+  await openRegistration();
+  fireEvent.click(
+    await screen.findByRole("radio", { name: /^Private client/ }),
+  );
+  fireEvent.click(screen.getByRole("radio", { name: /^Managed/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+  await screen.findByText(/This request needs a custom quote/);
+
+  for (const [label, value] of [
+    ["Full name", "Applicant"],
+    ["Email", "buyer@example.test"],
+    ["Site name", "Home"],
+    ["City", "Tirana"],
+    ["Street address", "15 Main Road"],
+  ]) {
+    fireEvent.change(screen.getByLabelText(label), { target: { value } });
+  }
+  fireEvent.click(
+    screen.getByRole("button", { name: "Send verification code" }),
+  );
+  fireEvent.change(await screen.findByLabelText("Verification code"), {
+    target: { value: "012345" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Verify email" }));
+  await screen.findByText(/Your request needs a custom review/);
+  expect(window.location.pathname).toBe("/register");
+  expect(register).toHaveBeenCalledOnce();
 });

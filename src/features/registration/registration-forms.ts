@@ -1,8 +1,10 @@
 import type { TFunction } from "i18next";
 import { z } from "zod";
 import {
+  billingPeriod,
   clientTypes,
   maintenanceModes,
+  registrationId,
   type Registration,
 } from "./registration-model";
 
@@ -115,3 +117,19 @@ export const rejectionSchema = (t: TFunction<"registration">) => {
       .refine((value) => validLength(value, 1000), t("validation.reason")),
   });
 };
+
+export const approvalSchema = (t: TFunction<"registration">) =>
+  z.object({
+    quoteId: z
+      .string()
+      .trim()
+      .refine(
+        (value) => !value || registrationId.safeParse(value).success,
+        t("review.invalidQuoteId"),
+      )
+      .transform((value) => value || undefined),
+    billingPeriod: z
+      .literal("")
+      .transform(() => undefined)
+      .or(billingPeriod),
+  });

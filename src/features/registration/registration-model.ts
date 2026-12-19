@@ -5,9 +5,19 @@ export const maintenanceModes = ["managed", "self"] as const;
 export const registrationStatuses = [
   "pending_verification",
   "pending",
+  "awaiting_payment",
   "approved",
   "rejected",
 ] as const;
+
+export const registrationScope = z.enum([
+  "home",
+  "common_areas",
+  "building_with_units",
+  "business",
+]);
+export const billingPeriod = z.enum(["monthly", "annual"]);
+export type BillingPeriod = z.output<typeof billingPeriod>;
 
 export const registrationId = z.uuid();
 export const registrationStatus = z.enum(registrationStatuses);
@@ -26,6 +36,17 @@ export const registrationSchema = z.object({
   businessNumber: z.string().nullable(),
   buildingName: z.string().nullable(),
   unitCount: z.number().nullable(),
+  sites: z
+    .array(
+      z.object({
+        ref: z.uuid(),
+        name: z.string(),
+        city: z.string(),
+        address: z.string(),
+        scope: registrationScope,
+      }),
+    )
+    .nullish(),
   email: z.string(),
   fullName: z.string(),
   phone: z.string().nullable(),

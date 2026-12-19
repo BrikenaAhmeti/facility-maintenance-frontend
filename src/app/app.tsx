@@ -128,6 +128,22 @@ const verifyEmailRoute = createRoute({
   ),
 });
 
+const checkoutRoute = createRoute({
+  getParentRoute: () => registrationLayoutRoute,
+  path: "checkout",
+  validateSearch: ({
+    requestId,
+    method,
+  }: { requestId?: string; method?: "cash" } & SearchSchemaInput) => ({
+    requestId: registrationId.safeParse(requestId).data,
+    method: method === "cash" ? method : undefined,
+  }),
+  component: lazyRouteComponent(
+    () => import("@/pages/checkout-page"),
+    "CheckoutPage",
+  ),
+});
+
 const dashboardLayoutRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "dashboard-layout",
@@ -224,7 +240,7 @@ const registrationReviewRoute = createRoute({
     status,
     page,
   }: { status?: string; page?: number } & SearchSchemaInput) => ({
-    status: registrationStatus.safeParse(status).data,
+    status: registrationStatus.safeParse(status).data ?? "pending",
     page:
       typeof page === "number" &&
       Number.isInteger(page) &&
@@ -339,7 +355,11 @@ const router = createRouter({
   routeTree: rootRoute.addChildren([
     indexRoute,
     clientLayoutQrRoute,
-    registrationLayoutRoute.addChildren([registerRoute, verifyEmailRoute]),
+    registrationLayoutRoute.addChildren([
+      registerRoute,
+      verifyEmailRoute,
+      checkoutRoute,
+    ]),
     authLayoutRoute.addChildren([
       loginRoute,
       activateRoute,

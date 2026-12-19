@@ -1,8 +1,12 @@
-import { Link } from "@tanstack/react-router";
+import { Navigate, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/atoms/button";
 import { FormField } from "@/components/molecules/form-field";
+import {
+  readCheckoutSession,
+  saveCheckoutSession,
+} from "@/features/registration/checkout-session";
 import { useRegistrationVerification } from "@/features/registration/api/use-registration";
 import { verificationCodeSchema } from "@/features/registration/registration-forms";
 import { resendDelayMs } from "@/features/registration/registration-model";
@@ -17,6 +21,10 @@ export const RegistrationVerification = ({
   resendAt?: number;
 }) => {
   const { t } = useTranslation("registration");
+  const navigate = useNavigate();
+  const [resumeCheckout] = useState(() =>
+    Boolean(readCheckoutSession(requestId)),
+  );
   const { submit, pending, error } = useRegistrationVerification(requestId);
   const { field, validate, reset } = useFormValidation(
     verificationCodeSchema(t),
@@ -50,6 +58,10 @@ export const RegistrationVerification = ({
         : undefined;
   const resendLimited = errorCode === "VERIFICATION_RESEND_RATE_LIMITED";
 
+  if (resumeCheckout) {
+    return <Navigate to="/checkout" search={{ requestId }} replace />;
+  }
+
   if (verified) {
     return (
       <section className="mt-6 space-y-4">
@@ -59,12 +71,6 @@ export const RegistrationVerification = ({
         <p className="max-w-prose text-sm text-slate-700">
           {t("done.message")}
         </p>
-        <Link
-          to="/login"
-          className="inline-block rounded-sm text-sm font-semibold text-blue-800 underline underline-offset-4"
-        >
-          {t("signIn")}
-        </Link>
       </section>
     );
   }
@@ -106,7 +112,17 @@ export const RegistrationVerification = ({
           setAttemptedCode(form.data.code);
           setResent(false);
           const result = await submit(form.data);
-          if (result.success) setVerified(true);
+          if (!result.success || !result.data) return;
+          if (result.data.status === "pending") {
+            setVerified(true);
+            return;
+          }
+          saveCheckoutSession(result.data);
+          await navigate({
+            to: "/checkout",
+            search: { requestId },
+            replace: true,
+          });
         }}
       >
         <FormField
@@ -122,7 +138,15 @@ export const RegistrationVerification = ({
         />
         {error && !codeError && !resendLimited ? (
           <p role="alert" className="text-sm text-red-700">
-            {lastAction === "resend" ? t("errors.resend") : t("errors.verify")}
+            {t(
+              errorCode === "CHECKOUT_CREDENTIAL_ACTIVE"
+                ? "verify.checkoutActive"
+                : errorCode === "REGISTRATION_NOT_PENDING_VERIFICATION"
+                  ? "verify.checkEmail"
+                  : lastAction === "resend"
+                    ? "errors.resend"
+                    : "errors.verify",
+            )}
           </p>
         ) : null}
         <div className="flex flex-wrap gap-2">

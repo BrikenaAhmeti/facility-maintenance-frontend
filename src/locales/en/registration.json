@@ -38,7 +38,8 @@
     "pending_verification": "Awaiting email verification",
     "pending": "Pending review",
     "approved": "Approved",
-    "rejected": "Rejected"
+    "rejected": "Rejected",
+    "awaiting_payment": "Awaiting payment"
   },
   "wizard": {
     "title": "Request an account",
@@ -55,27 +56,37 @@
     "resend": "Resend code",
     "resendIn_one": "Resend in {{count}} second",
     "resendIn_other": "Resend in {{count}} seconds",
-    "resent": "A new verification code was sent."
+    "resent": "A new verification code was sent.",
+    "checkoutActive": "A checkout session is still active. Use the original tab or request another code after the session expires.",
+    "checkEmail": "This request is no longer waiting for email verification. Check your email for the next step."
   },
   "done": {
     "title": "Request submitted",
-    "message": "Your email is verified. You’ll receive an email when your request has been reviewed."
+    "message": "Your email is verified. Your request needs a custom review. We’ll email you when the review is complete."
   },
   "review": {
     "title": "Registrations",
     "navigationCount": "Registrations, {{count}} pending",
     "contact": "Applicant",
     "status": "Status",
-    "allStatuses": "All statuses",
-    "empty": "No registration requests found.",
+    "empty": "No registrations match this status.",
     "view": "View details",
     "loading": "Loading registration…",
-    "approve": "Approve request",
+    "approve": "Approve for payment",
     "reject": "Reject request",
     "reason": "Rejection reason",
     "cancel": "Cancel",
-    "approved": "Registration approved.",
-    "rejected": "Registration rejected."
+    "approved": "Approved for payment. The applicant will receive a new verification code.",
+    "rejected": "Registration rejected.",
+    "quoteId": "Buyer quote ID",
+    "quoteInstructions": "Enter a buyer quote ID to replace the accepted quote or to approve a request that has no quote.",
+    "keepBillingPeriod": "Use the existing or default period",
+    "invalidQuoteId": "Enter a valid quote ID.",
+    "quoteRequired": "Enter a buyer quote ID to approve this request.",
+    "quoteNotFound": "This quote could not be found for the applicant.",
+    "quoteExpired": "This quote has expired. Enter a current quote.",
+    "quoteUsed": "This quote is already linked to another request.",
+    "quoteNotPayable": "Use a payable quote for the requested maintenance mode."
   },
   "details": {
     "title": "Registration details",
@@ -181,6 +192,39 @@
     "expired": "This quote has expired. Request an updated quote.",
     "quoteFailed": "Could not get a quote. Check your details and try again.",
     "incompatible": "An add-on is unavailable for the selected plan or address.",
-    "extraAcInvalid": "Enter zero or a positive whole number of extra AC units."
+    "extraAcInvalid": "Enter zero or a positive whole number of extra AC units.",
+    "customReview": "This request needs a custom quote. Verify your email to send it for review.",
+    "sitesMismatch": "The addresses or property scopes differ from the accepted quote. Check the addresses and request a new quote.",
+    "updated": "The previous quote could not be used. Review the updated quote and try again."
+  },
+  "checkout": {
+    "title": "Checkout",
+    "invalidLink": "Open the checkout link for your registration.",
+    "resume": "Resume checkout",
+    "resumeDescription": "Verify your email again to continue checkout. If payment went through, use the activation link in your email to set your password.",
+    "verifyAgain": "Verify your email again",
+    "checking": "Checking payment status…",
+    "statusFailed": "Could not check payment status.",
+    "invoice": "Invoice reference",
+    "receipt": "Receipt {{id}}",
+    "paid": "Payment confirmed",
+    "activationEmail": "Open the activation link sent to your email to choose a password.",
+    "unavailable": "Checkout is unavailable for this request. Check your email for the next step.",
+    "sandboxLabel": "Test checkout. No real charges.",
+    "sandboxUnavailable": "Test payments are unavailable on this server.",
+    "paymentFailed": "Could not complete that action. Check the payment status before trying again.",
+    "paymentPending": "Payment pending",
+    "cash": "Cash payment",
+    "cashInstructions": "Contact the facility team to arrange cash payment. Your invoice stays unpaid until payment is confirmed.",
+    "declined": "The test payment was declined. You can retry with the same invoice.",
+    "cancelled": "The test payment was cancelled. You can retry with the same invoice.",
+    "openInvoice": "View invoice",
+    "retryTest": "Retry test payment",
+    "testSuccess": "Simulate successful payment",
+    "testDecline": "Simulate decline",
+    "testCancel": "Simulate cancellation",
+    "checkStatus": "Check payment status",
+    "openSandbox": "Use test checkout",
+    "arrangeCash": "Arrange cash payment"
   }
 }

@@ -5,6 +5,7 @@ import type { RegistrationStatus } from "@/features/registration/registration-mo
 const tones = {
   pending_verification: "neutral",
   pending: "warning",
+  awaiting_payment: "info",
   approved: "success",
   rejected: "danger",
 } as const;

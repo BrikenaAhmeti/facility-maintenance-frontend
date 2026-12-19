@@ -4,6 +4,7 @@ import { i18n } from "@/lib/i18n";
 import {
   registrationPageSchema,
   registrationSchema,
+  type BillingPeriod,
   type RegistrationStatus,
 } from "../registration-model";
 
@@ -12,7 +13,9 @@ type RegistrationFilters = {
   page: number;
   pageSize: number;
 };
-type Review = { decision: "approve" } | { decision: "reject"; reason: string };
+type Review =
+  | { decision: "approve"; quoteId?: string; billingPeriod?: BillingPeriod }
+  | { decision: "reject"; reason: string };
 const registrationsKey = ["registrations"] as const;
 
 const invalidResponse = () => {

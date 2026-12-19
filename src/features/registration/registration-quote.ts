@@ -6,16 +6,9 @@ import {
   type Plan,
   type Segment,
 } from "@/features/plans/plan-model";
-import type { Registration } from "./registration-model";
+import { registrationScope, type Registration } from "./registration-model";
 
-const propertyScopes = [
-  "home",
-  "common_areas",
-  "building_with_units",
-  "business",
-] as const;
-const scopeSchema = z.enum(propertyScopes);
-type PropertyScope = z.output<typeof scopeSchema>;
+type PropertyScope = z.output<typeof registrationScope>;
 
 export const scopesByType = {
   private: ["home"],
@@ -92,7 +85,7 @@ export const registrationSitesSchema = (
             .trim()
             .min(1, t("sites.required"))
             .max(254, t("sites.addressTooLong")),
-          scope: scopeSchema,
+          scope: registrationScope,
           coveredUnitCount: z.string().trim(),
           staffCount: z.string().trim(),
         })
@@ -236,7 +229,7 @@ export const quoteSchema = z.object({
       z.object({
         city: z.string(),
         address: z.string(),
-        scope: scopeSchema,
+        scope: registrationScope,
         planPriceCents: cents,
         siteSurchargeCents: cents,
         extras: z.array(

@@ -38,7 +38,8 @@
     "pending_verification": "Në pritje të verifikimit të emailit",
     "pending": "Në pritje të shqyrtimit",
     "approved": "Miratuar",
-    "rejected": "Refuzuar"
+    "rejected": "Refuzuar",
+    "awaiting_payment": "Në pritje të pagesës"
   },
   "wizard": {
     "title": "Kërkoni një llogari",
@@ -55,27 +56,37 @@
     "resend": "Ridërgo kodin",
     "resendIn_one": "Ridërgo pas {{count}} sekonde",
     "resendIn_other": "Ridërgo pas {{count}} sekondash",
-    "resent": "U dërgua një kod i ri verifikimi."
+    "resent": "U dërgua një kod i ri verifikimi.",
+    "checkoutActive": "Një sesion pagese është ende aktiv. Përdorni skedën fillestare ose kërkoni një kod tjetër pasi sesioni të skadojë.",
+    "checkEmail": "Kjo kërkesë nuk është më në pritje të verifikimit. Kontrolloni emailin për hapin e radhës."
   },
   "done": {
     "title": "Kërkesa u dërgua",
-    "message": "Emaili juaj u verifikua. Do të merrni një email pasi të shqyrtohet kërkesa."
+    "message": "Emaili juaj u verifikua. Kërkesa juaj kërkon shqyrtim të posaçëm. Do t’ju njoftojmë me email kur të përfundojë shqyrtimi."
   },
   "review": {
     "title": "Regjistrimet",
     "navigationCount": "Regjistrimet, {{count}} në pritje",
     "contact": "Aplikanti",
     "status": "Statusi",
-    "allStatuses": "Të gjitha statuset",
-    "empty": "Nuk u gjet asnjë kërkesë për regjistrim.",
+    "empty": "Asnjë regjistrim nuk përputhet me këtë status.",
     "view": "Shiko detajet",
     "loading": "Po ngarkohen detajet e regjistrimit…",
-    "approve": "Mirato kërkesën",
+    "approve": "Mirato për pagesë",
     "reject": "Refuzo kërkesën",
     "reason": "Arsyeja e refuzimit",
     "cancel": "Anulo",
-    "approved": "Kërkesa u miratua.",
-    "rejected": "Kërkesa u refuzua."
+    "approved": "Kërkesa u miratua për pagesë. Aplikanti do të marrë një kod të ri verifikimi.",
+    "rejected": "Kërkesa u refuzua.",
+    "quoteId": "ID-ja e ofertës së klientit",
+    "quoteInstructions": "Shkruani ID-në e ofertës së klientit për ta zëvendësuar ofertën e pranuar ose për të miratuar një kërkesë pa ofertë.",
+    "keepBillingPeriod": "Përdorni periudhën ekzistuese ose atë të parazgjedhur",
+    "invalidQuoteId": "Shkruani një ID të vlefshme të ofertës.",
+    "quoteRequired": "Shkruani ID-në e ofertës së klientit për ta miratuar këtë kërkesë.",
+    "quoteNotFound": "Kjo ofertë nuk u gjet për aplikantin.",
+    "quoteExpired": "Kjo ofertë ka skaduar. Shkruani një ofertë të vlefshme.",
+    "quoteUsed": "Kjo ofertë është e lidhur me një kërkesë tjetër.",
+    "quoteNotPayable": "Përdorni një ofertë të pagueshme për mënyrën e kërkuar të mirëmbajtjes."
   },
   "details": {
     "title": "Detajet e regjistrimit",
@@ -181,6 +192,39 @@
     "expired": "Kjo ofertë ka skaduar. Kërkoni një ofertë të përditësuar.",
     "quoteFailed": "Oferta nuk mund të merrej. Kontrolloni të dhënat dhe provoni përsëri.",
     "incompatible": "Një shërbim shtesë nuk ofrohet për planin ose adresën e zgjedhur.",
-    "extraAcInvalid": "Shkruani zero ose një numër të plotë pozitiv të kondicionerëve shtesë."
+    "extraAcInvalid": "Shkruani zero ose një numër të plotë pozitiv të kondicionerëve shtesë.",
+    "customReview": "Për këtë kërkesë nevojitet një ofertë e posaçme. Verifikoni emailin për ta dërguar për shqyrtim.",
+    "sitesMismatch": "Adresat ose pjesët e mbuluara të pronës ndryshojnë nga oferta e pranuar. Kontrolloni adresat dhe kërkoni një ofertë të re.",
+    "updated": "Oferta e mëparshme nuk mund të përdorej. Shqyrtoni ofertën e përditësuar dhe provoni përsëri."
+  },
+  "checkout": {
+    "title": "Pagesa",
+    "invalidLink": "Hapni lidhjen e pagesës për regjistrimin tuaj.",
+    "resume": "Vazhdoni me pagesën",
+    "resumeDescription": "Verifikoni sërish emailin për të vazhduar me pagesën. Nëse pagesa është kryer, përdorni lidhjen e aktivizimit në email për të caktuar fjalëkalimin.",
+    "verifyAgain": "Verifikoni sërish emailin",
+    "checking": "Po kontrollohet statusi i pagesës…",
+    "statusFailed": "Statusi i pagesës nuk mund të kontrollohej.",
+    "invoice": "Referenca e faturës",
+    "receipt": "Dëshmia e pagesës {{id}}",
+    "paid": "Pagesa është konfirmuar",
+    "activationEmail": "Hapni lidhjen e aktivizimit të dërguar në email për të caktuar një fjalëkalim.",
+    "unavailable": "Pagesa nuk është e disponueshme për këtë kërkesë. Kontrolloni emailin për hapin e radhës.",
+    "sandboxLabel": "Pagesë provë. Pa tarifim real.",
+    "sandboxUnavailable": "Pagesat provë nuk janë të disponueshme në këtë server.",
+    "paymentFailed": "Veprimi nuk mund të përfundonte. Kontrolloni statusin e pagesës para se të provoni përsëri.",
+    "paymentPending": "Pagesa në pritje",
+    "cash": "Pagesë me para në dorë",
+    "cashInstructions": "Kontaktoni ekipin e mirëmbajtjes për të organizuar pagesën me para në dorë. Fatura mbetet e papaguar derisa pagesa të konfirmohet.",
+    "declined": "Pagesa provë u refuzua. Mund të provoni përsëri me të njëjtën faturë.",
+    "cancelled": "Pagesa provë u anulua. Mund të provoni përsëri me të njëjtën faturë.",
+    "openInvoice": "Shikoni faturën",
+    "retryTest": "Riprovoni pagesën provë",
+    "testSuccess": "Simulo pagesë të suksesshme",
+    "testDecline": "Simulo refuzimin",
+    "testCancel": "Simulo anulimin",
+    "checkStatus": "Kontrolloni statusin e pagesës",
+    "openSandbox": "Përdorni pagesën provë",
+    "arrangeCash": "Organizoni pagesën me para në dorë"
   }
 }
