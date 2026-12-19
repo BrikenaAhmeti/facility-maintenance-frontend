@@ -3,9 +3,9 @@ import { Spinner } from "@/components/atoms/spinner";
 
 const variantClasses = {
   primary:
-    "border-transparent bg-blue-700 text-white enabled:hover:bg-blue-800",
+    "border-transparent bg-brand-deep text-white enabled:hover:bg-brand-deep/90",
   secondary:
-    "border-slate-500 bg-white text-slate-950 enabled:hover:bg-slate-100",
+    "border-brand-accent-text bg-brand-surface text-brand-deep enabled:hover:bg-brand-ground",
   danger: "border-transparent bg-red-700 text-white enabled:hover:bg-red-800",
 };
 
@@ -36,7 +36,7 @@ export const Button = ({
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || props["aria-busy"]}
-      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:cursor-not-allowed disabled:opacity-60 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
+      className={`inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg border font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-text disabled:cursor-not-allowed disabled:opacity-60 ${variantClasses[variant]} ${sizeClasses[size]} ${className}`}
     >
       {loading && <Spinner />}
       {children}

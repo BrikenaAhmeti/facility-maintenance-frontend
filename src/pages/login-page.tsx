@@ -11,6 +11,9 @@ import { roleHomes } from "@/features/auth/roles";
 import { ApiError } from "@/lib/api-client";
 import { useFormValidation } from "@/lib/use-form-validation";
 
+const loginLink =
+  "rounded-sm text-sm font-semibold text-brand-accent-text underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-accent-text";
+
 const LoginLockout = ({ retryAt }: { retryAt: number }) => {
   const { t } = useTranslation("auth");
   const [now, setNow] = useState(Date.now);
@@ -57,9 +60,7 @@ export const LoginPage = () => {
 
   return (
     <>
-      <h1 className="mt-2 text-2xl font-semibold tracking-tight">
-        {t("signIn")}
-      </h1>
+      <h1 className="text-4xl leading-tight">{t("signIn")}</h1>
       <form
         className="mt-6 grid gap-4"
         noValidate
@@ -100,19 +101,15 @@ export const LoginPage = () => {
         <Button type="submit" className="mt-2 w-full" loading={pending}>
           {t("signIn")}
         </Button>
-        <Link
-          to="/forgot-password"
-          className="justify-self-start rounded-sm text-sm font-medium text-blue-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
-        >
+      </form>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 border-t border-brand-border pt-4">
+        <Link to="/forgot-password" className={loginLink}>
           {t("forgotPassword")}
         </Link>
-        <Link
-          to="/register"
-          className="justify-self-start rounded-sm text-sm font-medium text-blue-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
-        >
+        <Link to="/register" className={loginLink}>
           {registration("wizard.title")}
         </Link>
-      </form>
+      </div>
     </>
   );
 };

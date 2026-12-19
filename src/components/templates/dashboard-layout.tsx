@@ -1,13 +1,15 @@
-import { Link, Outlet } from "@tanstack/react-router";
+import { Link, Outlet, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { BrandLogo } from "@/components/atoms/brand-logo";
 import { LanguageSwitcher } from "@/components/molecules/language-switcher";
 import { RegistrationNavigation } from "@/components/organisms/registration-navigation";
 import { UserMenu } from "@/components/organisms/user-menu";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
 import { roleHomes, roleLabels } from "@/features/auth/roles";
+import { defaultBrandPalette } from "@/lib/brand";
 
 const navigationLink =
-  "block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-700 data-[status=active]:bg-blue-50 data-[status=active]:text-blue-800";
+  "flex min-h-10 min-w-0 items-center rounded-md px-3 py-2 text-sm font-semibold leading-snug text-brand-surface hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ground data-[status=active]:bg-brand-ground data-[status=active]:text-brand-deep";
 
 export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
   const { t } = useTranslation("common");
@@ -16,19 +18,33 @@ export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
   const { t: layout } = useTranslation("layout");
   const { t: workOrders } = useTranslation("work-orders");
   const home = roleHomes[user.role];
+  const palette =
+    useSearch({ from: "/dashboard-layout/settings", shouldThrow: false })
+      ?.palette ?? defaultBrandPalette;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-slate-50 text-slate-950">
-      <header className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-4 sm:px-6">
-        <p className="font-semibold tracking-tight">{t("appName")}</p>
+    <div
+      data-brand-palette={palette}
+      className="flex min-h-dvh flex-col bg-brand-ground text-brand-deep"
+    >
+      <header className="flex min-h-16 items-center justify-between gap-2 border-b border-brand-border bg-brand-surface px-3 py-2 sm:gap-4 sm:px-6">
+        <Link
+          to={home}
+          className="shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-text"
+        >
+          <BrandLogo palette={palette} className="w-36 sm:w-44" />
+        </Link>
         <div className="flex min-w-0 items-center gap-2 sm:gap-4">
           <LanguageSwitcher />
           <UserMenu user={user} />
         </div>
       </header>
       <div className="flex-1 md:grid md:grid-cols-[14rem_minmax(0,1fr)]">
-        <aside className="border-b border-slate-200 bg-white p-3 md:border-r md:border-b-0 md:p-4">
-          <nav aria-label={t("mainNavigation")} className="grid gap-1">
+        <aside className="bg-brand-deep p-3 md:p-4">
+          <nav
+            aria-label={t("mainNavigation")}
+            className="grid grid-cols-2 gap-1 sm:grid-cols-3 md:grid-cols-1"
+          >
             <Link
               to={home}
               activeOptions={{ exact: true }}
@@ -44,7 +60,7 @@ export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
             </Link>
             {user.role === "platform_admin" && (
               <>
-                <RegistrationNavigation />
+                <RegistrationNavigation className={navigationLink} />
                 <Link to="/admin/team" className={navigationLink}>
                   {management("people.team")}
                 </Link>
@@ -66,6 +82,9 @@ export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
                 </Link>
               </>
             )}
+            <Link to="/settings" className={navigationLink}>
+              {t("settings.title")}
+            </Link>
           </nav>
         </aside>
         <main className="min-w-0 px-4 py-6 sm:px-6 md:px-8 md:py-8">

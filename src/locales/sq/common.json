@@ -1,7 +1,19 @@
 {
-  "appName": "Mirëmbajtja e objekteve",
+  "appName": "DomusCare",
   "dashboard": "Paneli i kontrollit",
   "mainNavigation": "Navigimi kryesor",
+  "settings": {
+    "title": "Cilësimet",
+    "preview": "Pamja e markës",
+    "previewDescription": "Zgjidhni një paletë për ta provuar gjatë kohës që cilësimet janë të hapura.",
+    "reset": "Rikthe pamjen fillestare",
+    "palettes": {
+      "olive-and-gold": "Ulliri dhe ari",
+      "oxblood-and-sand": "Bordo dhe rërë",
+      "midnight-and-brass": "Blu mesnate dhe tunxh",
+      "charcoal-and-terracotta": "Qymyr dhe terrakotë"
+    }
+  },
   "navigation": {
     "admin": "Administrimi",
     "dispatch": "Dispeçeria",

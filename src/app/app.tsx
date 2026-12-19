@@ -28,6 +28,11 @@ import {
   workOrderSearchSchema,
   type WorkOrderSearch,
 } from "@/features/work-orders/work-order-list";
+import {
+  brandPalettes,
+  defaultBrandPalette,
+  type BrandPalette,
+} from "@/lib/brand";
 import { ActivateAccountPage } from "@/pages/activate-account-page";
 import { DashboardPage } from "@/pages/dashboard-page";
 import { ForgotPasswordPage } from "@/pages/forgot-password-page";
@@ -149,6 +154,22 @@ const profileRoute = createRoute({
   getParentRoute: () => dashboardLayoutRoute,
   path: "profile",
   component: ProfilePage,
+});
+
+const settingsRoute = createRoute({
+  getParentRoute: () => dashboardLayoutRoute,
+  path: "settings",
+  validateSearch: ({
+    palette,
+  }: { palette?: BrandPalette } & SearchSchemaInput) => ({
+    palette: brandPalettes.find(
+      (option) => option !== defaultBrandPalette && option === palette,
+    ),
+  }),
+  component: lazyRouteComponent(
+    () => import("@/pages/settings-page"),
+    "SettingsPage",
+  ),
 });
 
 const reportRoute = createRoute({
@@ -318,6 +339,7 @@ const router = createRouter({
     dashboardLayoutRoute.addChildren([
       dashboardRoute,
       profileRoute,
+      settingsRoute,
       reportRoute,
       workOrdersRoute,
       workOrderRoute,
@@ -352,7 +374,7 @@ const AuthRouter = () => {
   }
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-slate-100 p-4 text-slate-950">
+    <main className="grid min-h-dvh place-items-center bg-brand-ground p-4 text-brand-deep">
       {error && !isLoading ? (
         <div className="space-y-3 text-center">
           <p role="alert">{authErrorMessage(t, error, "errors.restore")}</p>

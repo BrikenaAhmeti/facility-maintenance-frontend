@@ -1,7 +1,19 @@
 {
-  "appName": "Facility Maintenance",
+  "appName": "DomusCare",
   "dashboard": "Dashboard",
   "mainNavigation": "Main navigation",
+  "settings": {
+    "title": "Settings",
+    "preview": "Brand preview",
+    "previewDescription": "Choose a palette to preview while Settings is open.",
+    "reset": "Reset preview",
+    "palettes": {
+      "olive-and-gold": "Olive & Gold",
+      "oxblood-and-sand": "Oxblood & Sand",
+      "midnight-and-brass": "Midnight & Brass",
+      "charcoal-and-terracotta": "Charcoal & Terracotta"
+    }
+  },
   "navigation": {
     "admin": "Administration",
     "dispatch": "Dispatch",

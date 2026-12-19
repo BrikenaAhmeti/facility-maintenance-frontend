@@ -15,15 +15,15 @@ export const UserMenu = ({ user }: { user: CurrentUser }) => {
     <details className="relative min-w-0">
       <summary
         aria-label={t("accountMenu", { name: user.fullName })}
-        className="cursor-pointer truncate rounded-lg px-2 py-2 text-sm font-medium hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-700"
+        className="cursor-pointer truncate rounded-lg px-2 py-2 text-sm font-semibold hover:bg-brand-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-text"
       >
         {user.fullName}
       </summary>
-      <div className="absolute right-0 z-10 mt-2 w-56 space-y-3 rounded-lg border border-slate-200 bg-white p-3 shadow-lg">
-        <p className="break-all text-sm text-slate-600">{user.email}</p>
+      <div className="absolute right-0 z-10 mt-2 w-56 space-y-3 rounded-lg border border-brand-border bg-brand-surface p-3 shadow-lg">
+        <p className="break-all text-sm text-brand-accent-text">{user.email}</p>
         <Link
           to="/profile"
-          className="block rounded-lg px-2 py-1.5 text-sm font-medium hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-blue-700"
+          className="block rounded-lg px-2 py-1.5 text-sm font-semibold hover:bg-brand-ground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-text"
           onClick={(event) => {
             const menu = event.currentTarget.closest("details");
             if (menu) menu.open = false;

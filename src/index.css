@@ -1,5 +1,76 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("/fonts/source-sans-3.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "EB Garamond";
+  src: url("/fonts/eb-garamond-semibold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@theme inline {
+  --font-sans: "Source Sans 3", system-ui, "Segoe UI", sans-serif;
+  --font-serif: "EB Garamond", Georgia, "Times New Roman", serif;
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-text: var(--brand-accent-text);
+  --color-brand-ground: var(--brand-ground);
+  --color-brand-surface: #fcfaf5;
+  --color-brand-border: color-mix(in srgb, var(--brand-deep) 24%, #fcfaf5);
+}
+
+:root,
+[data-brand-palette="olive-and-gold"] {
+  --brand-deep: #384238;
+  --brand-accent: #a38d5a;
+  --brand-accent-text: #72633f;
+  --brand-ground: #e9e5d9;
+}
+
+[data-brand-palette="oxblood-and-sand"] {
+  --brand-deep: #3d2129;
+  --brand-accent: #d7c8a8;
+  --brand-accent-text: #705a36;
+  --brand-ground: #f1e9d8;
+}
+
+[data-brand-palette="midnight-and-brass"] {
+  --brand-deep: #1f2a3c;
+  --brand-accent: #b8955e;
+  --brand-accent-text: #715831;
+  --brand-ground: #f2eee6;
+}
+
+[data-brand-palette="charcoal-and-terracotta"] {
+  --brand-deep: #2d2b28;
+  --brand-accent: #b0553a;
+  --brand-accent-text: #85422e;
+  --brand-ground: #f3efe8;
+}
+
+@layer base {
+  body {
+    @apply bg-brand-ground font-sans text-brand-deep;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-serif font-semibold;
+  }
+}
+
 @page item-labels {
   size: A4 portrait;
   margin: 12mm;
