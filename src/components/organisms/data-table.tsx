@@ -21,6 +21,11 @@ type DataTableProps<Row> = {
   loading?: boolean;
   emptyMessage?: ReactNode;
   pageSize?: number;
+  sorting?: {
+    columns: readonly string[];
+    sort: Sort;
+    onSortChange: (sort: Sort) => void;
+  };
   pagination?: {
     page: number;
     totalPages: number;
@@ -51,6 +56,7 @@ export const DataTable = <Row,>({
   loading = false,
   emptyMessage,
   pageSize = 10,
+  sorting,
   pagination,
 }: DataTableProps<Row>) => {
   const { t, i18n } = useTranslation("common");
@@ -63,10 +69,11 @@ export const DataTable = <Row,>({
   );
   const currentPage = Math.min(pagination?.page ?? page, pageCount);
   const start = (currentPage - 1) * size;
+  const activeSort = sorting?.sort ?? sort;
   const sortValue = columns.find(({ id }) => id === sort?.column)?.sortValue;
   let orderedRows = rows;
 
-  if (sort && sortValue) {
+  if (!sorting && sort && sortValue) {
     const collator = new Intl.Collator(i18n.resolvedLanguage, {
       numeric: true,
       sensitivity: "base",
@@ -81,13 +88,18 @@ export const DataTable = <Row,>({
   const changePage = pagination?.onPageChange ?? setPage;
 
   const sortBy = (column: string) => {
-    setSort((previous) => ({
+    const next: Sort = {
       column,
       direction:
-        previous?.column === column && previous.direction === "ascending"
+        activeSort?.column === column && activeSort.direction === "ascending"
           ? "descending"
           : "ascending",
-    }));
+    };
+    if (sorting) {
+      sorting.onSortChange(next);
+      return;
+    }
+    setSort(next);
     changePage(1);
   };
 
@@ -102,8 +114,13 @@ export const DataTable = <Row,>({
           <thead className="bg-slate-50 text-slate-700">
             <tr>
               {columns.map(({ id, header, sortValue }) => {
+                const sortable = sorting
+                  ? sorting.columns.includes(id)
+                  : Boolean(sortValue);
                 const direction =
-                  sortValue && sort?.column === id ? sort.direction : undefined;
+                  sortable && activeSort?.column === id
+                    ? activeSort.direction
+                    : undefined;
                 return (
                   <th
                     key={id}
@@ -111,7 +128,7 @@ export const DataTable = <Row,>({
                     aria-sort={direction}
                     className="px-4 py-3 font-semibold"
                   >
-                    {sortValue ? (
+                    {sortable ? (
                       <button
                         type="button"
                         onClick={() => sortBy(id)}

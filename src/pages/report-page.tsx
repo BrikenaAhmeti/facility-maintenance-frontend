@@ -6,13 +6,14 @@ import { Spinner } from "@/components/atoms/spinner";
 import { FormField } from "@/components/molecules/form-field";
 import { LoadError } from "@/components/molecules/load-error";
 import { ReportPhotos } from "@/components/molecules/report-photos";
+import { TextareaField } from "@/components/molecules/textarea-field";
 import { LayoutTree } from "@/components/organisms/layout-tree";
 import { useAuth } from "@/features/auth/auth-context";
 import { clientId as clientIdSchema } from "@/features/clients/client-model";
 import { useNodeItems } from "@/features/items/api/use-items";
 import { useLayoutTree } from "@/features/layout/api/use-layout";
 import { findLayoutPath } from "@/features/layout/layout-model";
-import { useReportWorkOrder } from "@/features/work-orders/api/use-work-orders";
+import { useReportWorkOrder } from "@/features/work-orders/api/use-report-work-order";
 import { reportFormSchema } from "@/features/work-orders/report-form";
 import { workOrderPriorities } from "@/features/work-orders/work-order-model";
 import { ApiError } from "@/lib/api-client";
@@ -31,7 +32,6 @@ export const ReportPage = () => {
   const { user } = useAuth();
   const { t } = useTranslation("work-orders");
   const { t: common } = useTranslation("common");
-  const descriptionId = useId();
   const urgentId = useId();
   const [clientInput, setClientInput] = useState("");
   const [clientTouched, setClientTouched] = useState(false);
@@ -53,7 +53,6 @@ export const ReportPage = () => {
   const selected =
     node?.effectiveCovered &&
     items.data?.some(({ id }) => id === form.values.itemId);
-  const description = form.field("description");
   const urgent = form.values.priority === "urgent";
   const pending = report.creating || report.uploading;
 
@@ -252,36 +251,12 @@ export const ReportPage = () => {
                   maxLength={160}
                   {...form.field("title")}
                 />
-                <div className="grid gap-1.5">
-                  <label
-                    htmlFor={descriptionId}
-                    className="text-sm font-medium text-slate-900"
-                  >
-                    {t("report.fields.description")}
-                  </label>
-                  <textarea
-                    id={descriptionId}
-                    name={description.name}
-                    value={description.value}
-                    onChange={description.onChange}
-                    onBlur={description.onBlur}
-                    rows={4}
-                    maxLength={5000}
-                    aria-invalid={Boolean(description.error)}
-                    aria-describedby={
-                      description.error ? `${descriptionId}-error` : undefined
-                    }
-                    className="w-full rounded-lg border border-slate-500 bg-white px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:bg-slate-100 aria-invalid:border-red-700"
-                  />
-                  {description.error && (
-                    <p
-                      id={`${descriptionId}-error`}
-                      className="text-sm text-red-700"
-                    >
-                      {description.error}
-                    </p>
-                  )}
-                </div>
+                <TextareaField
+                  label={t("report.fields.description")}
+                  rows={4}
+                  maxLength={5000}
+                  {...form.field("description")}
+                />
                 <fieldset className="space-y-2">
                   <legend className="text-sm font-medium text-slate-900">
                     {t("report.fields.priority")}

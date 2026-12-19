@@ -48,6 +48,17 @@ const getPeoplePage = async (
   );
 };
 
+const getAllPeople = async (role: PersonRole, signal: AbortSignal) => {
+  const read = (page: number) => getPeoplePage({ page, role }, signal, 100);
+  const first = await read(1);
+  const people = new Map(first.data.map((person) => [person.userId, person]));
+  for (let page = 2; page <= first.meta.totalPages; page += 1) {
+    for (const person of (await read(page)).data)
+      people.set(person.userId, person);
+  }
+  return [...people.values()];
+};
+
 export const usePeoplePage = (filters: PeopleFilters) =>
   useQuery({
     queryKey: [...peopleKey, filters],
@@ -57,21 +68,20 @@ export const usePeoplePage = (filters: PeopleFilters) =>
 export const useClientUsers = (clientId: string) =>
   useQuery({
     queryKey: clientUsersKey(clientId),
-    queryFn: async ({ signal }) => {
-      const readPage = (page: number) =>
-        getPeoplePage({ page, role: "client_user" }, signal, 100);
-      const first = await readPage(1);
-      const people = new Map(
-        first.data.map((person) => [person.userId, person]),
-      );
-      for (let page = 2; page <= first.meta.totalPages; page += 1) {
-        for (const person of (await readPage(page)).data)
-          people.set(person.userId, person);
-      }
-      return [...people.values()].filter(
+    queryFn: async ({ signal }) =>
+      (await getAllPeople("client_user", signal)).filter(
         (person) => person.role === "client_user" && person.orgId === clientId,
-      );
-    },
+      ),
+  });
+
+export const useTechnicianDirectory = (roles: readonly PersonRole[]) =>
+  useQuery({
+    queryKey: [...peopleKey, "technicians", roles],
+    enabled: roles.length > 0,
+    queryFn: async ({ signal }) =>
+      (
+        await Promise.all(roles.map((role) => getAllPeople(role, signal)))
+      ).flat(),
   });
 
 export const useIsUpdatingUserUnits = (clientId: string) =>

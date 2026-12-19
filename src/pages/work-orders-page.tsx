@@ -1,0 +1,176 @@
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { LoadError } from "@/components/molecules/load-error";
+import { SelectField } from "@/components/molecules/select-field";
+import { WorkOrderFilters } from "@/components/organisms/work-order-filters";
+import { WorkOrderTable } from "@/components/organisms/work-order-table";
+import type { CurrentUser } from "@/features/auth/api/auth-api";
+import { useAuth } from "@/features/auth/auth-context";
+import { useCatalogCategories } from "@/features/catalog/api/use-catalog";
+import { useTechnicianDirectory } from "@/features/people/api/use-people";
+import { useWorkOrders } from "@/features/work-orders/api/use-work-orders";
+import {
+  defaultWorkOrderDirection,
+  workOrderListOptions,
+  workOrderSortBy,
+  workOrderSortFields,
+  workOrderSortOrder,
+  type WorkOrderSearch,
+} from "@/features/work-orders/work-order-list";
+import { workOrderDirectoryRoles } from "@/features/work-orders/work-order-model";
+import { ApiError } from "@/lib/api-client";
+
+const WorkOrders = ({ user }: { user: CurrentUser }) => {
+  const { t } = useTranslation("work-orders");
+  const search = useSearch({ from: "/dashboard-layout/work-orders" });
+  const navigate = useNavigate({ from: "/work-orders" });
+  const { views, view, page, sortBy, sortOrder } = workOrderListOptions(
+    user,
+    search,
+  );
+  const filters = {
+    search: search.search,
+    status: search.status,
+    priority: search.priority,
+    category: search.category,
+    assigneeId: view === "jobs" ? undefined : search.assigneeId,
+    nodeId: search.nodeId,
+    from: search.from,
+    to: search.to,
+  };
+  const list = useWorkOrders({
+    ...filters,
+    assigneeId: view === "jobs" ? user.userId : filters.assigneeId,
+    reporterId: view === "reports" ? user.userId : undefined,
+    page,
+    sortBy,
+    sortOrder,
+  });
+  const categories = useCatalogCategories();
+  const directory = useTechnicianDirectory(workOrderDirectoryRoles[user.role]);
+  const names = new Map(
+    directory.data?.map(({ userId, fullName }) => [userId, fullName]),
+  );
+  names.set(user.userId, user.fullName);
+  const [resetCount, setResetCount] = useState(0);
+  const formFilters = { ...filters, view };
+  const lastPage = list.data && Math.max(1, list.data.meta.totalPages);
+
+  useEffect(() => {
+    if (lastPage !== undefined && page > lastPage) {
+      void navigate({
+        search: (previous) => ({ ...previous, page: lastPage }),
+        replace: true,
+      });
+    }
+  }, [lastPage, page, navigate]);
+
+  const sort = (field: typeof sortBy, direction: typeof sortOrder) => {
+    void navigate({
+      search: {
+        ...search,
+        sortBy: field,
+        sortOrder: direction,
+        page: undefined,
+      },
+    });
+  };
+  const updateFilters = (next: WorkOrderSearch) => {
+    void navigate({
+      search: { ...next, sortBy: search.sortBy, sortOrder: search.sortOrder },
+    });
+  };
+
+  return (
+    <section className="space-y-5">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {t("list.title")}
+        </h1>
+        <Link
+          to="/report"
+          className="inline-flex min-h-10 items-center rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+        >
+          {t("report.title")}
+        </Link>
+      </header>
+      <WorkOrderFilters
+        key={JSON.stringify([formFilters, resetCount])}
+        filters={formFilters}
+        views={views}
+        categories={categories.data ?? []}
+        people={directory.data ?? []}
+        onApply={updateFilters}
+        onClear={() => {
+          updateFilters({});
+          setResetCount((count) => count + 1);
+        }}
+      />
+      <div className="flex flex-wrap gap-3 sm:justify-end">
+        <SelectField
+          label={t("list.sortBy")}
+          value={sortBy}
+          onChange={(event) => {
+            const field = workOrderSortBy.parse(event.currentTarget.value);
+            sort(field, defaultWorkOrderDirection(field));
+          }}
+        >
+          {workOrderSortFields.map((field) => (
+            <option key={field} value={field}>
+              {t(`list.sort.${field}`)}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField
+          label={t("list.sortOrder")}
+          value={sortOrder}
+          onChange={(event) =>
+            sort(sortBy, workOrderSortOrder.parse(event.currentTarget.value))
+          }
+        >
+          {workOrderSortOrder.options.map((direction) => (
+            <option key={direction} value={direction}>
+              {sortBy === "assignment"
+                ? t(`list.assignmentOrder.${direction}`)
+                : t(`list.order.${direction}`)}
+            </option>
+          ))}
+        </SelectField>
+      </div>
+      {list.isError ? (
+        <LoadError
+          message={
+            list.error instanceof ApiError &&
+            list.error.code === "WORK_ORDER_INVALID_DATE_RANGE"
+              ? t("list.invalidDates")
+              : t("list.loadError")
+          }
+          onRetry={() => void list.refetch()}
+        />
+      ) : (
+        <WorkOrderTable
+          rows={list.data?.data ?? []}
+          search={search}
+          sortBy={sortBy}
+          sortOrder={sortOrder}
+          assigneeName={(id) => names.get(id) ?? id}
+          loading={
+            list.isPending || (lastPage !== undefined && page > lastPage)
+          }
+          page={page}
+          totalPages={lastPage ?? 1}
+          onPageChange={(next) =>
+            void navigate({ search: { ...search, page: next } })
+          }
+          onSortChange={sort}
+        />
+      )}
+    </section>
+  );
+};
+
+export const WorkOrdersPage = () => {
+  const { user } = useAuth();
+  return user && <WorkOrders user={user} />;
+};

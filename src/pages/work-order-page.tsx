@@ -1,17 +1,37 @@
-import { Link, useParams } from "@tanstack/react-router";
+import { Link, useParams, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Spinner } from "@/components/atoms/spinner";
 import { LoadError } from "@/components/molecules/load-error";
 import { PriorityBadge } from "@/components/molecules/priority-badge";
 import { StatusBadge } from "@/components/molecules/status-badge";
+import { WorkOrderActions } from "@/components/organisms/work-order-actions";
+import {
+  WorkOrderParts,
+  WorkOrderPhotos,
+  WorkOrderTimeline,
+} from "@/components/organisms/work-order-activity";
+import type { CurrentUser } from "@/features/auth/api/auth-api";
+import { useAuth } from "@/features/auth/auth-context";
+import { useTechnicianDirectory } from "@/features/people/api/use-people";
 import { useWorkOrder } from "@/features/work-orders/api/use-work-orders";
-import { workOrderId } from "@/features/work-orders/work-order-model";
+import {
+  formatOrderPath,
+  orderDateFormatter,
+  workOrderDirectoryRoles,
+  workOrderId,
+  workOrderStatusTones,
+} from "@/features/work-orders/work-order-model";
+import { ApiError } from "@/lib/api-client";
 import { NotFoundPage } from "@/pages/not-found-page";
 
-const WorkOrderDetail = ({ id }: { id: string }) => {
-  const { t } = useTranslation("work-orders");
+const WorkOrderDetail = ({ id, user }: { id: string; user: CurrentUser }) => {
+  const { t, i18n } = useTranslation("work-orders");
   const { t: common } = useTranslation("common");
+  const search = useSearch({ from: "/dashboard-layout/work-orders/$id" });
   const order = useWorkOrder(id);
+  const directory = useTechnicianDirectory(
+    order.data ? workOrderDirectoryRoles[user.role] : [],
+  );
 
   if (order.isPending) {
     return (
@@ -21,7 +41,13 @@ const WorkOrderDetail = ({ id }: { id: string }) => {
       </p>
     );
   }
-  if (order.isError) {
+  if (
+    order.error instanceof ApiError &&
+    [403, 404].includes(order.error.statusCode)
+  ) {
+    return <NotFoundPage />;
+  }
+  if (!order.data) {
     return (
       <LoadError
         message={t("detail.loadError")}
@@ -30,40 +56,107 @@ const WorkOrderDetail = ({ id }: { id: string }) => {
     );
   }
 
-  const { number, title, description, priority, status, locationPath } =
-    order.data;
+  const {
+    number,
+    title,
+    description,
+    priority,
+    status,
+    dueAt,
+    assigneeId,
+    history,
+    logs,
+    parts,
+    attachments,
+  } = order.data;
+  const names = new Map(
+    directory.data?.map(({ userId, fullName }) => [userId, fullName]),
+  );
+  const personName = (id: string) =>
+    id === user.userId ? t("detail.you") : (names.get(id) ?? id);
+  const location = formatOrderPath(order.data);
+  const date = orderDateFormatter(i18n.resolvedLanguage);
+  const refresh = () => void order.refetch();
+
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
+    <div className="mx-auto max-w-6xl space-y-5">
       <Link
-        to="/report"
+        to="/work-orders"
+        search={search}
         className="rounded-sm text-sm font-medium text-blue-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-blue-700"
       >
-        {t("report.title")}
+        {t("detail.back")}
       </Link>
-      <h1 className="text-2xl font-semibold tracking-tight">{number}</h1>
-      <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
-        <h2 className="text-lg font-semibold wrap-anywhere">{title}</h2>
-        <div className="flex flex-wrap gap-2">
-          <StatusBadge>{t(`detail.status.${status}`)}</StatusBadge>
-          <PriorityBadge priority={priority} />
+      <header className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 space-y-1">
+            <h1 className="text-2xl font-semibold tracking-tight">{number}</h1>
+            <h2 className="text-lg font-semibold wrap-anywhere">{title}</h2>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <StatusBadge tone={workOrderStatusTones[status]}>
+              {t(`detail.status.${status}`)}
+            </StatusBadge>
+            <PriorityBadge priority={priority} />
+          </div>
         </div>
-        {locationPath.length > 0 && (
-          <p className="text-sm wrap-anywhere text-slate-600">
-            {locationPath.map(({ name }) => name).join(" / ")}
-          </p>
-        )}
+        <dl className="grid gap-3 text-sm sm:grid-cols-3">
+          <div className="min-w-0">
+            <dt className="font-medium text-slate-700">{t("list.location")}</dt>
+            <dd className="wrap-anywhere">
+              {location || t("list.noLocation")}
+            </dd>
+          </div>
+          <div className="min-w-0">
+            <dt className="font-medium text-slate-700">{t("list.assignee")}</dt>
+            <dd className="wrap-anywhere">
+              {assigneeId ? personName(assigneeId) : t("list.unassigned")}
+            </dd>
+          </div>
+          <div>
+            <dt className="font-medium text-slate-700">{t("list.dueAt")}</dt>
+            <dd>
+              <time dateTime={dueAt}>{date.format(new Date(dueAt))}</time>
+            </dd>
+          </div>
+        </dl>
         <p className="text-sm wrap-anywhere whitespace-pre-wrap text-slate-800">
           {description}
         </p>
-      </section>
+        <WorkOrderActions
+          order={order.data}
+          user={user}
+          people={directory.data ?? []}
+        />
+      </header>
+      {order.isRefetchError && (
+        <LoadError message={t("detail.loadError")} onRetry={refresh} />
+      )}
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <WorkOrderTimeline
+          history={history}
+          logs={logs}
+          personName={personName}
+        />
+        <div className="min-w-0 space-y-5">
+          <WorkOrderPhotos
+            attachments={attachments}
+            refreshing={order.isRefetching}
+            onRefresh={refresh}
+          />
+          <WorkOrderParts parts={parts} />
+        </div>
+      </div>
     </div>
   );
 };
 
 export const WorkOrderPage = () => {
+  const { user } = useAuth();
   const { id } = useParams({ from: "/dashboard-layout/work-orders/$id" });
+  if (!user) return null;
   return workOrderId.safeParse(id).success ? (
-    <WorkOrderDetail id={id} />
+    <WorkOrderDetail key={id} id={id} user={user} />
   ) : (
     <NotFoundPage />
   );

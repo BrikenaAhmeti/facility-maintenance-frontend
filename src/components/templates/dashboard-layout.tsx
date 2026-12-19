@@ -39,6 +39,9 @@ export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
             <Link to="/report" className={navigationLink}>
               {workOrders("report.title")}
             </Link>
+            <Link to="/work-orders" className={navigationLink}>
+              {workOrders("list.title")}
+            </Link>
             {user.role === "platform_admin" && (
               <>
                 <RegistrationNavigation />

@@ -44,6 +44,59 @@
       }
     }
   },
+  "list": {
+    "title": "Work orders",
+    "view": "View",
+    "views": {
+      "all": "All work orders",
+      "reports": "My reports",
+      "jobs": "My jobs"
+    },
+    "search": "Search work orders",
+    "allStatuses": "All statuses",
+    "allPriorities": "All priorities",
+    "moreFilters": "More filters",
+    "category": "Category",
+    "assigneeId": "Assignee ID",
+    "nodeId": "Location ID",
+    "from": "Reported from",
+    "to": "Reported through",
+    "apply": "Apply filters",
+    "clear": "Clear filters",
+    "invalidAssignee": "Enter a valid assignee ID.",
+    "invalidDates": "The end date must be on or after the start date.",
+    "empty": "No work orders match these filters.",
+    "loadError": "Work orders could not be loaded.",
+    "number": "Number",
+    "titleColumn": "Title",
+    "location": "Location",
+    "priority": "Priority",
+    "status": "Status",
+    "assignee": "Assignee",
+    "dueAt": "Due",
+    "unassigned": "Unassigned",
+    "overdue": "Overdue",
+    "noLocation": "No location",
+    "sortBy": "Sort by",
+    "sortOrder": "Direction",
+    "order": {
+      "asc": "Ascending",
+      "desc": "Descending"
+    },
+    "assignmentOrder": {
+      "asc": "Unassigned first",
+      "desc": "Assigned first"
+    },
+    "sort": {
+      "createdAt": "Date reported",
+      "assignment": "Assignment",
+      "dueAt": "Due date",
+      "number": "Number",
+      "priority": "Priority",
+      "status": "Status",
+      "title": "Title"
+    }
+  },
   "detail": {
     "loadError": "The work order could not be loaded.",
     "status": {
@@ -55,6 +108,86 @@
       "confirmed": "Confirmed",
       "reopened": "Reopened",
       "cancelled": "Cancelled"
+    },
+    "back": "Back to work orders",
+    "actions": "Actions",
+    "history": "Timeline",
+    "noHistory": "There is no activity yet.",
+    "by": "By {{name}}",
+    "you": "You",
+    "assignedTo": "Assigned to {{name}}",
+    "historyActions": {
+      "reported": "Work order reported",
+      "assigned": "Technician assigned",
+      "acknowledged": "Work order acknowledged",
+      "status_changed": "Status changed to {{status}}",
+      "confirmed": "Work confirmed",
+      "reopened": "Work order reopened",
+      "cancelled": "Work order cancelled"
+    },
+    "parts": "Parts",
+    "noParts": "No parts have been recorded.",
+    "part": "Part",
+    "quantity": "Quantity",
+    "unitPrice": "Unit price",
+    "photos": "Photos",
+    "noPhotos": "No photos have been uploaded.",
+    "photoKinds": {
+      "report": "Report",
+      "before": "Before",
+      "after": "After"
+    },
+    "photoLabel": "{{kind}} photo {{number}}",
+    "openPhoto": "Open {{name}}",
+    "refreshPhotos": "Refresh photo links",
+    "log_one": "{{count}} minute logged",
+    "log_other": "{{count}} minutes logged",
+    "action": {
+      "assignment": "Assign",
+      "acknowledge": "Acknowledge",
+      "in_progress": "Start work",
+      "waiting_parts": "Wait for parts",
+      "done": "Mark as done",
+      "confirm": "Confirm work",
+      "reopen": "Reopen",
+      "cancel": "Cancel work order",
+      "logs": "Log time",
+      "parts": "Add part",
+      "attachments": "Upload photo"
+    },
+    "assignment": {
+      "title": "Assign a technician",
+      "select": "Technician",
+      "choose": "Choose a technician",
+      "suggested": "Suggested technicians",
+      "others": "Other eligible technicians",
+      "none": "No eligible technicians are available.",
+      "loading": "Finding technicians…",
+      "loadError": "Suggested technicians could not be loaded.",
+      "jobs_one": "{{name}} ({{count}} open job)",
+      "jobs_other": "{{name}} ({{count}} open jobs)"
+    },
+    "fields": {
+      "reason": "Cancellation reason",
+      "minutes": "Minutes",
+      "note": "Note",
+      "photo": "Photo",
+      "photoKind": "Photo type"
+    },
+    "saved": "Work order updated.",
+    "errors": {
+      "save": "The change could not be saved. Try again.",
+      "changed": "The work order has changed. Check its current status and try again.",
+      "forbidden": "You no longer have permission to make this change.",
+      "ineligible": "This technician is no longer eligible for this work order.",
+      "technician": "Choose an eligible technician.",
+      "reason": "Enter a cancellation reason of up to 1,000 characters.",
+      "minutes": "Enter a positive whole number of minutes.",
+      "note": "Enter a note of up to 5,000 characters.",
+      "part": "Enter a part name of up to 160 characters.",
+      "quantity": "Enter a positive whole number.",
+      "unitPrice": "Enter a nonnegative price with up to two decimal places.",
+      "photo": "Choose an image to upload."
     }
   }
 }

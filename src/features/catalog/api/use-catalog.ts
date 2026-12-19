@@ -21,9 +21,9 @@ type ItemTypeAction =
   | { type: "rename"; id: string; body: Pick<ItemType, "name"> }
   | { type: "deactivate"; id: string };
 
-export const useCatalog = () => {
+export const useCatalogCategories = () => {
   const { user } = useAuth();
-  const categories = useQuery({
+  return useQuery({
     queryKey: ["catalog", "categories"],
     enabled: Boolean(user),
     queryFn: async ({ signal }) =>
@@ -32,6 +32,11 @@ export const useCatalog = () => {
         await propertyApi("catalog/categories", { signal }),
       ),
   });
+};
+
+export const useCatalog = () => {
+  const { user } = useAuth();
+  const categories = useCatalogCategories();
   const itemTypes = useQuery({
     queryKey: [...itemTypesKey, user?.orgId ?? null],
     enabled: Boolean(user),

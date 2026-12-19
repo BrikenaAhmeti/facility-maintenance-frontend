@@ -24,6 +24,10 @@ import {
   registrationId,
   registrationStatus,
 } from "@/features/registration/registration-model";
+import {
+  workOrderSearchSchema,
+  type WorkOrderSearch,
+} from "@/features/work-orders/work-order-list";
 import { ActivateAccountPage } from "@/pages/activate-account-page";
 import { DashboardPage } from "@/pages/dashboard-page";
 import { ForgotPasswordPage } from "@/pages/forgot-password-page";
@@ -156,9 +160,23 @@ const reportRoute = createRoute({
   ),
 });
 
+const workOrderSearch = (search: WorkOrderSearch & SearchSchemaInput) =>
+  workOrderSearchSchema.parse(search);
+
+const workOrdersRoute = createRoute({
+  getParentRoute: () => dashboardLayoutRoute,
+  path: "work-orders",
+  validateSearch: workOrderSearch,
+  component: lazyRouteComponent(
+    () => import("@/pages/work-orders-page"),
+    "WorkOrdersPage",
+  ),
+});
+
 const workOrderRoute = createRoute({
   getParentRoute: () => dashboardLayoutRoute,
   path: "work-orders/$id",
+  validateSearch: workOrderSearch,
   component: lazyRouteComponent(
     () => import("@/pages/work-order-page"),
     "WorkOrderPage",
@@ -301,6 +319,7 @@ const router = createRouter({
       dashboardRoute,
       profileRoute,
       reportRoute,
+      workOrdersRoute,
       workOrderRoute,
       registrationReviewRoute,
       teamRoute,

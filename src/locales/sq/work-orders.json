@@ -44,6 +44,59 @@
       }
     }
   },
+  "list": {
+    "title": "Urdhrat e punës",
+    "view": "Pamja",
+    "views": {
+      "all": "Të gjithë urdhrat",
+      "reports": "Raportet e mia",
+      "jobs": "Punët e mia"
+    },
+    "search": "Kërko urdhra pune",
+    "allStatuses": "Të gjitha statuset",
+    "allPriorities": "Të gjitha prioritetet",
+    "moreFilters": "Më shumë filtra",
+    "category": "Kategoria",
+    "assigneeId": "ID-ja e teknikut",
+    "nodeId": "ID-ja e vendndodhjes",
+    "from": "Raportuar nga",
+    "to": "Raportuar deri më",
+    "apply": "Zbato filtrat",
+    "clear": "Pastro filtrat",
+    "invalidAssignee": "Shkruaj një ID të vlefshme tekniku.",
+    "invalidDates": "Data e mbarimit duhet të jetë e njëjtë ose pas datës së fillimit.",
+    "empty": "Asnjë urdhër pune nuk përputhet me këta filtra.",
+    "loadError": "Urdhrat e punës nuk mund të ngarkoheshin.",
+    "number": "Numri",
+    "titleColumn": "Titulli",
+    "location": "Vendndodhja",
+    "priority": "Prioriteti",
+    "status": "Statusi",
+    "assignee": "Tekniku",
+    "dueAt": "Afati",
+    "unassigned": "Pa teknik",
+    "overdue": "Afati ka kaluar",
+    "noLocation": "Pa vendndodhje",
+    "sortBy": "Rendit sipas",
+    "sortOrder": "Drejtimi",
+    "order": {
+      "asc": "Në rritje",
+      "desc": "Në zbritje"
+    },
+    "assignmentOrder": {
+      "asc": "Pa teknik në fillim",
+      "desc": "Me teknik në fillim"
+    },
+    "sort": {
+      "createdAt": "Data e raportimit",
+      "assignment": "Caktimi",
+      "dueAt": "Afati",
+      "number": "Numri",
+      "priority": "Prioriteti",
+      "status": "Statusi",
+      "title": "Titulli"
+    }
+  },
   "detail": {
     "loadError": "Urdhri i punës nuk mund të ngarkohej.",
     "status": {
@@ -55,6 +108,86 @@
       "confirmed": "I konfirmuar",
       "reopened": "I rihapur",
       "cancelled": "I anuluar"
+    },
+    "back": "Kthehu te urdhrat e punës",
+    "actions": "Veprimet",
+    "history": "Historiku",
+    "noHistory": "Nuk ka ende aktivitet.",
+    "by": "Nga {{name}}",
+    "you": "Ti",
+    "assignedTo": "Caktuar te {{name}}",
+    "historyActions": {
+      "reported": "Urdhri i punës u raportua",
+      "assigned": "U caktua tekniku",
+      "acknowledged": "Urdhri i punës u pranua",
+      "status_changed": "Statusi ndryshoi në {{status}}",
+      "confirmed": "Puna u konfirmua",
+      "reopened": "Urdhri i punës u rihap",
+      "cancelled": "Urdhri i punës u anulua"
+    },
+    "parts": "Pjesët",
+    "noParts": "Nuk është regjistruar asnjë pjesë.",
+    "part": "Pjesa",
+    "quantity": "Sasia",
+    "unitPrice": "Çmimi për njësi",
+    "photos": "Fotot",
+    "noPhotos": "Nuk është ngarkuar asnjë foto.",
+    "photoKinds": {
+      "report": "Raporti",
+      "before": "Para",
+      "after": "Pas"
+    },
+    "photoLabel": "Fotoja {{number}} ({{kind}})",
+    "openPhoto": "Hap foton {{name}}",
+    "refreshPhotos": "Rifresko lidhjet e fotove",
+    "log_one": "U regjistrua {{count}} minutë",
+    "log_other": "U regjistruan {{count}} minuta",
+    "action": {
+      "assignment": "Cakto teknikun",
+      "acknowledge": "Prano",
+      "in_progress": "Fillo punën",
+      "waiting_parts": "Shëno në pritje të pjesëve",
+      "done": "Shëno si të përfunduar",
+      "confirm": "Konfirmo punën",
+      "reopen": "Rihap",
+      "cancel": "Anulo urdhrin e punës",
+      "logs": "Regjistro kohën",
+      "parts": "Shto pjesë",
+      "attachments": "Ngarko foto"
+    },
+    "assignment": {
+      "title": "Cakto një teknik",
+      "select": "Tekniku",
+      "choose": "Zgjidh një teknik",
+      "suggested": "Teknikët e sugjeruar",
+      "others": "Teknikë të tjerë të disponueshëm",
+      "none": "Nuk ka teknikë të kualifikuar.",
+      "loading": "Po kërkohen teknikët…",
+      "loadError": "Teknikët e sugjeruar nuk mund të ngarkoheshin.",
+      "jobs_one": "{{name}} ({{count}} punë e hapur)",
+      "jobs_other": "{{name}} ({{count}} punë të hapura)"
+    },
+    "fields": {
+      "reason": "Arsyeja e anulimit",
+      "minutes": "Minutat",
+      "note": "Shënimi",
+      "photo": "Fotoja",
+      "photoKind": "Lloji i fotos"
+    },
+    "saved": "Urdhri i punës u përditësua.",
+    "errors": {
+      "save": "Ndryshimi nuk mund të ruhej. Provo përsëri.",
+      "changed": "Urdhri i punës ka ndryshuar. Kontrollo statusin dhe provo përsëri.",
+      "forbidden": "Nuk ke më leje për ta bërë këtë ndryshim.",
+      "ineligible": "Ky teknik nuk mund të caktohet më në këtë urdhër pune.",
+      "technician": "Zgjidh një teknik të kualifikuar.",
+      "reason": "Shkruaj një arsye anulimi me deri në 1 000 karaktere.",
+      "minutes": "Shkruaj një numër të plotë pozitiv minutash.",
+      "note": "Shkruaj një shënim me deri në 5 000 karaktere.",
+      "part": "Shkruaj një emër pjese me deri në 160 karaktere.",
+      "quantity": "Shkruaj një numër të plotë pozitiv.",
+      "unitPrice": "Shkruaj një çmim jonegativ me deri në dy shifra pas presjes.",
+      "photo": "Zgjidh një imazh për ta ngarkuar."
     }
   }
 }

@@ -1,7 +1,22 @@
 import { z } from "zod";
+import type { CurrentUser } from "@/features/auth/api/auth-api";
+import type { PersonRole } from "@/features/people/people-model";
+import { pageSchema } from "@/lib/page-schema";
 
 export const workOrderPriorities = ["low", "normal", "high", "urgent"] as const;
+export const workOrderStatuses = [
+  "reported",
+  "assigned",
+  "in_progress",
+  "waiting_parts",
+  "done",
+  "confirmed",
+  "reopened",
+  "cancelled",
+] as const;
+
 export const workOrderId = z.uuid();
+const dateTime = z.iso.datetime({ offset: true });
 
 export const reportedWorkOrderSchema = z.object({
   id: workOrderId,
@@ -12,17 +27,151 @@ export const workOrderSchema = reportedWorkOrderSchema.extend({
   title: z.string(),
   description: z.string(),
   priority: z.enum(workOrderPriorities),
-  status: z.enum([
+  status: z.enum(workOrderStatuses),
+  locationPath: z.array(z.object({ name: z.string() })),
+  clientId: z.string(),
+  reporterId: z.string(),
+  assigneeId: z.string().nullable(),
+  team: z.enum(["client", "platform"]),
+  dueAt: dateTime,
+  acknowledgedAt: dateTime.nullable(),
+});
+
+const historySchema = z.object({
+  id: z.uuid(),
+  action: z.enum([
     "reported",
     "assigned",
-    "in_progress",
-    "waiting_parts",
-    "done",
+    "acknowledged",
+    "status_changed",
     "confirmed",
     "reopened",
     "cancelled",
   ]),
-  locationPath: z.array(z.object({ name: z.string() })),
+  toStatus: z.enum(workOrderStatuses),
+  actorId: z.string(),
+  assigneeId: z.string().nullable(),
+  reason: z.string().nullable(),
+  occurredAt: dateTime,
 });
 
+const entrySchema = z.object({ id: z.uuid(), createdAt: dateTime });
+const logSchema = entrySchema.extend({
+  authorId: z.string(),
+  minutes: z.number().int().positive(),
+  note: z.string(),
+});
+const partSchema = entrySchema.extend({
+  name: z.string(),
+  quantity: z.number().int().positive(),
+  unitPrice: z.number().nonnegative(),
+});
+const attachmentSchema = entrySchema.extend({
+  kind: z.enum(["report", "before", "after"]),
+  downloadUrl: z.url({ protocol: /^https?$/ }),
+});
+
+export const workOrderPageSchema = pageSchema(workOrderSchema);
+export const workOrderDetailSchema = workOrderSchema.extend({
+  history: z.array(historySchema),
+  logs: z.array(logSchema).default([]),
+  parts: z.array(partSchema).default([]),
+  attachments: z.array(attachmentSchema).default([]),
+});
+
+export const suggestedTechniciansSchema = z.array(
+  z.object({
+    userId: z.uuid(),
+    openJobs: z.number().int().nonnegative(),
+  }),
+);
+
 export type ReportedWorkOrder = z.output<typeof reportedWorkOrderSchema>;
+export type WorkOrder = z.output<typeof workOrderSchema>;
+export type WorkOrderDetail = z.output<typeof workOrderDetailSchema>;
+export type SuggestedTechnician = z.output<
+  typeof suggestedTechniciansSchema
+>[number];
+export type WorkOrderStatus = WorkOrder["status"];
+export type TechnicianStatus = "in_progress" | "waiting_parts" | "done";
+
+export const openWorkOrderStatuses: ReadonlySet<WorkOrderStatus> = new Set([
+  "reported",
+  "assigned",
+  "in_progress",
+  "waiting_parts",
+  "reopened",
+]);
+
+export const workOrderStatusTones = {
+  reported: "info",
+  assigned: "info",
+  in_progress: "info",
+  waiting_parts: "warning",
+  done: "success",
+  confirmed: "success",
+  reopened: "warning",
+  cancelled: "neutral",
+} as const satisfies Record<WorkOrderStatus, string>;
+
+const nextStatus: Partial<Record<WorkOrderStatus, TechnicianStatus>> = {
+  assigned: "in_progress",
+  in_progress: "waiting_parts",
+  waiting_parts: "done",
+};
+
+export const workOrderPermissions = (order: WorkOrder, user: CurrentUser) => {
+  const clientAdmin =
+    user.role === "client_admin" && user.orgId === order.clientId;
+  const reviewer = user.userId === order.reporterId || clientAdmin;
+  const assignee =
+    user.userId === order.assigneeId &&
+    (order.team === "platform"
+      ? user.role === "our_technician"
+      : user.role === "client_technician" && user.orgId === order.clientId);
+  const canCancelStatus =
+    order.status === "reported" || order.status === "assigned";
+
+  return {
+    checkAssignment:
+      (user.role === "dispatcher" || clientAdmin) &&
+      (canCancelStatus || order.status === "reopened"),
+    cancel:
+      canCancelStatus &&
+      (reviewer ||
+        user.role === "dispatcher" ||
+        user.role === "platform_admin"),
+    review: reviewer && order.status === "done",
+    acknowledge:
+      assignee && order.status === "assigned" && !order.acknowledgedAt,
+    technicianStatus: assignee ? nextStatus[order.status] : undefined,
+    addEntries: assignee,
+  };
+};
+
+export const orderDateFormatter = (language?: string) =>
+  new Intl.DateTimeFormat(
+    language,
+    language === "sq"
+      ? {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23",
+        }
+      : { dateStyle: "medium", timeStyle: "short" },
+  );
+
+export const formatOrderPath = ({ locationPath }: WorkOrder) =>
+  locationPath.map(({ name }) => name).join(" / ");
+
+export const workOrderDirectoryRoles = {
+  platform_admin: ["our_technician", "client_technician"],
+  dispatcher: ["our_technician"],
+  our_technician: ["our_technician"],
+  client_admin: ["client_technician"],
+  client_user: [],
+  client_technician: [],
+} as const satisfies Record<CurrentUser["role"], readonly PersonRole[]>;

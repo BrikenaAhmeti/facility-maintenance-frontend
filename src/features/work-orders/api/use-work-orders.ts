@@ -1,152 +1,115 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
-import type { ReportInput } from "@/features/work-orders/report-form";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import type { WorkOrderFilters } from "@/features/work-orders/work-order-list";
 import {
-  reportedWorkOrderSchema,
-  workOrderSchema,
-  type ReportedWorkOrder,
+  suggestedTechniciansSchema,
+  workOrderDetailSchema,
+  workOrderPageSchema,
+  type TechnicianStatus,
+  type WorkOrderDetail,
 } from "@/features/work-orders/work-order-model";
 import { ApiError, maintenanceApi, parseApiResponse } from "@/lib/api-client";
+import { listPageSize } from "@/lib/page-schema";
+
+export const workOrderListKey = ["work-orders", "list"] as const;
+const detailKey = (id: string) => ["work-orders", "detail", id] as const;
+
+export const useWorkOrders = (filters: WorkOrderFilters) =>
+  useQuery({
+    queryKey: [...workOrderListKey, filters],
+    queryFn: async ({ signal }) => {
+      const params = new URLSearchParams({ pageSize: String(listPageSize) });
+      for (const [key, value] of Object.entries(filters)) {
+        if (value !== undefined) params.set(key, String(value));
+      }
+      return parseApiResponse(
+        workOrderPageSchema,
+        await maintenanceApi(`work-orders?${params}`, { signal }),
+      );
+    },
+  });
 
 export const useWorkOrder = (id: string) =>
   useQuery({
-    queryKey: ["work-orders", id],
+    queryKey: detailKey(id),
     queryFn: async ({ signal }) =>
       parseApiResponse(
-        workOrderSchema,
+        workOrderDetailSchema,
         await maintenanceApi(`work-orders/${id}`, { signal }),
       ),
+    refetchInterval: ({ state }) =>
+      state.data?.attachments.length ? 4 * 60_000 : false,
   });
 
-type ReportAttempt = { body: string; key: string };
-
-const createKey = () =>
-  crypto.randomUUID?.() ??
-  Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
-
-export const useReportWorkOrder = () => {
-  const [result, setResult] = useState<{
-    order: ReportedWorkOrder;
-    failedPhotos: File[];
-  }>();
-  const attempt = useRef<ReportAttempt | null>(null);
-  const operation = useRef<AbortController | null>(null);
-  useEffect(() => () => operation.current?.abort(), []);
-
-  const create = useMutation({
-    mutationFn: async ({
-      body,
-      key,
-      signal,
-    }: ReportAttempt & { signal: AbortSignal }) =>
+export const useSuggestedTechnicians = (id: string, enabled: boolean) =>
+  useQuery({
+    queryKey: [...detailKey(id), "suggested-technicians"],
+    enabled,
+    queryFn: async ({ signal }) =>
       parseApiResponse(
-        reportedWorkOrderSchema,
-        await maintenanceApi("work-orders", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Idempotency-Key": key,
-          },
-          body,
+        suggestedTechniciansSchema,
+        await maintenanceApi(`work-orders/${id}/suggested-technicians`, {
           signal,
         }),
       ),
   });
-  const upload = useMutation({
-    mutationFn: async ({
-      id,
-      files,
-      signal,
-    }: {
-      id: string;
-      files: File[];
-      signal: AbortSignal;
-    }) => {
-      const outcomes = await Promise.allSettled(
-        files.map(async (file) => {
-          const form = new FormData();
-          form.set("kind", "report");
-          form.set("file", file);
-          await maintenanceApi(`work-orders/${id}/attachments`, {
-            method: "POST",
-            body: form,
-            signal,
-          });
-        }),
-      );
-      return files.filter((_, index) => outcomes[index].status === "rejected");
-    },
+
+type PhotoKind = WorkOrderDetail["attachments"][number]["kind"];
+
+export const uploadWorkOrderPhoto = (
+  id: string,
+  kind: PhotoKind,
+  file: File,
+  signal?: AbortSignal,
+) => {
+  const form = new FormData();
+  form.set("kind", kind);
+  form.set("file", file);
+  return maintenanceApi(`work-orders/${id}/attachments`, {
+    method: "POST",
+    body: form,
+    signal,
   });
+};
 
-  const uploadPhotos = async (
-    order: ReportedWorkOrder,
-    files: File[],
-    signal: AbortSignal,
-  ) => {
-    if (signal.aborted) return;
-    const failedPhotos = files.length
-      ? await upload.mutateAsync({ id: order.id, files, signal })
-      : [];
-    if (!signal.aborted) setResult({ order, failedPhotos });
-  };
+export type WorkOrderAction =
+  | { type: "acknowledge" | "confirm" | "reopen" }
+  | { type: "assignment"; assigneeId: string }
+  | { type: "status"; status: TechnicianStatus }
+  | { type: "cancel"; reason: string }
+  | { type: "logs"; minutes: number; note: string }
+  | { type: "parts"; name: string; quantity: number; unitPrice: number }
+  | { type: "attachments"; kind: Exclude<PhotoKind, "report">; file: File };
 
-  const submit = async (input: ReportInput, files: File[]) => {
-    if (operation.current || result) return;
-    const body = JSON.stringify(input);
-    const key =
-      attempt.current?.body === body ? attempt.current.key : createKey();
-    attempt.current = { body, key };
-    const controller = new AbortController();
-    operation.current = controller;
+export const useWorkOrderAction = (id: string) => {
+  const queryClient = useQueryClient();
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: detailKey(id) }),
+      queryClient.invalidateQueries({ queryKey: workOrderListKey }),
+    ]);
 
-    try {
-      const order = await create.mutateAsync({
-        body,
-        key,
-        signal: controller.signal,
+  return useMutation({
+    mutationFn: (action: WorkOrderAction) => {
+      if (action.type === "attachments") {
+        return uploadWorkOrderPhoto(id, action.kind, action.file);
+      }
+      const { type, ...fields } = action;
+      return maintenanceApi(`work-orders/${id}/${type}`, {
+        method: type === "assignment" || type === "status" ? "PATCH" : "POST",
+        ...(Object.keys(fields).length > 0 && {
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(fields),
+        }),
       });
-      await uploadPhotos(order, files, controller.signal);
-    } catch (error) {
+    },
+    onSuccess: refresh,
+    onError: (error) => {
       if (
         error instanceof ApiError &&
-        error.statusCode >= 400 &&
-        error.statusCode < 500
+        [403, 404, 409, 422].includes(error.statusCode)
       ) {
-        attempt.current = null;
+        return refresh();
       }
-    } finally {
-      operation.current = null;
-    }
-  };
-
-  const retryPhotos = async () => {
-    if (operation.current || !result?.failedPhotos.length) return;
-    const controller = new AbortController();
-    operation.current = controller;
-    try {
-      await uploadPhotos(result.order, result.failedPhotos, controller.signal);
-    } finally {
-      operation.current = null;
-    }
-  };
-
-  const reset = () => {
-    attempt.current = null;
-    setResult(undefined);
-    create.reset();
-    upload.reset();
-  };
-
-  return {
-    result,
-    creating: create.isPending,
-    uploading: upload.isPending,
-    error: create.error,
-    clearError: create.reset,
-    submit,
-    retryPhotos,
-    reset,
-  };
+    },
+  });
 };
