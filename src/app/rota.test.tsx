@@ -132,6 +132,7 @@ it("shows a scoped rota, preserves the existing shift when a substitute is unava
     http.get(maintenance("work-orders"), () =>
       HttpResponse.json({ data: [], meta: emptyPage }),
     ),
+    http.get(maintenance("work-orders/offers"), () => HttpResponse.json([])),
     http.get(maintenance("work-orders/dispatch-notices"), () =>
       HttpResponse.json([
         {
@@ -185,6 +186,7 @@ it("shows a scoped rota, preserves the existing shift when a substitute is unava
   window.history.pushState(null, "", "/client/billing");
   window.dispatchEvent(new PopStateEvent("popstate"));
   await waitFor(() => expect(window.location.pathname).toBe("/tech"));
+  await screen.findByText("No offers are available right now.");
   expect(billing).not.toHaveBeenCalled();
   expect(grantCash).not.toHaveBeenCalled();
 });
