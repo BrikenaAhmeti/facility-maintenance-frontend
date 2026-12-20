@@ -33,30 +33,37 @@ export const TeamDetailsFields = ({
               <input
                 type="checkbox"
                 checked={details.allSkills}
-                onChange={(event) => onChange({ ...details, allSkills: event.currentTarget.checked })}
+                onChange={(event) =>
+                  onChange({
+                    ...details,
+                    allSkills: event.currentTarget.checked,
+                  })
+                }
               />
               {t("people.allSkills")}
             </label>
           )}
-          {mergeOptions(options, details[name]).map(({ code, name: option }) => (
-            <label key={code} className="flex items-start gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="mt-0.5"
-                checked={details[name].includes(code)}
-                disabled={name === "skills" && details.allSkills}
-                onChange={(event) =>
-                  onChange({
-                    ...details,
-                    [name]: event.currentTarget.checked
-                      ? [...details[name], code]
-                      : details[name].filter((selected) => selected !== code),
-                  })
-                }
-              />
-              {option}
-            </label>
-          ))}
+          {mergeOptions(options, details[name]).map(
+            ({ code, name: option }) => (
+              <label key={code} className="flex items-start gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="mt-0.5"
+                  checked={details[name].includes(code)}
+                  disabled={name === "skills" && details.allSkills}
+                  onChange={(event) =>
+                    onChange({
+                      ...details,
+                      [name]: event.currentTarget.checked
+                        ? [...details[name], code]
+                        : details[name].filter((selected) => selected !== code),
+                    })
+                  }
+                />
+                {option}
+              </label>
+            ),
+          )}
         </fieldset>
       ))}
     </div>

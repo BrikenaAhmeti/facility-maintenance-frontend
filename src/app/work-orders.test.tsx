@@ -104,6 +104,7 @@ const open = async (path: string, user: Person, technicians: Person[] = []) => {
       HttpResponse.json({ accessToken: "test-token" }),
     ),
     http.get(endpoint("/api/v1/users/me"), () => HttpResponse.json(user)),
+    http.get(workOrders + "/dispatch-notices", () => HttpResponse.json([])),
     http.get(endpoint("/api/v1/users"), () =>
       HttpResponse.json({
         data: technicians,

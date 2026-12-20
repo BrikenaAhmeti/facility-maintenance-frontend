@@ -12,12 +12,16 @@ import {
 } from "@/components/organisms/person-dialogs";
 import { useAuth } from "@/features/auth/auth-context";
 import { canManageClientTeam, roleHomes } from "@/features/auth/roles";
-import { usePersonAction, useTeamOptions } from "@/features/people/api/use-people";
+import {
+  usePersonAction,
+  useTeamOptions,
+} from "@/features/people/api/use-people";
 import { teamRoles, type Person } from "@/features/people/people-model";
 import { ApiError } from "@/lib/api-client";
 
 type DialogSelection =
-  { type: "invite" } | { type: "teamDetails" | "deactivate" | "supervisor"; person: Person };
+  | { type: "invite" }
+  | { type: "teamDetails" | "deactivate" | "supervisor"; person: Person };
 
 const PeoplePage = ({ team }: { team: boolean }) => {
   const { t } = useTranslation("management");
@@ -81,14 +85,22 @@ const PeoplePage = ({ team }: { team: boolean }) => {
             {t("people.resend")}
           </Button>
         )}
-        {user?.role === "client_admin" && user.mode === "self" && user.orgId &&
-          person.orgId === user.orgId && person.role === "client_technician" && person.status === "active" && (
+        {user?.role === "client_admin" &&
+          user.mode === "self" &&
+          user.orgId &&
+          person.orgId === user.orgId &&
+          person.role === "client_technician" &&
+          person.status === "active" && (
             <Button
               size="sm"
               variant="secondary"
               onClick={() => setDialog({ type: "supervisor", person })}
             >
-              {t(person.manageMaintenance ? "people.revokeSupervisor" : "people.grantSupervisor")}
+              {t(
+                person.manageMaintenance
+                  ? "people.revokeSupervisor"
+                  : "people.grantSupervisor",
+              )}
             </Button>
           )}
         {canEdit && person.status !== "deactivated" && (
@@ -158,7 +170,11 @@ const PeoplePage = ({ team }: { team: boolean }) => {
         />
       )}
       {dialog?.type === "teamDetails" && (
-        <TeamDetailsDialog person={dialog.person} options={options} onClose={close} />
+        <TeamDetailsDialog
+          person={dialog.person}
+          options={options}
+          onClose={close}
+        />
       )}
       {dialog?.type === "supervisor" && (
         <SupervisorDialog person={dialog.person} onClose={close} />
@@ -176,7 +192,9 @@ export const TeamPage = () => {
 
 export const ClientUsersPage = () => {
   const { user } = useAuth();
-  return canManageClientTeam(user) ? <PeoplePage team={false} /> : (
+  return canManageClientTeam(user) ? (
+    <PeoplePage team={false} />
+  ) : (
     <Navigate to={user ? roleHomes[user.role] : "/login"} replace />
   );
 };

@@ -5,7 +5,10 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import type { WorkOrderFilters } from "@/features/work-orders/work-order-list";
+import type { CurrentUser } from "@/features/auth/api/auth-api";
+import { canSchedule } from "@/features/auth/roles";
 import {
+  dispatchNoticesSchema,
   sharedWorkOrdersSchema,
   suggestedTechniciansSchema,
   workOrderDetailSchema,
@@ -18,6 +21,7 @@ import { listPageSize } from "@/lib/page-schema";
 
 export const workOrderListKey = ["work-orders", "list"] as const;
 export const sharedWorkOrderKey = ["work-orders", "shared"] as const;
+const dispatchNoticesKey = ["work-orders", "dispatch-notices"] as const;
 const detailKey = (id: string) => ["work-orders", "detail", id] as const;
 
 export const useWorkOrders = (filters: WorkOrderFilters) =>
@@ -33,6 +37,21 @@ export const useWorkOrders = (filters: WorkOrderFilters) =>
         await maintenanceApi(`work-orders?${params}`, { signal }),
       );
     },
+  });
+
+export const useDispatchNotices = (user: CurrentUser) =>
+  useQuery({
+    queryKey: [...dispatchNoticesKey, user.userId],
+    enabled:
+      canSchedule(user) ||
+      user.role === "our_technician" ||
+      user.role === "client_technician",
+    refetchInterval: 30_000,
+    queryFn: async ({ signal }) =>
+      parseApiResponse(
+        dispatchNoticesSchema,
+        await maintenanceApi("work-orders/dispatch-notices", { signal }),
+      ),
   });
 
 export const useWorkOrder = (id: string) =>
@@ -106,6 +125,7 @@ export const useWorkOrderAction = (id: string) => {
       queryClient.invalidateQueries({ queryKey: detailKey(id) }),
       queryClient.invalidateQueries({ queryKey: workOrderListKey }),
       queryClient.invalidateQueries({ queryKey: sharedWorkOrderKey }),
+      queryClient.invalidateQueries({ queryKey: dispatchNoticesKey }),
     ]);
 
   return useMutation({

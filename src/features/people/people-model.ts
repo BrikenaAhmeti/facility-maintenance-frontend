@@ -21,7 +21,8 @@ export type PersonRole = Person["role"];
 export type InvitePerson = Pick<
   Person,
   "email" | "fullName" | "phone" | "language" | "role"
-> & Partial<TeamDetails>;
+> &
+  Partial<TeamDetails>;
 
 export type TeamDetails = Pick<Person, "cityCodes" | "skills" | "allSkills">;
 export type TeamOptions = {
@@ -35,15 +36,27 @@ export const emptyTeamDetails: TeamDetails = {
   allSkills: false,
 };
 
-const teamCode = z.string().max(64).regex(/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/);
+const teamCode = z
+  .string()
+  .max(64)
+  .regex(/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/);
 export const teamDetailsSchema = z.object({
   cityCodes: z.array(teamCode),
   skills: z.array(teamCode),
   allSkills: z.boolean(),
 });
 
-export const teamDetailChanges = (details: TeamDetails, initial: TeamDetails = emptyTeamDetails) => ({
-  ...(details.cityCodes.join() !== initial.cityCodes.join() && { cityCodes: details.cityCodes }),
-  ...(details.skills.join() !== initial.skills.join() && { skills: details.skills }),
-  ...(details.allSkills !== initial.allSkills && { allSkills: details.allSkills }),
+export const teamDetailChanges = (
+  details: TeamDetails,
+  initial: TeamDetails = emptyTeamDetails,
+) => ({
+  ...(details.cityCodes.join() !== initial.cityCodes.join() && {
+    cityCodes: details.cityCodes,
+  }),
+  ...(details.skills.join() !== initial.skills.join() && {
+    skills: details.skills,
+  }),
+  ...(details.allSkills !== initial.allSkills && {
+    allSkills: details.allSkills,
+  }),
 });

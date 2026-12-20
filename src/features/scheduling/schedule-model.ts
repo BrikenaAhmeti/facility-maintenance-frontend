@@ -20,20 +20,25 @@ const occurrenceSchema = shiftSchema.extend({
   available: z.boolean(),
 });
 
-export const absenceSchema = z.object({ technicianId: z.uuid(), date: scheduleDate });
+export const absenceSchema = z.object({
+  technicianId: z.uuid(),
+  date: scheduleDate,
+});
 export const scheduleSchema = z.object({
   orgId: z.uuid().nullable(),
   weekStart: scheduleDate,
   timeZone: z.string(),
-  templates: z.array(windowSchema),
+  templates: z.array(windowSchema).min(1),
   occurrences: z.array(occurrenceSchema),
   absences: z.array(absenceSchema),
-  technicians: z.array(z.object({
-    userId: z.uuid(),
-    cityCodes: z.array(z.string()),
-    skills: z.array(z.string()),
-    allSkills: z.boolean(),
-  })),
+  technicians: z.array(
+    z.object({
+      userId: z.uuid(),
+      cityCodes: z.array(z.string()),
+      skills: z.array(z.string()),
+      allSkills: z.boolean(),
+    }),
+  ),
   notifyAllQualified: z.boolean(),
 });
 
@@ -57,18 +62,29 @@ export const clockMinute = (time: string) => {
 };
 
 export const availability = (entries: Occurrence[]) => {
-  const ordered = entries.filter(({ available }) => available).sort((a, b) => a.startMinute - b.startMinute);
+  const ordered = entries
+    .filter(({ available }) => available)
+    .sort((a, b) => a.startMinute - b.startMinute);
   const gaps: { startMinute: number; endMinute: number }[] = [];
   let coveredThrough = 0;
   for (const { startMinute, endMinute } of ordered) {
-    if (startMinute > coveredThrough) gaps.push({ startMinute: coveredThrough, endMinute: startMinute });
+    if (startMinute > coveredThrough)
+      gaps.push({ startMinute: coveredThrough, endMinute: startMinute });
     coveredThrough = Math.max(coveredThrough, endMinute);
   }
-  if (coveredThrough < 1440) gaps.push({ startMinute: coveredThrough, endMinute: 1440 });
+  if (coveredThrough < 1440)
+    gaps.push({ startMinute: coveredThrough, endMinute: 1440 });
   return gaps;
 };
 
 export const shiftOverlaps = (shift: Occurrence, entries: Occurrence[]) =>
-  entries.some((other) => other.id !== shift.id && other.date === shift.date &&
-    other.effectiveId === shift.effectiveId && other.available && shift.available &&
-    other.startMinute < shift.endMinute && shift.startMinute < other.endMinute);
+  entries.some(
+    (other) =>
+      other.id !== shift.id &&
+      other.date === shift.date &&
+      other.effectiveId === shift.effectiveId &&
+      other.available &&
+      shift.available &&
+      other.startMinute < shift.endMinute &&
+      shift.startMinute < other.endMinute,
+  );

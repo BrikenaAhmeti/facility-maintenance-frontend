@@ -167,9 +167,13 @@ export const usePersonAction = () => {
         case "teamDetails":
           return identityJson("users/" + action.id, "PATCH", action.body);
         case "supervisor":
-          return identityJson("users/" + action.id + "/permissions/manage-maintenance", "PATCH", {
-            granted: action.granted,
-          });
+          return identityJson(
+            "users/" + action.id + "/permissions/manage-maintenance",
+            "PATCH",
+            {
+              granted: action.granted,
+            },
+          );
         case "deactivate":
           return identityJson("users/" + action.id + "/status", "PATCH", {
             status: "deactivated",

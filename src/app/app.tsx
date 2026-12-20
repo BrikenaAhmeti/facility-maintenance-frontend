@@ -17,7 +17,13 @@ import type { CurrentUser } from "@/features/auth/api/auth-api";
 import { useAuth } from "@/features/auth/auth-context";
 import { authErrorMessage } from "@/features/auth/auth-error";
 import { AuthProvider } from "@/features/auth/auth-provider";
-import { canManageClientTeam, canSchedule, clientRoles, roleHomes, type RoleHome } from "@/features/auth/roles";
+import {
+  canManageClientTeam,
+  canSchedule,
+  clientRoles,
+  roleHomes,
+  type RoleHome,
+} from "@/features/auth/roles";
 import {
   billingId,
   recoveryTokenSchema,

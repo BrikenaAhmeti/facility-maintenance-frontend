@@ -69,7 +69,8 @@ export const InvitePersonDialog = ({
     invite.variables?.type === "invite"
       ? invite.variables.body.email
       : undefined;
-  const includesTeamDetails = Boolean(teamRole) || values.role === "client_technician";
+  const includesTeamDetails =
+    Boolean(teamRole) || values.role === "client_technician";
 
   return (
     <FormDialog
@@ -87,10 +88,15 @@ export const InvitePersonDialog = ({
           return;
         }
         invite.mutate(
-          { type: "invite", body: {
-            ...result.data,
-            ...(includesTeamDetails && team.success && teamDetailChanges(team.data)),
-          } },
+          {
+            type: "invite",
+            body: {
+              ...result.data,
+              ...(includesTeamDetails &&
+                team.success &&
+                teamDetailChanges(team.data)),
+            },
+          },
           {
             onSuccess: () => {
               onInvited(result.data.role);
@@ -142,18 +148,28 @@ export const InvitePersonDialog = ({
             ))}
           </SelectField>
           {includesTeamDetails && (
-            <TeamDetailsFields details={details} options={teamOptions} onChange={(value) => {
-              setDetails(value);
-              setDetailsInvalid(false);
-            }} />
+            <TeamDetailsFields
+              details={details}
+              options={teamOptions}
+              onChange={(value) => {
+                setDetails(value);
+                setDetailsInvalid(false);
+              }}
+            />
           )}
-          {detailsInvalid && <p role="alert" className="text-sm text-red-700">{t("errors.teamDetails")}</p>}
+          {detailsInvalid && (
+            <p role="alert" className="text-sm text-red-700">
+              {t("errors.teamDetails")}
+            </p>
+          )}
           {error && !emailInUse ? (
             <p role="alert" className="text-sm text-red-700">
               {t(
-                error instanceof ApiError && error.code === "CLIENT_TECHNICIAN_LIMIT_REACHED"
+                error instanceof ApiError &&
+                  error.code === "CLIENT_TECHNICIAN_LIMIT_REACHED"
                   ? "errors.technicianLimit"
-                  : error instanceof ApiError && error.code === "CLIENT_TECHNICIAN_PLAN_REQUIRED"
+                  : error instanceof ApiError &&
+                      error.code === "CLIENT_TECHNICIAN_PLAN_REQUIRED"
                     ? "errors.technicianPlan"
                     : error instanceof ApiError && error.statusCode === 403
                       ? "errors.role"
@@ -215,10 +231,14 @@ export const TeamDetailsDialog = ({
       }}
     >
       <fieldset disabled={save.isPending} className="grid gap-2">
-        <TeamDetailsFields details={details} options={options} onChange={(value) => {
-          setDetails(value);
-          setInvalid(false);
-        }} />
+        <TeamDetailsFields
+          details={details}
+          options={options}
+          onChange={(value) => {
+            setDetails(value);
+            setInvalid(false);
+          }}
+        />
         {invalid || save.error ? (
           <p role="alert" className="text-sm text-red-700">
             {t("errors.teamDetails")}
@@ -229,27 +249,48 @@ export const TeamDetailsDialog = ({
   );
 };
 
-export const SupervisorDialog = ({ person, onClose }: { person: Person; onClose: () => void }) => {
+export const SupervisorDialog = ({
+  person,
+  onClose,
+}: {
+  person: Person;
+  onClose: () => void;
+}) => {
   const { t } = useTranslation("management");
   const showToast = useToast();
   const save = usePersonAction();
   const granted = !person.manageMaintenance;
-  const title = t(granted ? "people.grantSupervisor" : "people.revokeSupervisor");
+  const title = t(
+    granted ? "people.grantSupervisor" : "people.revokeSupervisor",
+  );
   return (
     <ConfirmDialog
       open
       title={title}
-      description={t(granted ? "people.grantSupervisorDescription" : "people.revokeSupervisorDescription", { name: person.fullName })}
+      description={t(
+        granted
+          ? "people.grantSupervisorDescription"
+          : "people.revokeSupervisorDescription",
+        { name: person.fullName },
+      )}
       confirmLabel={title}
       pending={save.isPending}
       error={save.error ? t("errors.supervisor") : undefined}
       onCancel={onClose}
-      onConfirm={() => save.mutate({ type: "supervisor", id: person.userId, granted }, {
-        onSuccess: () => {
-          onClose();
-          showToast({ message: t("people.supervisorSaved"), tone: "success" });
-        },
-      })}
+      onConfirm={() =>
+        save.mutate(
+          { type: "supervisor", id: person.userId, granted },
+          {
+            onSuccess: () => {
+              onClose();
+              showToast({
+                message: t("people.supervisorSaved"),
+                tone: "success",
+              });
+            },
+          },
+        )
+      }
     />
   );
 };

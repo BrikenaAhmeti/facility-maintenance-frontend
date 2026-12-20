@@ -205,5 +205,12 @@
       "unitPrice": "Enter a nonnegative price with up to two decimal places.",
       "photo": "Choose an image to upload."
     }
+  },
+  "dispatch": {
+    "title": "Dispatch updates",
+    "offered": "Work offered",
+    "uncovered_shift": "No qualified technician on duty",
+    "service_hours_unavailable": "Service hours unavailable",
+    "order": "{{number}} · {{title}}"
   }
 }

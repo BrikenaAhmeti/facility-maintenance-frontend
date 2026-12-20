@@ -72,12 +72,13 @@ export const workOrderListOptions = (
   const views = supervisor
     ? (["all", "jobs", "reports"] as const)
     : technician
-    ? (["jobs", "reports", "all"] as const)
-    : user.role === "client_user"
-      ? (["reports"] as const)
-      : (["all", "reports"] as const);
+      ? (["jobs", "reports", "all"] as const)
+      : user.role === "client_user"
+        ? (["reports"] as const)
+        : (["all", "reports"] as const);
   const field =
-    sortBy ?? (user.role === "dispatcher" || supervisor ? "assignment" : "createdAt");
+    sortBy ??
+    (user.role === "dispatcher" || supervisor ? "assignment" : "createdAt");
   return {
     views,
     view: views.find((option) => option === view) ?? views[0],

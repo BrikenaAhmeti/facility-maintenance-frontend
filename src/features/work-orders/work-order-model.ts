@@ -99,6 +99,18 @@ export const suggestedTechniciansSchema = z.array(
 export type ReportedWorkOrder = z.output<typeof reportedWorkOrderSchema>;
 export type WorkOrder = z.output<typeof workOrderSchema>;
 export type WorkOrderDetail = z.output<typeof workOrderDetailSchema>;
+export const dispatchNoticesSchema = z.array(
+  z.object({
+    id: z.uuid(),
+    number: z.string(),
+    title: z.string(),
+    outcome: z.enum([
+      "offered",
+      "uncovered_shift",
+      "service_hours_unavailable",
+    ]),
+  }),
+);
 export type SuggestedTechnician = z.output<
   typeof suggestedTechniciansSchema
 >[number];
@@ -146,9 +158,11 @@ export const workOrderPermissions = (order: WorkOrder, user: CurrentUser) => {
 
   return {
     checkAssignment:
-      (user.role === "dispatcher" || clientAdmin || (
-        isMaintenanceSupervisor(user) && user.orgId === order.clientId && order.team === "client"
-      )) &&
+      (user.role === "dispatcher" ||
+        clientAdmin ||
+        (isMaintenanceSupervisor(user) &&
+          user.orgId === order.clientId &&
+          order.team === "client")) &&
       (canCancelStatus || order.status === "reopened"),
     cancel:
       canCancelStatus &&
@@ -192,5 +206,9 @@ const directoryRoles = {
   client_technician: [],
 } as const satisfies Record<CurrentUser["role"], readonly PersonRole[]>;
 
-export const workOrderDirectoryRoles = (user: CurrentUser): readonly PersonRole[] =>
-  isMaintenanceSupervisor(user) ? directoryRoles.client_admin : directoryRoles[user.role];
+export const workOrderDirectoryRoles = (
+  user: CurrentUser,
+): readonly PersonRole[] =>
+  isMaintenanceSupervisor(user)
+    ? directoryRoles.client_admin
+    : directoryRoles[user.role];

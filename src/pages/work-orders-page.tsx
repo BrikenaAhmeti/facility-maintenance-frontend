@@ -9,7 +9,10 @@ import type { CurrentUser } from "@/features/auth/api/auth-api";
 import { useAuth } from "@/features/auth/auth-context";
 import { useCatalogCategories } from "@/features/catalog/api/use-catalog";
 import { useTechnicianDirectory } from "@/features/people/api/use-people";
-import { useWorkOrders } from "@/features/work-orders/api/use-work-orders";
+import {
+  useDispatchNotices,
+  useWorkOrders,
+} from "@/features/work-orders/api/use-work-orders";
 import {
   defaultWorkOrderDirection,
   workOrderListOptions,
@@ -23,6 +26,7 @@ import { ApiError } from "@/lib/api-client";
 
 const WorkOrders = ({ user }: { user: CurrentUser }) => {
   const { t } = useTranslation("work-orders");
+  const notices = useDispatchNotices(user);
   const search = useSearch({ from: "/dashboard-layout/work-orders" });
   const navigate = useNavigate({ from: "/work-orders" });
   const { views, view, page, sortBy, sortOrder } = workOrderListOptions(
@@ -95,6 +99,33 @@ const WorkOrders = ({ user }: { user: CurrentUser }) => {
           {t("report.title")}
         </Link>
       </header>
+      {notices.data && notices.data.length > 0 && (
+        <section
+          aria-live="polite"
+          className="space-y-2 rounded-lg border border-brand-border bg-brand-surface p-4"
+        >
+          <h2 className="font-semibold">{t("dispatch.title")}</h2>
+          <ul className="space-y-2">
+            {notices.data.map(({ id, number, title, outcome }) => (
+              <li className="text-sm" key={id}>
+                <span className="font-medium">{t(`dispatch.${outcome}`)}</span>{" "}
+                {outcome === "offered" ? (
+                  t("dispatch.order", { number, title })
+                ) : (
+                  <Link
+                    to="/work-orders/$id"
+                    params={{ id }}
+                    search={search}
+                    className="underline underline-offset-2"
+                  >
+                    {t("dispatch.order", { number, title })}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <WorkOrderFilters
         key={JSON.stringify([formFilters, resetCount])}
         filters={formFilters}

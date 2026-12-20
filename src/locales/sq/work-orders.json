@@ -205,5 +205,12 @@
       "unitPrice": "Shkruaj një çmim jonegativ me deri në dy shifra pas presjes.",
       "photo": "Zgjidh një imazh për ta ngarkuar."
     }
+  },
+  "dispatch": {
+    "title": "Përditësime të dispeçimit",
+    "offered": "Punë e ofruar",
+    "uncovered_shift": "Asnjë teknik i kualifikuar në turn",
+    "service_hours_unavailable": "Orari i shërbimit nuk është i disponueshëm",
+    "order": "{{number}} · {{title}}"
   }
 }

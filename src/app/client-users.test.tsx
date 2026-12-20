@@ -23,6 +23,7 @@ afterEach(() => {
 
 it("checks the current maintenance mode before offering invitation roles", async () => {
   vi.stubEnv("VITE_IDENTITY_URL", "");
+  vi.stubEnv("VITE_PROPERTY_URL", "");
   await i18n.changeLanguage("en");
   window.history.replaceState(null, "", "/client/users");
   const userId = crypto.randomUUID();
@@ -56,12 +57,28 @@ it("checks the current maintenance mode before offering invitation roles", async
       phone: null,
       language: "en",
       role: "client_technician",
+      cityCodes: ["tirana", "durres"],
+      skills: ["electrical"],
+      allSkills: true,
     });
     return HttpResponse.json({}, { status: 201 });
   });
   server.use(
     http.post(endpoint("auth/refresh"), refresh),
     http.get(endpoint("users/me"), () => HttpResponse.json(account)),
+    http.get(endpoint("cities"), () =>
+      HttpResponse.json([
+        { code: "tirana", nameEn: "Tirana", nameSq: "Tiranë" },
+        { code: "durres", nameEn: "Durrës", nameSq: "Durrës" },
+      ]),
+    ),
+    http.get(
+      new URL("/api/property/catalog/categories", location.origin).href,
+      () =>
+        HttpResponse.json([
+          { code: "electrical", name: { en: "Electrical", sq: "Elektrike" } },
+        ]),
+    ),
     http.get(endpoint("users"), ({ request }) => {
       expect(new URL(request.url).searchParams.has("orgId")).toBe(false);
       return HttpResponse.json({
@@ -113,6 +130,12 @@ it("checks the current maintenance mode before offering invitation roles", async
   fireEvent.change(selfManaged.getByLabelText("Email"), {
     target: { value: "Technician@Example.Test" },
   });
+  fireEvent.click(await selfManaged.findByRole("checkbox", { name: "Tirana" }));
+  fireEvent.click(selfManaged.getByRole("checkbox", { name: "Durrës" }));
+  fireEvent.click(
+    await selfManaged.findByRole("checkbox", { name: "Electrical" }),
+  );
+  fireEvent.click(selfManaged.getByRole("checkbox", { name: "All skills" }));
   fireEvent.click(selfManaged.getByRole("button", { name: "Send invitation" }));
   await screen.findByText("Invitation sent.");
   expect(refresh).toHaveBeenCalledTimes(3);

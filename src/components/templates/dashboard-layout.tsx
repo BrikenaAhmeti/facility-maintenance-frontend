@@ -5,7 +5,13 @@ import { LanguageSwitcher } from "@/components/molecules/language-switcher";
 import { RegistrationNavigation } from "@/components/organisms/registration-navigation";
 import { UserMenu } from "@/components/organisms/user-menu";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
-import { canManageClientTeam, canSchedule, clientRoles, roleHomes, roleLabels } from "@/features/auth/roles";
+import {
+  canManageClientTeam,
+  canSchedule,
+  clientRoles,
+  roleHomes,
+  roleLabels,
+} from "@/features/auth/roles";
 import { defaultBrandPalette } from "@/lib/brand";
 
 const navigationLink =

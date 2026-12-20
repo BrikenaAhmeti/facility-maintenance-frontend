@@ -7,7 +7,11 @@ import {
   type DataTableColumn,
 } from "@/components/organisms/data-table";
 import { usePeoplePage } from "@/features/people/api/use-people";
-import type { Person, PersonRole, TeamOptions } from "@/features/people/people-model";
+import type {
+  Person,
+  PersonRole,
+  TeamOptions,
+} from "@/features/people/people-model";
 
 const statusTone = {
   active: "success",
@@ -60,14 +64,20 @@ export const PeopleTable = ({
     },
   ];
   const labels = (codes: string[], options: TeamOptions["skills"] = []) =>
-    codes.map((code) => options.find((option) => option.code === code)?.name ?? code).join(", ");
+    codes
+      .map(
+        (code) => options.find((option) => option.code === code)?.name ?? code,
+      )
+      .join(", ");
   if (showSkills || teamOptions) {
     columns.push({
       id: "skills",
       header: t("fields.skills"),
       cell: ({ skills, allSkills }) => (
         <span className="wrap-anywhere">
-          {allSkills ? t("people.allSkills") : labels(skills, teamOptions?.skills)}
+          {allSkills
+            ? t("people.allSkills")
+            : labels(skills, teamOptions?.skills)}
         </span>
       ),
     });
@@ -84,7 +94,9 @@ export const PeopleTable = ({
       id: "supervisor",
       header: t("fields.supervision"),
       cell: ({ manageMaintenance }) =>
-        manageMaintenance ? <StatusBadge tone="success">{t("people.supervisor")}</StatusBadge> : null,
+        manageMaintenance ? (
+          <StatusBadge tone="success">{t("people.supervisor")}</StatusBadge>
+        ) : null,
     });
   }
   if (actions)
