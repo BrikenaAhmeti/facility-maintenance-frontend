@@ -96,6 +96,9 @@ it("moves branches and edits unit settings and residents with optimistic rollbac
   const otherUnit = "000000000000000000000005";
   const rina: Person = {
     ...account,
+    cityCodes: [],
+    allSkills: false,
+    manageMaintenance: false,
     userId: crypto.randomUUID(),
     role: "client_user",
     fullName: "Rina Hoxha",

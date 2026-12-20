@@ -5,7 +5,9 @@
     "status": "Statusi",
     "skills": "Aftësitë",
     "member": "Emri dhe emaili",
-    "actions": "Veprimet"
+    "actions": "Veprimet",
+    "cities": "Qytetet",
+    "supervision": "Mbikëqyrja"
   },
   "actions": {
     "save": "Ruaj ndryshimet",
@@ -47,7 +49,17 @@
     "deactivateTitle": "Çaktivizo llogarinë",
     "deactivateDescription": "Ta çaktivizosh llogarinë e {{name}}? Hyrja do të bllokohet dhe çdo ftesë në pritje do të bëhet e pavlefshme.",
     "deactivated": "Llogaria u çaktivizua.",
-    "empty": "Nuk u gjetën përdorues."
+    "empty": "Nuk u gjetën përdorues.",
+    "allSkills": "Të gjitha aftësitë",
+    "editTeamDetails": "Ndrysho qytetet dhe aftësitë",
+    "detailsFor": "Qytetet dhe aftësitë për {{name}}",
+    "detailsSaved": "Qytetet dhe aftësitë u ruajtën.",
+    "supervisor": "Mbikëqyrës i mirëmbajtjes",
+    "grantSupervisor": "Jep leje mbikëqyrjeje",
+    "revokeSupervisor": "Hiq lejen e mbikëqyrjes",
+    "grantSupervisorDescription": "Lejo {{name}} të ftojë anëtarë të ekipit, të menaxhojë orarin dhe të caktojë urdhra pune.",
+    "revokeSupervisorDescription": "Hiq nga {{name}} të drejtën për të ftuar anëtarë, për të menaxhuar orarin dhe për të caktuar urdhra pune.",
+    "supervisorSaved": "Leja e mbikëqyrjes u përditësua."
   },
   "clients": {
     "title": "Klientët",
@@ -91,7 +103,11 @@
     "createClient": "Klienti nuk u krijua. Provo përsëri.",
     "saveClient": "Të dhënat e klientit nuk u ruajtën. Provo përsëri.",
     "changeMode": "Mënyra e mirëmbajtjes nuk u ndryshua. Provo përsëri.",
-    "changeStatus": "Statusi i klientit nuk u ndryshua. Provo përsëri."
+    "changeStatus": "Statusi i klientit nuk u ndryshua. Provo përsëri.",
+    "teamDetails": "Qytetet dhe aftësitë nuk mund të ruheshin.",
+    "supervisor": "Leja e mbikëqyrjes nuk mund të përditësohej.",
+    "technicianLimit": "Të gjitha vendet për teknikë në këtë abonim janë zënë.",
+    "technicianPlan": "Për të shtuar një teknik duhet një abonim aktiv i vetëmenaxhuar."
   },
   "validation": {
     "name": "Shkruaj emrin e klientit me deri në 120 karaktere.",

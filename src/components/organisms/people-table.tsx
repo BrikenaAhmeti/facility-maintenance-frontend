@@ -7,7 +7,7 @@ import {
   type DataTableColumn,
 } from "@/components/organisms/data-table";
 import { usePeoplePage } from "@/features/people/api/use-people";
-import type { Person, PersonRole } from "@/features/people/people-model";
+import type { Person, PersonRole, TeamOptions } from "@/features/people/people-model";
 
 const statusTone = {
   active: "success",
@@ -20,12 +20,14 @@ export const PeopleTable = ({
   role,
   orgId,
   showSkills = false,
+  teamOptions,
   actions,
 }: {
   caption: string;
   role?: PersonRole;
   orgId?: string;
   showSkills?: boolean;
+  teamOptions?: TeamOptions;
   actions?: (person: Person) => ReactNode;
 }) => {
   const { t } = useTranslation("management");
@@ -57,13 +59,32 @@ export const PeopleTable = ({
       ),
     },
   ];
-  if (showSkills) {
+  const labels = (codes: string[], options: TeamOptions["skills"] = []) =>
+    codes.map((code) => options.find((option) => option.code === code)?.name ?? code).join(", ");
+  if (showSkills || teamOptions) {
     columns.push({
       id: "skills",
       header: t("fields.skills"),
-      cell: ({ skills }) => (
-        <span className="wrap-anywhere">{skills.join(", ")}</span>
+      cell: ({ skills, allSkills }) => (
+        <span className="wrap-anywhere">
+          {allSkills ? t("people.allSkills") : labels(skills, teamOptions?.skills)}
+        </span>
       ),
+    });
+  }
+  if (teamOptions) {
+    columns.push({
+      id: "cities",
+      header: t("fields.cities"),
+      cell: ({ cityCodes }) => labels(cityCodes, teamOptions.cities),
+    });
+  }
+  if (teamOptions && !role) {
+    columns.push({
+      id: "supervisor",
+      header: t("fields.supervision"),
+      cell: ({ manageMaintenance }) =>
+        manageMaintenance ? <StatusBadge tone="success">{t("people.supervisor")}</StatusBadge> : null,
     });
   }
   if (actions)

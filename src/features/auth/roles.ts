@@ -1,3 +1,5 @@
+import type { CurrentUser } from "./api/auth-api";
+
 export const roles = [
   "platform_admin",
   "dispatcher",
@@ -32,3 +34,17 @@ export const roleLabels = {
   "/client": "navigation.client",
   "/tech": "navigation.tech",
 } as const satisfies Record<RoleHome, string>;
+
+export const isMaintenanceSupervisor = (user: CurrentUser | null) =>
+  user?.role === "client_technician" &&
+  Boolean(user.orgId) &&
+  user.mode === "self" &&
+  user.permissions?.includes("manage_maintenance") === true;
+
+export const canManageClientTeam = (user: CurrentUser | null) =>
+  user?.role === "client_admin" || isMaintenanceSupervisor(user);
+
+export const canSchedule = (user: CurrentUser | null) =>
+  user?.role === "dispatcher" ||
+  (user?.role === "client_admin" && user.mode === "self") ||
+  isMaintenanceSupervisor(user);

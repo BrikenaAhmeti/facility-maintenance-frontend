@@ -5,7 +5,9 @@
     "status": "Status",
     "skills": "Skills",
     "member": "Name and email",
-    "actions": "Actions"
+    "actions": "Actions",
+    "cities": "Cities",
+    "supervision": "Supervision"
   },
   "actions": {
     "save": "Save changes",
@@ -47,7 +49,17 @@
     "deactivateTitle": "Deactivate account",
     "deactivateDescription": "Deactivate {{name}}’s account? This blocks sign-in and invalidates any pending invitation.",
     "deactivated": "Account deactivated.",
-    "empty": "No users found."
+    "empty": "No users found.",
+    "allSkills": "All skills",
+    "editTeamDetails": "Edit cities and skills",
+    "detailsFor": "Cities and skills for {{name}}",
+    "detailsSaved": "Cities and skills saved.",
+    "supervisor": "Maintenance supervisor",
+    "grantSupervisor": "Grant supervisor access",
+    "revokeSupervisor": "Revoke supervisor access",
+    "grantSupervisorDescription": "Allow {{name}} to invite team members, manage the rota and assign work orders.",
+    "revokeSupervisorDescription": "Remove the ability to invite team members, manage the rota and assign work orders from {{name}}.",
+    "supervisorSaved": "Supervisor access updated."
   },
   "clients": {
     "title": "Clients",
@@ -91,7 +103,11 @@
     "createClient": "Could not create the client. Try again.",
     "saveClient": "Could not save the client. Try again.",
     "changeMode": "Could not change the maintenance mode. Try again.",
-    "changeStatus": "Could not change the client status. Try again."
+    "changeStatus": "Could not change the client status. Try again.",
+    "teamDetails": "Cities and skills could not be saved.",
+    "supervisor": "Supervisor access could not be updated.",
+    "technicianLimit": "All technician seats in this subscription are in use.",
+    "technicianPlan": "An active self-managed subscription is required to add a technician."
   },
   "validation": {
     "name": "Enter a client name up to 120 characters.",

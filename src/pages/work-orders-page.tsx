@@ -48,7 +48,7 @@ const WorkOrders = ({ user }: { user: CurrentUser }) => {
     sortOrder,
   });
   const categories = useCatalogCategories();
-  const directory = useTechnicianDirectory(workOrderDirectoryRoles[user.role]);
+  const directory = useTechnicianDirectory(workOrderDirectoryRoles(user));
   const names = new Map(
     directory.data?.map(({ userId, fullName }) => [userId, fullName]),
   );

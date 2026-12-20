@@ -30,7 +30,7 @@ const WorkOrderDetail = ({ id, user }: { id: string; user: CurrentUser }) => {
   const search = useSearch({ from: "/dashboard-layout/work-orders/$id" });
   const order = useWorkOrder(id);
   const directory = useTechnicianDirectory(
-    order.data ? workOrderDirectoryRoles[user.role] : [],
+    order.data ? workOrderDirectoryRoles(user) : [],
   );
 
   if (order.isPending) {

@@ -17,6 +17,8 @@ export const userSchema = z.object({
   email: z.string(),
   phone: z.string().nullable(),
   role: z.enum(roles),
+  mode: z.enum(["self", "managed"]).nullable().optional(),
+  permissions: z.array(z.literal("manage_maintenance")).optional(),
   skills: z.array(z.string()),
   unitIds: z.array(z.string()),
   language: z.enum(languages),

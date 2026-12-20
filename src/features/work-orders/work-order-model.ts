@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
+import { isMaintenanceSupervisor } from "@/features/auth/roles";
 import type { PersonRole } from "@/features/people/people-model";
 import { pageSchema } from "@/lib/page-schema";
 
@@ -145,7 +146,9 @@ export const workOrderPermissions = (order: WorkOrder, user: CurrentUser) => {
 
   return {
     checkAssignment:
-      (user.role === "dispatcher" || clientAdmin) &&
+      (user.role === "dispatcher" || clientAdmin || (
+        isMaintenanceSupervisor(user) && user.orgId === order.clientId && order.team === "client"
+      )) &&
       (canCancelStatus || order.status === "reopened"),
     cancel:
       canCancelStatus &&
@@ -180,7 +183,7 @@ export const orderDateFormatter = (language?: string) =>
 export const formatOrderPath = ({ locationPath }: WorkOrder) =>
   locationPath.map(({ name }) => name).join(" / ");
 
-export const workOrderDirectoryRoles = {
+const directoryRoles = {
   platform_admin: ["our_technician", "client_technician"],
   dispatcher: ["our_technician"],
   our_technician: ["our_technician"],
@@ -188,3 +191,6 @@ export const workOrderDirectoryRoles = {
   client_user: [],
   client_technician: [],
 } as const satisfies Record<CurrentUser["role"], readonly PersonRole[]>;
+
+export const workOrderDirectoryRoles = (user: CurrentUser): readonly PersonRole[] =>
+  isMaintenanceSupervisor(user) ? directoryRoles.client_admin : directoryRoles[user.role];

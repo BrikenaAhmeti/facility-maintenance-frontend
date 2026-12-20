@@ -4,12 +4,19 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { useCatalogCategories } from "@/features/catalog/api/use-catalog";
+import { catalogName } from "@/features/catalog/catalog-model";
 import {
   peoplePageSchema,
   type InvitePerson,
   type Person,
   type PersonRole,
+  type TeamDetails,
+  type TeamOptions,
 } from "@/features/people/people-model";
+import { useCities } from "@/features/plans/api/use-plans";
+import { catalogLabel } from "@/features/plans/plan-model";
 import {
   ApiError,
   identityApi,
@@ -23,7 +30,8 @@ import { listPageSize } from "@/lib/page-schema";
 type PeopleFilters = { page: number; role?: PersonRole; orgId?: string };
 type PersonAction =
   | { type: "invite"; body: InvitePerson }
-  | { type: "skills"; id: string; skills: string[] }
+  | { type: "teamDetails"; id: string; body: Partial<TeamDetails> }
+  | { type: "supervisor"; id: string; granted: boolean }
   | { type: "deactivate" | "resend"; id: string };
 
 const peopleKey = ["people"] as const;
@@ -64,6 +72,22 @@ export const usePeoplePage = (filters: PeopleFilters) =>
     queryKey: [...peopleKey, filters],
     queryFn: ({ signal }) => getPeoplePage(filters, signal),
   });
+
+export const useTeamOptions = (enabled = true): TeamOptions => {
+  const { i18n } = useTranslation();
+  const cities = useCities(enabled);
+  const skills = useCatalogCategories(enabled);
+  return {
+    cities: (cities.data ?? []).map((city) => ({
+      code: city.code,
+      name: catalogLabel(city, i18n.resolvedLanguage),
+    })),
+    skills: (skills.data ?? []).map((category) => ({
+      code: category.code,
+      name: catalogName(category, i18n.resolvedLanguage),
+    })),
+  };
+};
 
 export const useClientUsers = (clientId: string) =>
   useQuery({
@@ -140,9 +164,11 @@ export const usePersonAction = () => {
       switch (action.type) {
         case "invite":
           return identityJson("users/invitations", "POST", action.body);
-        case "skills":
-          return identityJson("users/" + action.id, "PATCH", {
-            skills: action.skills,
+        case "teamDetails":
+          return identityJson("users/" + action.id, "PATCH", action.body);
+        case "supervisor":
+          return identityJson("users/" + action.id + "/permissions/manage-maintenance", "PATCH", {
+            granted: action.granted,
           });
         case "deactivate":
           return identityJson("users/" + action.id + "/status", "PATCH", {

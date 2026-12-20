@@ -1,26 +1,33 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/app/toast-context";
+import { Navigate } from "@tanstack/react-router";
 import { Button } from "@/components/atoms/button";
 import { PeopleTable } from "@/components/organisms/people-table";
 import {
   DeactivatePersonDialog,
   InvitePersonDialog,
-  SkillsDialog,
+  SupervisorDialog,
+  TeamDetailsDialog,
 } from "@/components/organisms/person-dialogs";
-import { usePersonAction } from "@/features/people/api/use-people";
+import { useAuth } from "@/features/auth/auth-context";
+import { canManageClientTeam, roleHomes } from "@/features/auth/roles";
+import { usePersonAction, useTeamOptions } from "@/features/people/api/use-people";
 import { teamRoles, type Person } from "@/features/people/people-model";
 import { ApiError } from "@/lib/api-client";
 
 type DialogSelection =
-  { type: "invite" } | { type: "skills" | "deactivate"; person: Person };
+  { type: "invite" } | { type: "teamDetails" | "deactivate" | "supervisor"; person: Person };
 
 const PeoplePage = ({ team }: { team: boolean }) => {
   const { t } = useTranslation("management");
+  const { user } = useAuth();
   const showToast = useToast();
   const [role, setRole] = useState<(typeof teamRoles)[number]>("dispatcher");
   const [dialog, setDialog] = useState<DialogSelection | null>(null);
   const resend = usePersonAction();
+  const options = useTeamOptions();
+  const canEdit = team || user?.role === "client_admin";
   const title = t(team ? "people.team" : "people.users");
   const close = () => setDialog(null);
 
@@ -32,15 +39,16 @@ const PeoplePage = ({ team }: { team: boolean }) => {
     if (!canManage) return null;
     return (
       <div className="flex min-w-44 flex-wrap gap-2">
-        {team ? (
+        {canEdit && (team || person.role === "client_technician") && (
           <Button
             size="sm"
             variant="secondary"
-            onClick={() => setDialog({ type: "skills", person })}
+            onClick={() => setDialog({ type: "teamDetails", person })}
           >
-            {t("people.editSkills")}
+            {t("people.editTeamDetails")}
           </Button>
-        ) : person.status === "invited" ? (
+        )}
+        {person.status === "invited" && (
           <Button
             size="sm"
             variant="secondary"
@@ -72,8 +80,18 @@ const PeoplePage = ({ team }: { team: boolean }) => {
           >
             {t("people.resend")}
           </Button>
-        ) : null}
-        {person.status !== "deactivated" ? (
+        )}
+        {user?.role === "client_admin" && user.mode === "self" && user.orgId &&
+          person.orgId === user.orgId && person.role === "client_technician" && person.status === "active" && (
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => setDialog({ type: "supervisor", person })}
+            >
+              {t(person.manageMaintenance ? "people.revokeSupervisor" : "people.grantSupervisor")}
+            </Button>
+          )}
+        {canEdit && person.status !== "deactivated" && (
           <Button
             size="sm"
             variant="secondary"
@@ -82,7 +100,7 @@ const PeoplePage = ({ team }: { team: boolean }) => {
           >
             {t("people.deactivate")}
           </Button>
-        ) : null}
+        )}
       </div>
     );
   };
@@ -122,12 +140,13 @@ const PeoplePage = ({ team }: { team: boolean }) => {
         key={team ? role : "client"}
         caption={title}
         role={team ? role : undefined}
-        showSkills={team}
+        teamOptions={options}
         actions={actions}
       />
       {dialog?.type === "invite" && (
         <InvitePersonDialog
           teamRole={team ? role : undefined}
+          options={options}
           onClose={close}
           onInvited={(invitedRole) => {
             if (
@@ -138,8 +157,11 @@ const PeoplePage = ({ team }: { team: boolean }) => {
           }}
         />
       )}
-      {dialog?.type === "skills" && (
-        <SkillsDialog person={dialog.person} onClose={close} />
+      {dialog?.type === "teamDetails" && (
+        <TeamDetailsDialog person={dialog.person} options={options} onClose={close} />
+      )}
+      {dialog?.type === "supervisor" && (
+        <SupervisorDialog person={dialog.person} onClose={close} />
       )}
       {dialog?.type === "deactivate" && (
         <DeactivatePersonDialog person={dialog.person} onClose={close} />
@@ -153,5 +175,8 @@ export const TeamPage = () => {
 };
 
 export const ClientUsersPage = () => {
-  return <PeoplePage team={false} />;
+  const { user } = useAuth();
+  return canManageClientTeam(user) ? <PeoplePage team={false} /> : (
+    <Navigate to={user ? roleHomes[user.role] : "/login"} replace />
+  );
 };

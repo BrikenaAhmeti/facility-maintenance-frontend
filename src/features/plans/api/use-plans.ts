@@ -19,9 +19,10 @@ import {
 const versionsKey = ["plans", "versions"] as const;
 export const publishedPlansKey = ["plans", "published"] as const;
 
-export const useCities = () =>
+export const useCities = (enabled = true) =>
   useQuery({
     queryKey: ["cities"],
+    enabled,
     queryFn: async ({ signal }) =>
       parseApiResponse(
         z.array(citySchema),

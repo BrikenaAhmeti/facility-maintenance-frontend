@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { useToast } from "@/app/toast-context";
@@ -8,6 +8,7 @@ import { FormDialog } from "@/components/molecules/form-dialog";
 import { InvitationFields } from "@/components/molecules/invitation-fields";
 import { LoadError } from "@/components/molecules/load-error";
 import { SelectField } from "@/components/molecules/select-field";
+import { TeamDetailsFields } from "@/components/molecules/team-details-fields";
 import {
   invitationDefaults,
   invitationRecipientSchema,
@@ -17,19 +18,25 @@ import {
   usePersonAction,
 } from "@/features/people/api/use-people";
 import {
+  emptyTeamDetails,
+  teamDetailChanges,
+  teamDetailsSchema,
   teamRoles,
   type Person,
   type PersonRole,
+  type TeamOptions,
 } from "@/features/people/people-model";
 import { ApiError } from "@/lib/api-client";
 import { useFormValidation } from "@/lib/use-form-validation";
 
 export const InvitePersonDialog = ({
   teamRole,
+  options: teamOptions,
   onClose,
   onInvited,
 }: {
   teamRole?: (typeof teamRoles)[number];
+  options: TeamOptions;
   onClose: () => void;
   onInvited: (role: PersonRole) => void;
 }) => {
@@ -38,6 +45,8 @@ export const InvitePersonDialog = ({
   const showToast = useToast();
   const mode = useInvitationMode(!teamRole);
   const invite = usePersonAction();
+  const [details, setDetails] = useState(emptyTeamDetails);
+  const [detailsInvalid, setDetailsInvalid] = useState(false);
   const options: readonly PersonRole[] = teamRole
     ? teamRoles
     : mode.data === "self"
@@ -60,6 +69,7 @@ export const InvitePersonDialog = ({
     invite.variables?.type === "invite"
       ? invite.variables.body.email
       : undefined;
+  const includesTeamDetails = Boolean(teamRole) || values.role === "client_technician";
 
   return (
     <FormDialog
@@ -71,8 +81,16 @@ export const InvitePersonDialog = ({
       onSubmit={() => {
         const result = validate();
         if (!result.success) return;
+        const team = teamDetailsSchema.safeParse(details);
+        if (includesTeamDetails && !team.success) {
+          setDetailsInvalid(true);
+          return;
+        }
         invite.mutate(
-          { type: "invite", body: result.data },
+          { type: "invite", body: {
+            ...result.data,
+            ...(includesTeamDetails && team.success && teamDetailChanges(team.data)),
+          } },
           {
             onSuccess: () => {
               onInvited(result.data.role);
@@ -123,12 +141,23 @@ export const InvitePersonDialog = ({
               </option>
             ))}
           </SelectField>
+          {includesTeamDetails && (
+            <TeamDetailsFields details={details} options={teamOptions} onChange={(value) => {
+              setDetails(value);
+              setDetailsInvalid(false);
+            }} />
+          )}
+          {detailsInvalid && <p role="alert" className="text-sm text-red-700">{t("errors.teamDetails")}</p>}
           {error && !emailInUse ? (
             <p role="alert" className="text-sm text-red-700">
               {t(
-                error instanceof ApiError && error.statusCode === 403
-                  ? "errors.role"
-                  : "errors.invite",
+                error instanceof ApiError && error.code === "CLIENT_TECHNICIAN_LIMIT_REACHED"
+                  ? "errors.technicianLimit"
+                  : error instanceof ApiError && error.code === "CLIENT_TECHNICIAN_PLAN_REQUIRED"
+                    ? "errors.technicianPlan"
+                    : error instanceof ApiError && error.statusCode === 403
+                      ? "errors.role"
+                      : "errors.invite",
               )}
             </p>
           ) : null}
@@ -138,78 +167,90 @@ export const InvitePersonDialog = ({
   );
 };
 
-const skillsSchema = z.object({
-  skills: z.string().transform((value) =>
-    value
-      .split("\n")
-      .map((skill) => skill.trim())
-      .filter(Boolean),
-  ),
-});
-
-export const SkillsDialog = ({
+export const TeamDetailsDialog = ({
   person,
+  options,
   onClose,
 }: {
   person: Person;
+  options: TeamOptions;
   onClose: () => void;
 }) => {
   const { t } = useTranslation("management");
   const showToast = useToast();
-  const inputId = useId();
   const save = usePersonAction();
-  const initial = person.skills.join("\n");
-  const { field, validate, values } = useFormValidation(skillsSchema, {
-    skills: initial,
+  const [details, setDetails] = useState({
+    cityCodes: person.cityCodes,
+    skills: person.skills,
+    allSkills: person.allSkills,
   });
-  const { error: fieldError, ...skills } = field("skills");
+  const [invalid, setInvalid] = useState(false);
 
   return (
     <FormDialog
-      title={t("people.skillsFor", { name: person.fullName })}
+      title={t("people.detailsFor", { name: person.fullName })}
       submitLabel={t("actions.save")}
       pending={save.isPending}
       onClose={onClose}
       onSubmit={() => {
-        const result = validate();
-        if (!result.success) return;
-        if (values.skills === initial) {
+        const result = teamDetailsSchema.safeParse(details);
+        if (!result.success) {
+          setInvalid(true);
+          return;
+        }
+        const body = teamDetailChanges(result.data, person);
+        if (!Object.keys(body).length) {
           onClose();
           return;
         }
         save.mutate(
-          { type: "skills", id: person.userId, skills: result.data.skills },
+          { type: "teamDetails", id: person.userId, body },
           {
             onSuccess: () => {
               onClose();
-              showToast({ message: t("people.skillsSaved"), tone: "success" });
+              showToast({ message: t("people.detailsSaved"), tone: "success" });
             },
           },
         );
       }}
     >
-      <div className="grid gap-2">
-        <label htmlFor={inputId} className="text-sm font-medium">
-          {t("fields.skills")}
-        </label>
-        <textarea
-          {...skills}
-          id={inputId}
-          rows={5}
-          disabled={save.isPending}
-          aria-describedby={inputId + "-instructions"}
-          className="rounded-lg border border-slate-500 px-3 py-2 text-base focus-visible:outline-2 focus-visible:outline-blue-700"
-        />
-        <p id={inputId + "-instructions"} className="text-sm text-slate-600">
-          {t("people.skillInstructions")}
-        </p>
-        {fieldError || save.error ? (
+      <fieldset disabled={save.isPending} className="grid gap-2">
+        <TeamDetailsFields details={details} options={options} onChange={(value) => {
+          setDetails(value);
+          setInvalid(false);
+        }} />
+        {invalid || save.error ? (
           <p role="alert" className="text-sm text-red-700">
-            {fieldError ?? t("errors.skills")}
+            {t("errors.teamDetails")}
           </p>
         ) : null}
-      </div>
+      </fieldset>
     </FormDialog>
+  );
+};
+
+export const SupervisorDialog = ({ person, onClose }: { person: Person; onClose: () => void }) => {
+  const { t } = useTranslation("management");
+  const showToast = useToast();
+  const save = usePersonAction();
+  const granted = !person.manageMaintenance;
+  const title = t(granted ? "people.grantSupervisor" : "people.revokeSupervisor");
+  return (
+    <ConfirmDialog
+      open
+      title={title}
+      description={t(granted ? "people.grantSupervisorDescription" : "people.revokeSupervisorDescription", { name: person.fullName })}
+      confirmLabel={title}
+      pending={save.isPending}
+      error={save.error ? t("errors.supervisor") : undefined}
+      onCancel={onClose}
+      onConfirm={() => save.mutate({ type: "supervisor", id: person.userId, granted }, {
+        onSuccess: () => {
+          onClose();
+          showToast({ message: t("people.supervisorSaved"), tone: "success" });
+        },
+      })}
+    />
   );
 };
 

@@ -17,7 +17,7 @@ import type { CurrentUser } from "@/features/auth/api/auth-api";
 import { useAuth } from "@/features/auth/auth-context";
 import { authErrorMessage } from "@/features/auth/auth-error";
 import { AuthProvider } from "@/features/auth/auth-provider";
-import { clientRoles, roleHomes, type RoleHome } from "@/features/auth/roles";
+import { canManageClientTeam, canSchedule, clientRoles, roleHomes, type RoleHome } from "@/features/auth/roles";
 import {
   billingId,
   recoveryTokenSchema,
@@ -33,6 +33,7 @@ import {
   workOrderSearchSchema,
   type WorkOrderSearch,
 } from "@/features/work-orders/work-order-list";
+import { scheduleDate } from "@/features/scheduling/schedule-model";
 import {
   brandPalettes,
   defaultBrandPalette,
@@ -265,7 +266,7 @@ const workOrderRoute = createRoute({
   ),
 });
 
-const requireRole = (...roles: CurrentUser["role"][]) => {
+const requireAccess = (allowed: (user: CurrentUser) => boolean) => {
   return ({
     context: { getUser },
   }: {
@@ -273,10 +274,13 @@ const requireRole = (...roles: CurrentUser["role"][]) => {
   }) => {
     const user = getUser();
     if (!user) throw redirect({ to: "/login", replace: true });
-    if (!roles.includes(user.role))
+    if (!allowed(user))
       throw redirect({ to: roleHomes[user.role], replace: true });
   };
 };
+
+const requireRole = (...roles: CurrentUser["role"][]) =>
+  requireAccess((user) => roles.includes(user.role));
 
 const registrationReviewRoute = createRoute({
   getParentRoute: () => dashboardLayoutRoute,
@@ -314,7 +318,7 @@ const teamRoute = createRoute({
 const clientUsersRoute = createRoute({
   getParentRoute: () => dashboardLayoutRoute,
   path: "client/users",
-  beforeLoad: requireRole("client_admin"),
+  beforeLoad: requireAccess(canManageClientTeam),
   component: lazyRouteComponent(
     () => import("@/pages/people-page"),
     "ClientUsersPage",
@@ -329,6 +333,16 @@ const clientBillingRoute = createRoute({
     () => import("@/pages/client-billing-page"),
     "ClientBillingPage",
   ),
+});
+
+const rotaRoute = createRoute({
+  getParentRoute: () => dashboardLayoutRoute,
+  path: "rota",
+  validateSearch: ({ week }: { week?: string } & SearchSchemaInput) => ({
+    week: scheduleDate.safeParse(week).data,
+  }),
+  beforeLoad: requireAccess(canSchedule),
+  component: lazyRouteComponent(() => import("@/pages/rota-page"), "RotaPage"),
 });
 
 const clientLayoutRoute = createRoute({
@@ -444,6 +458,7 @@ const router = createRouter({
       teamRoute,
       clientUsersRoute,
       clientBillingRoute,
+      rotaRoute,
       clientLayoutRoute,
       clientsRoute,
       catalogRoute,

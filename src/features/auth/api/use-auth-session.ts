@@ -83,7 +83,10 @@ export const useAuthSession = () => {
           !controller.signal.aborted &&
           (current.role !== observedUser.role ||
             current.orgId !== observedUser.orgId ||
-            current.userId !== observedUser.userId)
+            current.userId !== observedUser.userId ||
+            current.mode !== observedUser.mode ||
+            current.permissions?.includes("manage_maintenance") !==
+              observedUser.permissions?.includes("manage_maintenance"))
         ) {
           updateUser(current);
         }

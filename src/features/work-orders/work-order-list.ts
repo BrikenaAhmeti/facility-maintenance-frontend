@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
+import { isMaintenanceSupervisor } from "@/features/auth/roles";
 import {
   workOrderPriorities,
   workOrderStatuses,
@@ -67,13 +68,16 @@ export const workOrderListOptions = (
 ) => {
   const technician =
     user.role === "our_technician" || user.role === "client_technician";
-  const views = technician
+  const supervisor = isMaintenanceSupervisor(user);
+  const views = supervisor
+    ? (["all", "jobs", "reports"] as const)
+    : technician
     ? (["jobs", "reports", "all"] as const)
     : user.role === "client_user"
       ? (["reports"] as const)
       : (["all", "reports"] as const);
   const field =
-    sortBy ?? (user.role === "dispatcher" ? "assignment" : "createdAt");
+    sortBy ?? (user.role === "dispatcher" || supervisor ? "assignment" : "createdAt");
   return {
     views,
     view: views.find((option) => option === view) ?? views[0],

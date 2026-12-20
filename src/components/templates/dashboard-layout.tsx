@@ -5,7 +5,7 @@ import { LanguageSwitcher } from "@/components/molecules/language-switcher";
 import { RegistrationNavigation } from "@/components/organisms/registration-navigation";
 import { UserMenu } from "@/components/organisms/user-menu";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
-import { clientRoles, roleHomes, roleLabels } from "@/features/auth/roles";
+import { canManageClientTeam, canSchedule, clientRoles, roleHomes, roleLabels } from "@/features/auth/roles";
 import { defaultBrandPalette } from "@/lib/brand";
 
 const navigationLink =
@@ -19,6 +19,7 @@ export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
   const { t: billing } = useTranslation("billing");
   const { t: layout } = useTranslation("layout");
   const { t: workOrders } = useTranslation("work-orders");
+  const { t: rota } = useTranslation("rota");
   const home = roleHomes[user.role];
   const palette =
     useSearch({ from: "/dashboard-layout/settings", shouldThrow: false })
@@ -77,9 +78,14 @@ export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
                 </Link>
               </>
             )}
-            {user.role === "client_admin" && (
+            {canManageClientTeam(user) && (
               <Link to="/client/users" className={navigationLink}>
                 {management("people.users")}
+              </Link>
+            )}
+            {canSchedule(user) && (
+              <Link to="/rota" className={navigationLink}>
+                {rota("title")}
               </Link>
             )}
             {clientRoles.some((role) => role === user.role) && (
