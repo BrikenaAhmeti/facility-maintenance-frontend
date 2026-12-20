@@ -1,9 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import {
-  sharedWorkOrderKey,
   uploadWorkOrderPhoto,
-  workOrderListKey,
+  workOrdersKey,
 } from "@/features/work-orders/api/use-work-orders";
 import type { ReportInput } from "@/features/work-orders/report-form";
 import {
@@ -49,8 +48,7 @@ export const useReportWorkOrder = () => {
         }),
       ),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: workOrderListKey });
-      void queryClient.invalidateQueries({ queryKey: sharedWorkOrderKey });
+      void queryClient.invalidateQueries({ queryKey: workOrdersKey });
     },
   });
   const upload = useMutation({

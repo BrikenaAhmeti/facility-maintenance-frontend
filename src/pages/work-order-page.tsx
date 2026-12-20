@@ -13,6 +13,7 @@ import {
 import { WorkOrderThread } from "@/components/organisms/work-order-thread";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
 import { useAuth } from "@/features/auth/auth-context";
+import { canViewReports } from "@/features/auth/roles";
 import { useTechnicianDirectory } from "@/features/people/api/use-people";
 import { useWorkOrder } from "@/features/work-orders/api/use-work-orders";
 import {
@@ -29,6 +30,7 @@ import { NotFoundPage } from "@/pages/not-found-page";
 const WorkOrderDetail = ({ id, user }: { id: string; user: CurrentUser }) => {
   const { t, i18n } = useTranslation("work-orders");
   const { t: common } = useTranslation("common");
+  const { t: reporting } = useTranslation("reporting");
   const search = useSearch({ from: "/dashboard-layout/work-orders/$id" });
   const order = useWorkOrder(id);
   const directory = useTechnicianDirectory(
@@ -80,16 +82,17 @@ const WorkOrderDetail = ({ id, user }: { id: string; user: CurrentUser }) => {
   const date = orderDateFormatter(i18n.resolvedLanguage);
   const visit = status === "en_route" ? history.at(-1) : undefined;
   const visitTime = visit && Date.parse(visit.occurredAt);
+  const returnToReports = search.fromReports && canViewReports(user);
   const refresh = () => void order.refetch();
 
   return (
     <div className="mx-auto max-w-6xl space-y-5">
       <Link
-        to="/work-orders"
+        to={returnToReports ? "/reports" : "/work-orders"}
         search={search}
         className="rounded-sm text-sm font-medium text-blue-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-blue-700"
       >
-        {t("detail.back")}
+        {returnToReports ? reporting("reports.back") : t("detail.back")}
       </Link>
       <header className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">

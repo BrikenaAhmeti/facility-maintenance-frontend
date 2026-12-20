@@ -18,23 +18,44 @@ type ClientAction =
 
 export const clientsKey = ["clients"] as const;
 
+const getClientPage = async (
+  page: number,
+  search: string,
+  pageSize: number,
+  signal: AbortSignal,
+) => {
+  const params = new URLSearchParams({
+    page: String(page),
+    pageSize: String(pageSize),
+  });
+  if (search) params.set("search", search);
+  return parseApiResponse(
+    clientPageSchema,
+    await identityApi("clients?" + params, { signal }),
+  );
+};
+
 export const useClientPage = (page: number, search: string) => {
   return useQuery({
     queryKey: [...clientsKey, "list", page, search],
-    queryFn: async ({ signal }) => {
-      const params = new URLSearchParams({
-        page: String(page),
-        pageSize: String(listPageSize),
-      });
-      if (search) params.set("search", search);
-      const body = await identityApi("clients?" + params.toString(), {
-        signal,
-      });
-      return parseApiResponse(clientPageSchema, body);
-    },
+    queryFn: ({ signal }) => getClientPage(page, search, listPageSize, signal),
   });
 };
 
+export const useClientDirectory = (enabled: boolean) =>
+  useQuery({
+    queryKey: [...clientsKey, "directory"],
+    enabled,
+    queryFn: async ({ signal }) => {
+      const first = await getClientPage(1, "", 100, signal);
+      const clients = new Map(first.data.map((client) => [client.id, client]));
+      for (let page = 2; page <= first.meta.totalPages; page += 1) {
+        for (const client of (await getClientPage(page, "", 100, signal)).data)
+          clients.set(client.id, client);
+      }
+      return [...clients.values()];
+    },
+  });
 export const useClient = (id: string) => {
   return useQuery({
     queryKey: [...clientsKey, "detail", id],

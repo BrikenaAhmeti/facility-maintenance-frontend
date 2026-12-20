@@ -103,7 +103,8 @@
       "number": "Number",
       "priority": "Priority",
       "status": "Status",
-      "title": "Title"
+      "title": "Title",
+      "elapsedMinutes": "Elapsed time (min)"
     }
   },
   "detail": {

@@ -54,6 +54,11 @@ export const workOrderSchema = reportedWorkOrderSchema.extend({
   team: z.enum(["client", "platform"]),
   dueAt: dateTime,
   acknowledgedAt: dateTime.nullable(),
+  createdAt: dateTime.optional(),
+  category: z.string().optional(),
+  city: z.string().nullish(),
+  siteRef: z.uuid().nullish(),
+  elapsedMinutes: z.number().nonnegative().nullish(),
 });
 
 const historySchema = z.object({
@@ -162,6 +167,9 @@ export const openWorkOrderStatuses: ReadonlySet<WorkOrderStatus> = new Set([
   "waiting_parts",
   "reopened",
 ]);
+
+export const isOverdueWorkOrder = (order: WorkOrder, now: number) =>
+  openWorkOrderStatuses.has(order.status) && Date.parse(order.dueAt) < now;
 
 export const workOrderStatusTones = {
   reported: "info",

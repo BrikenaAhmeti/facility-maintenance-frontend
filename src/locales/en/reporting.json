@@ -1,0 +1,74 @@
+{
+  "notAvailable": "—",
+  "mode": {
+    "label": "Maintenance mode",
+    "managed": "Managed",
+    "self": "Self-managed",
+    "all": "All modes"
+  },
+  "dashboard": {
+    "title": "Work order overview",
+    "period": {
+      "day": "Today",
+      "month": "This month",
+      "year": "This year"
+    },
+    "urgent": "Urgent work orders",
+    "urgentCount": "Urgent work orders ({{total}})",
+    "overdue": "Overdue work orders",
+    "overdueCount": "Overdue work orders ({{total}})",
+    "categories": "Work orders by category",
+    "categoryLink": "{{category}} ({{total}})",
+    "otherCategories": "Other categories",
+    "noCategories": "There are no work orders in this period.",
+    "loadError": "Work order totals could not be loaded.",
+    "categoryError": "Category totals could not be loaded.",
+    "attentionError": "Urgent and overdue counts could not be loaded."
+  },
+  "dispatch": {
+    "queue": "Unassigned queue",
+    "empty": "No work is waiting for assignment.",
+    "loadError": "The unassigned queue could not be loaded.",
+    "assignOrder": "Assign {{number}}"
+  },
+  "reports": {
+    "title": "Reports",
+    "results": "Report results",
+    "back": "Back to reports"
+  },
+  "filters": {
+    "title": "Report filters",
+    "city": "City",
+    "allCities": "All cities",
+    "client": "Client",
+    "allClients": "All clients",
+    "ownClient": "Your organization",
+    "site": "Site",
+    "allSites": "All sites",
+    "chooseClient": "Choose a client to see its sites",
+    "reporter": "Reporter",
+    "allReporters": "All reporters",
+    "allCategories": "All categories",
+    "technicians": "Technicians",
+    "noTechnicians": "No technicians are available for selection.",
+    "minDuration": "Minimum elapsed time (min)",
+    "maxDuration": "Maximum elapsed time (min)",
+    "invalidDuration": "Enter whole minutes with a minimum no higher than the maximum.",
+    "invalidDates": "The end date must be on or after the start date.",
+    "tooManyTechnicians": "Select up to 50 technicians.",
+    "clearPeriod": "Clear period {{period}}",
+    "clearAttention": {
+      "urgent": "Clear urgent filter",
+      "overdue": "Clear overdue filter"
+    }
+  },
+  "workload": {
+    "title": "Technician workload",
+    "technician": "Technician",
+    "open": "Open jobs",
+    "acknowledgement": "Avg. first acknowledgement (min)",
+    "completion": "Avg. completion (min)",
+    "empty": "No technician activity matches these filters.",
+    "loadError": "Technician workloads could not be loaded."
+  }
+}

@@ -88,6 +88,12 @@ it("restores once, protects role routes, and clears the session on logout or exp
       );
       return HttpResponse.json(user);
     }),
+    http.get(endpoint("/api/v1/users"), () =>
+      HttpResponse.json({
+        data: [],
+        meta: { page: 1, pageSize: 100, total: 0, totalPages: 0 },
+      }),
+    ),
     http.get(
       endpoint("/api/property/items"),
       () => new HttpResponse(null, { status: 401 }),

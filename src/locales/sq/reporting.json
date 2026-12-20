@@ -1,0 +1,74 @@
+{
+  "notAvailable": "—",
+  "mode": {
+    "label": "Mënyra e mirëmbajtjes",
+    "managed": "E menaxhuar",
+    "self": "E vetëmenaxhuar",
+    "all": "Të gjitha mënyrat"
+  },
+  "dashboard": {
+    "title": "Pasqyra e urdhrave të punës",
+    "period": {
+      "day": "Sot",
+      "month": "Këtë muaj",
+      "year": "Këtë vit"
+    },
+    "urgent": "Urdhrat urgjentë",
+    "urgentCount": "Urdhrat urgjentë ({{total}})",
+    "overdue": "Urdhrat jashtë afatit",
+    "overdueCount": "Urdhrat jashtë afatit ({{total}})",
+    "categories": "Urdhrat e punës sipas kategorisë",
+    "categoryLink": "{{category}} ({{total}})",
+    "otherCategories": "Kategori të tjera",
+    "noCategories": "Nuk ka urdhra pune në këtë periudhë.",
+    "loadError": "Numri i urdhrave të punës nuk mund të ngarkohej.",
+    "categoryError": "Numri i urdhrave sipas kategorisë nuk mund të ngarkohej.",
+    "attentionError": "Numri i urdhrave urgjentë dhe jashtë afatit nuk mund të ngarkohej."
+  },
+  "dispatch": {
+    "queue": "Urdhrat pa teknik",
+    "empty": "Asnjë urdhër pune nuk pret caktim.",
+    "loadError": "Urdhrat pa teknik nuk mund të ngarkoheshin.",
+    "assignOrder": "Cakto teknikun për {{number}}"
+  },
+  "reports": {
+    "title": "Raportet",
+    "results": "Rezultatet e raportit",
+    "back": "Kthehu te raportet"
+  },
+  "filters": {
+    "title": "Filtrat e raportit",
+    "city": "Qyteti",
+    "allCities": "Të gjitha qytetet",
+    "client": "Klienti",
+    "allClients": "Të gjithë klientët",
+    "ownClient": "Organizata jote",
+    "site": "Vendndodhja",
+    "allSites": "Të gjitha vendndodhjet",
+    "chooseClient": "Zgjidh klientin për të parë vendndodhjet",
+    "reporter": "Raportuesi",
+    "allReporters": "Të gjithë raportuesit",
+    "allCategories": "Të gjitha kategoritë",
+    "technicians": "Teknikët",
+    "noTechnicians": "Nuk ka teknikë për të zgjedhur.",
+    "minDuration": "Koha minimale e kaluar (min)",
+    "maxDuration": "Koha maksimale e kaluar (min)",
+    "invalidDuration": "Shkruaj minuta të plota. Minimumi nuk mund të jetë më i madh se maksimumi.",
+    "invalidDates": "Data e përfundimit duhet të jetë në ose pas datës së fillimit.",
+    "tooManyTechnicians": "Zgjidh deri në 50 teknikë.",
+    "clearPeriod": "Hiq filtrin e periudhës {{period}}",
+    "clearAttention": {
+      "urgent": "Hiq filtrin e urgjencës",
+      "overdue": "Hiq filtrin e afatit"
+    }
+  },
+  "workload": {
+    "title": "Ngarkesa e teknikëve",
+    "technician": "Tekniku",
+    "open": "Punët e hapura",
+    "acknowledgement": "Mesatarja deri në pranimin e parë (min)",
+    "completion": "Mesatarja deri në përfundim (min)",
+    "empty": "Nuk ka aktivitet të teknikëve për këta filtra.",
+    "loadError": "Ngarkesa e teknikëve nuk mund të ngarkohej."
+  }
+}

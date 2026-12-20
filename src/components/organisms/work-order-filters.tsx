@@ -10,6 +10,7 @@ import {
 import type { Person } from "@/features/people/people-model";
 import {
   workOrderSearchSchema,
+  workOrderMode,
   workOrderView,
   type WorkOrderSearch,
 } from "@/features/work-orders/work-order-list";
@@ -21,10 +22,16 @@ import {
 type Filters = Omit<WorkOrderSearch, "sortBy" | "sortOrder" | "page">;
 type View = NonNullable<Filters["view"]>;
 
-const filterSchema = workOrderSearchSchema.omit({
-  sortBy: true,
-  sortOrder: true,
-  page: true,
+const filterSchema = workOrderSearchSchema.pick({
+  search: true,
+  status: true,
+  priority: true,
+  category: true,
+  mode: true,
+  assigneeId: true,
+  nodeId: true,
+  from: true,
+  to: true,
 });
 
 export const WorkOrderFilters = ({
@@ -32,6 +39,7 @@ export const WorkOrderFilters = ({
   views,
   categories,
   people,
+  showMode = false,
   onApply,
   onClear,
 }: {
@@ -39,11 +47,13 @@ export const WorkOrderFilters = ({
   views: readonly View[];
   categories: CatalogCategory[];
   people: Person[];
+  showMode?: boolean;
   onApply: (filters: Filters) => void;
   onClear: () => void;
 }) => {
   const { t, i18n } = useTranslation("work-orders");
   const { t: common } = useTranslation("common");
+  const { t: reporting } = useTranslation("reporting");
   const categoryListId = useId();
   const assigneeListId = useId();
   const [view, setView] = useState(filters.view);
@@ -62,7 +72,14 @@ export const WorkOrderFilters = ({
       return;
     }
     setError(undefined);
-    onApply({ ...next, view });
+    onApply({
+      ...filters,
+      ...next,
+      ...(next.from || next.to
+        ? { day: undefined, month: undefined, year: undefined }
+        : {}),
+      view,
+    });
   };
 
   return (
@@ -138,6 +155,19 @@ export const WorkOrderFilters = ({
             list={categoryListId}
             defaultValue={filters.category}
           />
+          {showMode && (
+            <SelectField
+              name="mode"
+              label={reporting("mode.label")}
+              defaultValue={filters.mode ?? "managed"}
+            >
+              {workOrderMode.options.map((mode) => (
+                <option key={mode} value={mode}>
+                  {reporting(`mode.${mode}`)}
+                </option>
+              ))}
+            </SelectField>
+          )}
           <datalist id={categoryListId}>
             {categories.map((category) => (
               <option

@@ -277,7 +277,15 @@ it("creates a bilingual city and edits a bilingual customer segment", async () =
 
 it("redirects dispatchers away from plan administration", async () => {
   const versions = vi.fn(() => HttpResponse.json([]));
-  server.use(http.get(endpoint("/api/v1/plans/versions"), versions));
+  server.use(
+    http.get(endpoint("/api/v1/plans/versions"), versions),
+    http.get(endpoint("/api/v1/users"), () =>
+      HttpResponse.json({
+        data: [],
+        meta: { page: 1, pageSize: 100, total: 0, totalPages: 0 },
+      }),
+    ),
+  );
   await openPlans("dispatcher");
 
   await screen.findByRole("heading", { name: /dispatch/i });

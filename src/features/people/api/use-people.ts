@@ -5,6 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
+import type { CurrentUser } from "@/features/auth/api/auth-api";
 import { useCatalogCategories } from "@/features/catalog/api/use-catalog";
 import { catalogName } from "@/features/catalog/catalog-model";
 import {
@@ -56,7 +57,10 @@ const getPeoplePage = async (
   );
 };
 
-const getAllPeople = async (role: PersonRole, signal: AbortSignal) => {
+const getAllPeople = async (
+  role: PersonRole | undefined,
+  signal: AbortSignal,
+) => {
   const read = (page: number) => getPeoplePage({ page, role }, signal, 100);
   const first = await read(1);
   const people = new Map(first.data.map((person) => [person.userId, person]));
@@ -66,6 +70,17 @@ const getAllPeople = async (role: PersonRole, signal: AbortSignal) => {
   }
   return [...people.values()];
 };
+
+export const usePeopleDirectory = (user: CurrentUser) =>
+  useQuery({
+    queryKey: [...peopleKey, "directory", user.userId, user.orgId],
+    queryFn: async ({ signal }) => {
+      const people = await getAllPeople(undefined, signal);
+      return user.orgId
+        ? people.filter(({ orgId }) => orgId === user.orgId)
+        : people;
+    },
+  });
 
 export const usePeoplePage = (filters: PeopleFilters) =>
   useQuery({

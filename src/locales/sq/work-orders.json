@@ -103,7 +103,8 @@
       "number": "Numri",
       "priority": "Prioriteti",
       "status": "Statusi",
-      "title": "Titulli"
+      "title": "Titulli",
+      "elapsedMinutes": "Koha e kaluar (min)"
     }
   },
   "detail": {

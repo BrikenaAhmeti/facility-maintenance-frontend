@@ -5,17 +5,24 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
-import type { WorkOrderFilters } from "@/features/work-orders/work-order-list";
+import type {
+  WorkOrderAttention,
+  WorkOrderFilters,
+} from "@/features/work-orders/work-order-list";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
+import { useAuth } from "@/features/auth/auth-context";
 import { canSchedule } from "@/features/auth/roles";
 import {
   dispatchNoticesSchema,
+  isOverdueWorkOrder,
+  openWorkOrderStatuses,
   sharedWorkOrdersSchema,
   suggestedTechniciansSchema,
   workOrderDetailSchema,
   workOrderOffersSchema,
   workOrderPageSchema,
   type TechnicianStatus,
+  type WorkOrder,
   type WorkOrderDetail,
 } from "@/features/work-orders/work-order-model";
 import { ApiError, maintenanceApi, parseApiResponse } from "@/lib/api-client";
@@ -39,18 +46,108 @@ export const useWorkOrderOffers = (userId: string) =>
     refetchInterval: 30_000,
   });
 
-export const useWorkOrders = (filters: WorkOrderFilters) =>
-  useQuery({
-    queryKey: [...workOrderListKey, filters],
+export const workOrderParams = (filters: WorkOrderFilters) => {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined)
+      params.set(key, Array.isArray(value) ? value.join(",") : String(value));
+  }
+  return params;
+};
+
+export const getWorkOrderPage = async (
+  filters: WorkOrderFilters,
+  signal: AbortSignal,
+  pageSize = listPageSize,
+) => {
+  const params = workOrderParams(filters);
+  params.set("pageSize", String(pageSize));
+  return parseApiResponse(
+    workOrderPageSchema,
+    await maintenanceApi(`work-orders?${params}`, { signal }),
+  );
+};
+
+const getAllWorkOrders = async (
+  filters: WorkOrderFilters,
+  signal: AbortSignal,
+) => {
+  const read = (page: number) =>
+    getWorkOrderPage({ ...filters, page }, signal, 100);
+  const first = await read(1);
+  const rows = new Map(first.data.map((order) => [order.id, order]));
+  for (let page = 2; page <= first.meta.totalPages; page += 1) {
+    const next = await read(page);
+    for (const order of next.data) rows.set(order.id, order);
+    if (page >= next.meta.totalPages) break;
+  }
+  return [...rows.values()];
+};
+
+export const useWorkOrders = (
+  filters: WorkOrderFilters,
+  attention?: WorkOrderAttention,
+) => {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: [
+      ...workOrderListKey,
+      user?.userId,
+      user?.role,
+      filters,
+      attention,
+    ],
     queryFn: async ({ signal }) => {
-      const params = new URLSearchParams({ pageSize: String(listPageSize) });
-      for (const [key, value] of Object.entries(filters)) {
-        if (value !== undefined) params.set(key, String(value));
-      }
-      return parseApiResponse(
-        workOrderPageSchema,
-        await maintenanceApi(`work-orders?${params}`, { signal }),
+      if (!attention) return getWorkOrderPage(filters, signal);
+      const priority = attention === "urgent" ? "urgent" : filters.priority;
+      const rows =
+        filters.priority && filters.priority !== priority
+          ? []
+          : await getAllWorkOrders({ ...filters, priority }, signal);
+      const now = Date.now();
+      const matches = rows.filter((order) =>
+        attention === "overdue"
+          ? isOverdueWorkOrder(order, now)
+          : order.priority === "urgent" &&
+            openWorkOrderStatuses.has(order.status),
       );
+      const page = filters.page ?? 1;
+      const offset = (page - 1) * listPageSize;
+      return {
+        data: matches.slice(offset, offset + listPageSize),
+        meta: {
+          page,
+          pageSize: listPageSize,
+          total: matches.length,
+          totalPages: Math.ceil(matches.length / listPageSize),
+        },
+      };
+    },
+    refetchInterval: attention === "overdue" ? 30_000 : false,
+  });
+};
+
+export const useOpenWorkOrders = (
+  user: CurrentUser,
+  filters: WorkOrderFilters,
+  enabled = true,
+) =>
+  useQuery({
+    queryKey: [...workOrdersKey, "open", user.userId, user.role, filters],
+    enabled,
+    refetchInterval: 30_000,
+    queryFn: async ({ signal }) => {
+      const groups = await Promise.all(
+        [...openWorkOrderStatuses].map((status) =>
+          getAllWorkOrders({ ...filters, status }, signal),
+        ),
+      );
+      const orders = new Map<string, WorkOrder>();
+      for (const order of groups.flat()) {
+        if (openWorkOrderStatuses.has(order.status))
+          orders.set(order.id, order);
+      }
+      return [...orders.values()];
     },
   });
 
@@ -144,14 +241,8 @@ export type WorkOrderAction =
   | { type: "parts"; name: string; quantity: number; unitPrice: number }
   | { type: "attachments"; kind: Exclude<PhotoKind, "report">; file: File };
 
-const refreshWorkOrder = (queryClient: QueryClient, id: string) =>
-  Promise.all([
-    queryClient.invalidateQueries({ queryKey: detailKey(id) }),
-    queryClient.invalidateQueries({ queryKey: workOrderListKey }),
-    queryClient.invalidateQueries({ queryKey: sharedWorkOrderKey }),
-    queryClient.invalidateQueries({ queryKey: dispatchNoticesKey }),
-    queryClient.invalidateQueries({ queryKey: offersKey }),
-  ]);
+const refreshWorkOrders = (queryClient: QueryClient) =>
+  queryClient.invalidateQueries({ queryKey: workOrdersKey });
 
 const shouldRefresh = (error: unknown) =>
   error instanceof ApiError && [403, 404, 409, 422].includes(error.statusCode);
@@ -161,9 +252,8 @@ export const useClaimWorkOrder = () => {
   return useMutation({
     mutationFn: (id: string) =>
       maintenanceApi(`work-orders/${id}/claim`, { method: "POST" }),
-    onSettled: (_result, error, id) => {
-      if (!error || shouldRefresh(error))
-        return refreshWorkOrder(queryClient, id);
+    onSettled: (_result, error) => {
+      if (!error || shouldRefresh(error)) return refreshWorkOrders(queryClient);
     },
   });
 };
@@ -185,8 +275,7 @@ export const useWorkOrderAction = (id: string) => {
       });
     },
     onSettled: (_result, error) => {
-      if (!error || shouldRefresh(error))
-        return refreshWorkOrder(queryClient, id);
+      if (!error || shouldRefresh(error)) return refreshWorkOrders(queryClient);
     },
   });
 };

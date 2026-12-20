@@ -8,6 +8,7 @@ import enLayout from "@/locales/en/layout.json";
 import enManagement from "@/locales/en/management.json";
 import enPlans from "@/locales/en/plans.json";
 import enRegistration from "@/locales/en/registration.json";
+import enReporting from "@/locales/en/reporting.json";
 import enRota from "@/locales/en/rota.json";
 import enWorkOrders from "@/locales/en/work-orders.json";
 import sqAuth from "@/locales/sq/auth.json";
@@ -18,6 +19,7 @@ import sqLayout from "@/locales/sq/layout.json";
 import sqManagement from "@/locales/sq/management.json";
 import sqPlans from "@/locales/sq/plans.json";
 import sqRegistration from "@/locales/sq/registration.json";
+import sqReporting from "@/locales/sq/reporting.json";
 import sqRota from "@/locales/sq/rota.json";
 import sqWorkOrders from "@/locales/sq/work-orders.json";
 
@@ -35,6 +37,7 @@ const resources = {
     catalog: enCatalog,
     layout: enLayout,
     registration: enRegistration,
+    reporting: enReporting,
     plans: enPlans,
     management: enManagement,
     rota: enRota,
@@ -47,6 +50,7 @@ const resources = {
     catalog: sqCatalog,
     layout: sqLayout,
     registration: sqRegistration,
+    reporting: sqReporting,
     plans: sqPlans,
     management: sqManagement,
     rota: sqRota,
@@ -94,6 +98,7 @@ void i18n.use(initReactI18next).init({
     "auth",
     "billing",
     "registration",
+    "reporting",
     "plans",
     "management",
     "catalog",

@@ -14,7 +14,7 @@ import {
 } from "@/features/work-orders/work-order-list";
 import {
   formatOrderPath,
-  openWorkOrderStatuses,
+  isOverdueWorkOrder,
   orderDateFormatter,
   workOrderStatusTones,
   type WorkOrder,
@@ -34,6 +34,11 @@ type WorkOrderTableProps = {
     field: WorkOrderSortField,
     order: NonNullable<WorkOrderSearch["sortOrder"]>,
   ) => void;
+  report?: {
+    clientName: (id: string) => string;
+    reporterName: (id: string) => string;
+    cityName: (code: string) => string;
+  };
 };
 
 export const WorkOrderTable = ({
@@ -47,8 +52,10 @@ export const WorkOrderTable = ({
   totalPages,
   onPageChange,
   onSortChange,
+  report,
 }: WorkOrderTableProps) => {
   const { t, i18n } = useTranslation("work-orders");
+  const { t: reporting } = useTranslation("reporting");
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 30_000);
@@ -56,6 +63,9 @@ export const WorkOrderTable = ({
   }, []);
 
   const date = orderDateFormatter(i18n.resolvedLanguage);
+  const number = new Intl.NumberFormat(i18n.resolvedLanguage, {
+    maximumFractionDigits: 2,
+  });
   const columns: DataTableColumn<WorkOrder>[] = [
     {
       id: "number",
@@ -64,7 +74,7 @@ export const WorkOrderTable = ({
         <Link
           to="/work-orders/$id"
           params={{ id }}
-          search={search}
+          search={report ? { ...search, fromReports: true } : search}
           className="rounded-sm font-semibold whitespace-nowrap text-blue-800 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-blue-700"
         >
           {number}
@@ -113,10 +123,10 @@ export const WorkOrderTable = ({
     {
       id: "dueAt",
       header: t("list.dueAt"),
-      cell: ({ dueAt, status }) => {
+      cell: (order) => {
+        const { dueAt } = order;
         const due = new Date(dueAt);
-        const overdue =
-          openWorkOrderStatuses.has(status) && due.getTime() < now;
+        const overdue = isOverdueWorkOrder(order, now);
         return (
           <div
             className={
@@ -132,10 +142,37 @@ export const WorkOrderTable = ({
       },
     },
   ];
+  if (report)
+    columns.push(
+      {
+        id: "client",
+        header: reporting("filters.client"),
+        cell: ({ clientId }) => report.clientName(clientId),
+      },
+      {
+        id: "city",
+        header: reporting("filters.city"),
+        cell: ({ city }) =>
+          city ? report.cityName(city) : reporting("notAvailable"),
+      },
+      {
+        id: "reporter",
+        header: reporting("filters.reporter"),
+        cell: ({ reporterId }) => report.reporterName(reporterId),
+      },
+      {
+        id: "elapsedMinutes",
+        header: t("list.sort.elapsedMinutes"),
+        cell: ({ elapsedMinutes }) =>
+          elapsedMinutes == null
+            ? reporting("notAvailable")
+            : number.format(elapsedMinutes),
+      },
+    );
 
   return (
     <DataTable
-      caption={t("list.title")}
+      caption={report ? reporting("reports.results") : t("list.title")}
       columns={columns}
       rows={rows}
       getRowKey={({ id }) => id}
@@ -143,7 +180,14 @@ export const WorkOrderTable = ({
       loading={loading}
       pagination={{ page, totalPages, onPageChange }}
       sorting={{
-        columns: ["number", "title", "priority", "status", "dueAt"],
+        columns: [
+          "number",
+          "title",
+          "priority",
+          "status",
+          "dueAt",
+          ...(report ? ["elapsedMinutes"] : []),
+        ],
         sort: {
           column: sortBy,
           direction: sortOrder === "asc" ? "ascending" : "descending",

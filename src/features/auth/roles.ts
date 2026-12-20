@@ -48,3 +48,6 @@ export const canSchedule = (user: CurrentUser | null) =>
   user?.role === "dispatcher" ||
   (user?.role === "client_admin" && user.mode === "self") ||
   isMaintenanceSupervisor(user);
+
+export const canViewReports = (user: CurrentUser | null) =>
+  user?.role === "platform_admin" || user?.role === "client_admin";

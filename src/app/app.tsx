@@ -20,6 +20,7 @@ import { AuthProvider } from "@/features/auth/auth-provider";
 import {
   canManageClientTeam,
   canSchedule,
+  canViewReports,
   clientRoles,
   roleHomes,
   type RoleHome,
@@ -36,7 +37,9 @@ import {
   registrationStatus,
 } from "@/features/registration/registration-model";
 import {
+  workOrderFiltersSchema,
   workOrderSearchSchema,
+  type WorkOrderFilters,
   type WorkOrderSearch,
 } from "@/features/work-orders/work-order-list";
 import { scheduleDate } from "@/features/scheduling/schedule-model";
@@ -46,7 +49,6 @@ import {
   type BrandPalette,
 } from "@/lib/brand";
 import { ActivateAccountPage } from "@/pages/activate-account-page";
-import { DashboardPage } from "@/pages/dashboard-page";
 import { ForgotPasswordPage } from "@/pages/forgot-password-page";
 import { LoginPage } from "@/pages/login-page";
 import { NotFoundPage } from "@/pages/not-found-page";
@@ -288,6 +290,18 @@ const requireAccess = (allowed: (user: CurrentUser) => boolean) => {
 const requireRole = (...roles: CurrentUser["role"][]) =>
   requireAccess((user) => roles.includes(user.role));
 
+const reportsRoute = createRoute({
+  getParentRoute: () => dashboardLayoutRoute,
+  path: "reports",
+  beforeLoad: requireAccess(canViewReports),
+  validateSearch: (search: WorkOrderFilters & SearchSchemaInput) =>
+    workOrderFiltersSchema.parse(search),
+  component: lazyRouteComponent(
+    () => import("@/pages/reports-page"),
+    "ReportsPage",
+  ),
+});
+
 const registrationReviewRoute = createRoute({
   getParentRoute: () => dashboardLayoutRoute,
   path: "admin/registrations",
@@ -433,7 +447,10 @@ const roleRoute = <Path extends RoleHome>(path: Path) => {
       const home = roleHomes[context.user.role];
       if (path !== home) throw redirect({ to: home, replace: true });
     },
-    component: DashboardPage,
+    component: lazyRouteComponent(
+      () => import("@/pages/dashboard-page"),
+      "DashboardPage",
+    ),
   });
 };
 
@@ -460,6 +477,7 @@ const router = createRouter({
       reportRoute,
       workOrdersRoute,
       workOrderRoute,
+      reportsRoute,
       registrationReviewRoute,
       teamRoute,
       clientUsersRoute,

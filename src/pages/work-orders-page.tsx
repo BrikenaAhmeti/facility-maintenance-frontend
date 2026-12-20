@@ -15,6 +15,7 @@ import {
 } from "@/features/work-orders/api/use-work-orders";
 import {
   defaultWorkOrderDirection,
+  scopedWorkOrderFilters,
   workOrderListOptions,
   workOrderSortBy,
   workOrderSortFields,
@@ -26,6 +27,7 @@ import { ApiError } from "@/lib/api-client";
 
 const WorkOrders = ({ user }: { user: CurrentUser }) => {
   const { t } = useTranslation("work-orders");
+  const { t: reporting } = useTranslation("reporting");
   const notices = useDispatchNotices(user);
   const search = useSearch({ from: "/dashboard-layout/work-orders" });
   const navigate = useNavigate({ from: "/work-orders" });
@@ -33,24 +35,19 @@ const WorkOrders = ({ user }: { user: CurrentUser }) => {
     user,
     search,
   );
-  const filters = {
-    search: search.search,
-    status: search.status,
-    priority: search.priority,
-    category: search.category,
-    assigneeId: view === "jobs" ? undefined : search.assigneeId,
-    nodeId: search.nodeId,
-    from: search.from,
-    to: search.to,
-  };
-  const list = useWorkOrders({
-    ...filters,
-    assigneeId: view === "jobs" ? user.userId : filters.assigneeId,
-    reporterId: view === "reports" ? user.userId : undefined,
-    page,
-    sortBy,
-    sortOrder,
-  });
+  const filters = scopedWorkOrderFilters(user, search);
+  const list = useWorkOrders(
+    {
+      ...filters,
+      assigneeId: view === "jobs" ? user.userId : filters.assigneeId,
+      assigneeIds: view === "jobs" ? undefined : filters.assigneeIds,
+      reporterId: view === "reports" ? user.userId : filters.reporterId,
+      page,
+      sortBy,
+      sortOrder,
+    },
+    search.attention,
+  );
   const categories = useCatalogCategories();
   const directory = useTechnicianDirectory(workOrderDirectoryRoles(user));
   const names = new Map(
@@ -58,8 +55,14 @@ const WorkOrders = ({ user }: { user: CurrentUser }) => {
   );
   names.set(user.userId, user.fullName);
   const [resetCount, setResetCount] = useState(0);
-  const formFilters = { ...filters, view };
+  const formFilters = {
+    ...search,
+    view,
+    mode: filters.mode,
+    assigneeId: view === "jobs" ? undefined : filters.assigneeId,
+  };
   const lastPage = list.data && Math.max(1, list.data.meta.totalPages);
+  const period = search.day ?? search.month ?? search.year;
 
   useEffect(() => {
     if (lastPage !== undefined && page > lastPage) {
@@ -82,7 +85,12 @@ const WorkOrders = ({ user }: { user: CurrentUser }) => {
   };
   const updateFilters = (next: WorkOrderSearch) => {
     void navigate({
-      search: { ...next, sortBy: search.sortBy, sortOrder: search.sortOrder },
+      search: {
+        ...next,
+        page: undefined,
+        sortBy: search.sortBy,
+        sortOrder: search.sortOrder,
+      },
     });
   };
 
@@ -126,12 +134,47 @@ const WorkOrders = ({ user }: { user: CurrentUser }) => {
           </ul>
         </section>
       )}
+      {(period || search.attention) && (
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          {period && (
+            <Link
+              to="/work-orders"
+              search={{
+                ...search,
+                day: undefined,
+                month: undefined,
+                year: undefined,
+                page: undefined,
+              }}
+              className="rounded-sm text-brand-accent-text underline underline-offset-4 focus-visible:outline-2"
+            >
+              {reporting("filters.clearPeriod", { period })}
+            </Link>
+          )}
+          {search.attention && (
+            <Link
+              to="/work-orders"
+              search={{
+                ...search,
+                attention: undefined,
+                priority:
+                  search.attention === "urgent" ? undefined : search.priority,
+                page: undefined,
+              }}
+              className="rounded-sm text-brand-accent-text underline underline-offset-4 focus-visible:outline-2"
+            >
+              {reporting(`filters.clearAttention.${search.attention}`)}
+            </Link>
+          )}
+        </div>
+      )}
       <WorkOrderFilters
         key={JSON.stringify([formFilters, resetCount])}
         filters={formFilters}
         views={views}
         categories={categories.data ?? []}
         people={directory.data ?? []}
+        showMode={user.role === "platform_admin"}
         onApply={updateFilters}
         onClear={() => {
           updateFilters({});
@@ -175,7 +218,10 @@ const WorkOrders = ({ user }: { user: CurrentUser }) => {
             list.error instanceof ApiError &&
             list.error.code === "WORK_ORDER_INVALID_DATE_RANGE"
               ? t("list.invalidDates")
-              : t("list.loadError")
+              : list.error instanceof ApiError &&
+                  list.error.code === "WORK_ORDER_INVALID_ELAPSED_RANGE"
+                ? reporting("filters.invalidDuration")
+                : t("list.loadError")
           }
           onRetry={() => void list.refetch()}
         />
