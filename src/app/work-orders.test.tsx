@@ -140,6 +140,168 @@ const clickAction = async (name: string) => {
   fireEvent.click(button);
 };
 
+it("refreshes a lost offer after a second claimant and opens the job on a successful claim", async () => {
+  const user = person("Technician", "our_technician");
+  const rival = person("Other technician", "our_technician");
+  const contested = {
+    id: crypto.randomUUID(),
+    number: "WO-2026-00012",
+    title: "Check the boiler",
+    category: "heating",
+    priority: "normal",
+  };
+  const available = {
+    id: crypto.randomUUID(),
+    number: "WO-2026-00013",
+    title: "Fix the loose handle",
+    category: "building",
+    priority: "high",
+  };
+  const claimed = new Map<string, string>();
+  const load = vi.fn(() =>
+    HttpResponse.json(
+      [contested, available].filter(({ id }) => !claimed.has(id)),
+    ),
+  );
+  const claim = vi.fn(
+    ({
+      request,
+      params,
+    }: {
+      request: Request;
+      params: { id?: string | readonly string[] };
+    }) => {
+      const id = String(params.id);
+      if (claimed.has(id)) {
+        return HttpResponse.json(
+          { code: "WORK_ORDER_OFFER_UNAVAILABLE" },
+          { status: 409 },
+        );
+      }
+      const claimant =
+        request.headers.get("Authorization") === "Bearer rival-token"
+          ? rival
+          : user;
+      claimed.set(id, claimant.userId);
+      return HttpResponse.json({
+        id,
+        assigneeId: claimant.userId,
+        acknowledgedAt: timestamp,
+      });
+    },
+  );
+  stubDetail(
+    makeOrder({
+      id: available.id,
+      number: available.number,
+      title: available.title,
+      assigneeId: user.userId,
+      acknowledgedAt: timestamp,
+      status: "assigned",
+    }),
+  );
+  server.use(
+    http.get(`${workOrders}/offers`, load),
+    http.post(`${workOrders}/:id/claim`, claim),
+  );
+
+  await open("/tech", user);
+  const button = await screen.findByRole("button", {
+    name: `Claim ${contested.number}`,
+  });
+  const winner = await fetch(`${workOrders}/${contested.id}/claim`, {
+    method: "POST",
+    headers: { Authorization: "Bearer rival-token" },
+  });
+  expect(winner.status).toBe(200);
+  fireEvent.click(button);
+  expect((await screen.findByRole("alert")).textContent).toContain(
+    "This offer is no longer available.",
+  );
+  expect(claim).toHaveBeenCalledTimes(2);
+  expect(claimed.get(contested.id)).toBe(rival.userId);
+  expect(load.mock.calls.length).toBeGreaterThan(1);
+  expect(
+    screen.queryByRole("button", { name: `Claim ${contested.number}` }),
+  ).toBeNull();
+
+  await clickAction(`Claim ${available.number}`);
+  await screen.findByRole("heading", { name: available.number });
+  expect(claimed.get(available.id)).toBe(user.userId);
+  expect(screen.queryByRole("button", { name: "Acknowledge" })).toBeNull();
+});
+
+it("retries a reply with the same client message ID after a lost response", async () => {
+  const user = person("Reporter", "client_user");
+  const order = makeOrder({ reporterId: user.userId });
+  const { path } = stubDetail(order);
+  type Message = {
+    id: string;
+    clientMessageId: string;
+    workOrderId: string;
+    authorId: string;
+    createdAt: string;
+    text: string;
+  };
+  const stored = new Map<string, Message>();
+  const send = vi.fn(async ({ request }: { request: Request }) => {
+    const { clientMessageId, text } = (await request.json()) as Pick<
+      Message,
+      "clientMessageId" | "text"
+    >;
+    const previous = stored.get(clientMessageId);
+    if (previous) return HttpResponse.json(previous, { status: 201 });
+    stored.set(clientMessageId, {
+      id: crypto.randomUUID(),
+      clientMessageId,
+      workOrderId: order.id,
+      authorId: user.userId,
+      createdAt: timestamp,
+      text,
+    });
+    return HttpResponse.json({ code: "SERVER_ERROR" }, { status: 500 });
+  });
+  server.use(
+    http.get(`${path}/messages`, () =>
+      HttpResponse.json({
+        data: [...stored.values()],
+        meta: {
+          page: 1,
+          pageSize: 20,
+          total: stored.size,
+          totalPages: stored.size ? 1 : 0,
+        },
+      }),
+    ),
+    http.post(`${path}/messages`, send),
+  );
+
+  await open(`/work-orders/${order.id}`, user);
+  const reply = await screen.findByLabelText<HTMLTextAreaElement>("Your reply");
+  fireEvent.change(reply, {
+    target: { value: "<strong>unsafe markup</strong>" },
+  });
+  await clickAction("Send reply");
+  expect(
+    screen.getByText("Enter a plain-text reply of up to 2,000 characters."),
+  ).toBeTruthy();
+  expect(send).not.toHaveBeenCalled();
+
+  fireEvent.change(reply, { target: { value: "I can let you in at noon." } });
+  const button = screen.getByRole("button", { name: "Send reply" });
+  fireEvent.click(button);
+  fireEvent.click(button);
+  await screen.findByText("Your reply could not be sent. Try again.");
+  expect(send).toHaveBeenCalledOnce();
+  expect(reply.value).toBe("I can let you in at noon.");
+  await clickAction("Send reply");
+  await screen.findByText("I can let you in at noon.");
+  expect(reply.value).toBe("");
+  expect(screen.getAllByText("I can let you in at noon.")).toHaveLength(1);
+  expect(send).toHaveBeenCalledTimes(2);
+  expect(stored.size).toBe(1);
+});
+
 it("keeps filters, sorting and pagination in the URL and restores them from a work order", async () => {
   const user = person("Dispatcher", "dispatcher");
   const order = makeOrder();
@@ -290,7 +452,7 @@ it("assigns a suggested technician and requires a cancellation reason", async ()
   expect(screen.queryByRole("button", { name: "Assign" })).toBeNull();
 });
 
-it("lets a technician pause, resume and finish, then refreshes the details after entries", async () => {
+it("records a visit ETA and requires completion notes before finishing work", async () => {
   const user = person("Technician", "our_technician");
   const order = makeOrder({
     status: "assigned",
@@ -309,6 +471,7 @@ it("lets a technician pause, resume and finish, then refreshes the details after
   });
   const { path, save } = stubDetail(order);
   const statuses: WorkOrderDetail["status"][] = [];
+  const history = [...order.history];
   const downloadUrl = "http://127.0.0.1:9000/repaired.png?X-Amz-Signature=test";
   server.use(
     http.get(workOrders, ({ request }) => {
@@ -321,11 +484,48 @@ it("lets a technician pause, resume and finish, then refreshes the details after
     }),
     http.post(`${path}/acknowledge`, () => save({ acknowledgedAt: timestamp })),
     http.patch(`${path}/status`, async ({ request }) => {
-      const { status } = (await request.json()) as {
+      const body = (await request.json()) as {
         status: WorkOrderDetail["status"];
       };
+      const { status } = body;
       statuses.push(status);
-      return save({ status });
+      if (status === "en_route") {
+        expect(body).toEqual({
+          status,
+          etaMinMinutes: 60,
+          etaMaxMinutes: 180,
+          note: "Bringing a new socket",
+        });
+        history.push({
+          id: crypto.randomUUID(),
+          action: "status_changed",
+          toStatus: status,
+          actorId: user.userId,
+          assigneeId: user.userId,
+          reason: null,
+          occurredAt: timestamp,
+          etaMinMinutes: 60,
+          etaMaxMinutes: 180,
+          note: "Bringing a new socket",
+        });
+      }
+      if (status === "done") {
+        expect(body).toEqual({
+          status,
+          workSummary: "Socket replaced and tested.",
+        });
+        history.push({
+          id: crypto.randomUUID(),
+          action: "status_changed",
+          toStatus: status,
+          actorId: user.userId,
+          assigneeId: user.userId,
+          reason: null,
+          occurredAt: timestamp,
+          workSummary: "Socket replaced and tested.",
+        });
+      }
+      return save({ status, history });
     }),
     http.post(`${path}/logs`, async ({ request }) => {
       expect(await request.json()).toEqual({
@@ -387,14 +587,56 @@ it("lets a technician pause, resume and finish, then refreshes the details after
   await waitFor(() =>
     expect(screen.queryByRole("button", { name: "Acknowledge" })).toBeNull(),
   );
+  await clickAction("On the way");
+  const visit = within(
+    await screen.findByRole("dialog", { name: "On the way" }),
+  );
+  fireEvent.change(visit.getByLabelText("Earliest arrival (minutes)"), {
+    target: { value: "60" },
+  });
+  fireEvent.change(visit.getByLabelText("Latest arrival (minutes)"), {
+    target: { value: "30" },
+  });
+  fireEvent.change(visit.getByLabelText("Visit note"), {
+    target: { value: "Bringing a new socket" },
+  });
+  fireEvent.click(visit.getByRole("button", { name: "On the way" }));
+  expect(
+    visit.getByText("Latest arrival must be at or after earliest arrival."),
+  ).toBeTruthy();
+  expect(statuses).toEqual([]);
+  fireEvent.change(visit.getByLabelText("Latest arrival (minutes)"), {
+    target: { value: "180" },
+  });
+  fireEvent.click(visit.getByRole("button", { name: "On the way" }));
+  await screen.findByText("Estimated arrival in 60–180 min");
+  const ticketHeader = screen
+    .getByRole("heading", { name: order.number })
+    .closest("header");
+  expect(ticketHeader?.textContent).toContain("Estimated arrival");
+  expect(screen.getByText("Bringing a new socket")).toBeTruthy();
   await clickAction("Start work");
   await screen.findByRole("button", { name: "Mark as done" });
   await clickAction("Pause for parts");
   await screen.findByRole("button", { name: "Mark as done" });
   await clickAction("Resume work");
   await clickAction("Mark as done");
+  const completion = within(
+    await screen.findByRole("dialog", { name: "Mark as done" }),
+  );
+  fireEvent.click(completion.getByRole("button", { name: "Mark as done" }));
+  expect(
+    completion.getByText("Enter completion notes of up to 5,000 characters."),
+  ).toBeTruthy();
+  expect(statuses).not.toContain("done");
+  fireEvent.change(completion.getByLabelText("Completion notes"), {
+    target: { value: "Socket replaced and tested." },
+  });
+  fireEvent.click(completion.getByRole("button", { name: "Mark as done" }));
   await screen.findByText("Done");
+  expect(screen.getByText("Socket replaced and tested.")).toBeTruthy();
   expect(statuses).toEqual([
+    "en_route",
     "in_progress",
     "waiting_parts",
     "in_progress",
@@ -409,15 +651,13 @@ it("lets a technician pause, resume and finish, then refreshes the details after
   });
   fireEvent.click(log.getByRole("button", { name: "Log time" }));
   expect(await screen.findByText("30 minutes logged")).toBeTruthy();
-  expect(
-    screen
-      .getAllByRole("listitem")
-      .slice(0, 2)
-      .map((entry) => entry.textContent),
-  ).toEqual([
-    expect.stringContaining("Technician assigned"),
-    expect.stringContaining("Replaced the socket"),
-  ]);
+  const activity = screen.getByText("Technician assigned").closest("ol");
+  expect(activity?.firstElementChild?.textContent).toContain(
+    "Technician assigned",
+  );
+  expect(activity?.lastElementChild?.textContent).toContain(
+    "Replaced the socket",
+  );
 
   await clickAction("Add part");
   const part = within(await screen.findByRole("dialog", { name: "Add part" }));

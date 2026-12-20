@@ -8,6 +8,7 @@ export const workOrderPriorities = ["low", "normal", "high", "urgent"] as const;
 export const workOrderStatuses = [
   "reported",
   "assigned",
+  "en_route",
   "in_progress",
   "waiting_parts",
   "done",
@@ -23,6 +24,14 @@ export const reportedWorkOrderSchema = z.object({
   id: workOrderId,
   number: z.string().min(1),
 });
+
+export const workOrderOffersSchema = z.array(
+  reportedWorkOrderSchema.extend({
+    title: z.string(),
+    category: z.string(),
+    priority: z.enum(workOrderPriorities),
+  }),
+);
 
 export const sharedWorkOrdersSchema = z.array(
   reportedWorkOrderSchema.pick({ number: true }).extend({
@@ -62,6 +71,10 @@ const historySchema = z.object({
   actorId: z.string(),
   assigneeId: z.string().nullable(),
   reason: z.string().nullable(),
+  etaMinMinutes: z.number().int().nonnegative().nullish(),
+  etaMaxMinutes: z.number().int().nonnegative().nullish(),
+  note: z.string().nullish(),
+  workSummary: z.string().nullish(),
   occurredAt: dateTime,
 });
 
@@ -80,6 +93,29 @@ const attachmentSchema = entrySchema.extend({
   kind: z.enum(["report", "before", "after"]),
   downloadUrl: z.url({ protocol: /^https?$/ }),
 });
+
+export const maxWorkOrderMessageLength = 2000;
+export const workOrderReplyText = (error: string) =>
+  z
+    .string()
+    .trim()
+    .min(1, error)
+    .max(maxWorkOrderMessageLength, error)
+    .refine(
+      (text) =>
+        !/[\p{Cc}\p{Cs}]/u.test(text.replace(/[\t\r\n]/g, "")) &&
+        !/<(?:\/?[a-z][\w:-]*(?:\s[^<>]*|\/)?>|!|\?)/iu.test(text),
+      error,
+    );
+
+export const workOrderMessagePageSchema = pageSchema(
+  entrySchema.extend({
+    workOrderId,
+    authorId: z.string(),
+    clientMessageId: z.uuid(),
+    text: z.string(),
+  }),
+);
 
 export const workOrderPageSchema = pageSchema(workOrderSchema);
 export const workOrderDetailSchema = workOrderSchema.extend({
@@ -115,11 +151,13 @@ export type SuggestedTechnician = z.output<
   typeof suggestedTechniciansSchema
 >[number];
 export type WorkOrderStatus = WorkOrder["status"];
-export type TechnicianStatus = "in_progress" | "waiting_parts" | "done";
+export type TechnicianStatus =
+  "en_route" | "in_progress" | "waiting_parts" | "done";
 
 export const openWorkOrderStatuses: ReadonlySet<WorkOrderStatus> = new Set([
   "reported",
   "assigned",
+  "en_route",
   "in_progress",
   "waiting_parts",
   "reopened",
@@ -128,6 +166,7 @@ export const openWorkOrderStatuses: ReadonlySet<WorkOrderStatus> = new Set([
 export const workOrderStatusTones = {
   reported: "info",
   assigned: "info",
+  en_route: "info",
   in_progress: "info",
   waiting_parts: "warning",
   done: "success",
@@ -139,7 +178,8 @@ export const workOrderStatusTones = {
 const technicianTransitions: Partial<
   Record<WorkOrderStatus, readonly TechnicianStatus[]>
 > = {
-  assigned: ["in_progress"],
+  assigned: ["en_route", "in_progress"],
+  en_route: ["in_progress"],
   in_progress: ["waiting_parts", "done"],
   waiting_parts: ["in_progress", "done"],
 };
@@ -176,6 +216,7 @@ export const workOrderPermissions = (order: WorkOrder, user: CurrentUser) => {
       ? (technicianTransitions[order.status] ?? [])
       : [],
     addEntries: assignee,
+    reply: reviewer || assignee,
   };
 };
 

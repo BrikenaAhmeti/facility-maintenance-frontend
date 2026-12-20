@@ -147,6 +147,113 @@ const positiveInteger = (message: string) =>
     .transform(Number)
     .pipe(z.number().int(message).min(1, message).max(2_147_483_647, message));
 
+export const WorkOrderVisitDialog = (dialog: DialogProps) => {
+  const { t } = useTranslation("work-orders");
+  const etaError = t("detail.errors.eta");
+  const noteError = t("detail.errors.visitNote");
+  const minutes = z
+    .string()
+    .trim()
+    .regex(/^\d+$/, etaError)
+    .transform(Number)
+    .pipe(
+      z.number().int(etaError).min(0, etaError).max(2_147_483_647, etaError),
+    );
+  const form = useFormValidation(
+    z
+      .object({
+        etaMinMinutes: minutes,
+        etaMaxMinutes: minutes,
+        note: z.string().trim().min(1, noteError).max(1000, noteError),
+      })
+      .refine(
+        ({ etaMinMinutes, etaMaxMinutes }) => etaMaxMinutes >= etaMinMinutes,
+        {
+          path: ["etaMaxMinutes"],
+          message: t("detail.errors.etaRange"),
+        },
+      ),
+    { etaMinMinutes: "", etaMaxMinutes: "", note: "" },
+  );
+  const title = t("detail.action.en_route");
+
+  return (
+    <ActionDialog
+      title={title}
+      submitLabel={title}
+      pending={dialog.pending}
+      error={dialog.error}
+      onClose={dialog.onClose}
+      onSubmit={() => {
+        const result = form.validate();
+        if (result.success)
+          dialog.onSave({ type: "status", status: "en_route", ...result.data });
+      }}
+    >
+      <div className="grid grid-cols-2 gap-3">
+        <FormField
+          label={t("detail.fields.etaMin")}
+          inputMode="numeric"
+          maxLength={10}
+          required
+          disabled={dialog.pending}
+          {...form.field("etaMinMinutes")}
+        />
+        <FormField
+          label={t("detail.fields.etaMax")}
+          inputMode="numeric"
+          maxLength={10}
+          required
+          disabled={dialog.pending}
+          {...form.field("etaMaxMinutes")}
+        />
+      </div>
+      <TextareaField
+        label={t("detail.fields.visitNote")}
+        rows={3}
+        maxLength={1000}
+        required
+        disabled={dialog.pending}
+        {...form.field("note")}
+      />
+    </ActionDialog>
+  );
+};
+
+export const CompleteWorkOrderDialog = (dialog: DialogProps) => {
+  const { t } = useTranslation("work-orders");
+  const error = t("detail.errors.workSummary");
+  const form = useFormValidation(
+    z.object({ workSummary: z.string().trim().min(1, error).max(5000, error) }),
+    { workSummary: "" },
+  );
+  const title = t("detail.action.done");
+
+  return (
+    <ActionDialog
+      title={title}
+      submitLabel={title}
+      pending={dialog.pending}
+      error={dialog.error}
+      onClose={dialog.onClose}
+      onSubmit={() => {
+        const result = form.validate();
+        if (result.success)
+          dialog.onSave({ type: "status", status: "done", ...result.data });
+      }}
+    >
+      <TextareaField
+        label={t("detail.fields.workSummary")}
+        rows={4}
+        maxLength={5000}
+        required
+        disabled={dialog.pending}
+        {...form.field("workSummary")}
+      />
+    </ActionDialog>
+  );
+};
+
 export const LogTimeDialog = (dialog: DialogProps) => {
   const { t } = useTranslation("work-orders");
   const noteError = t("detail.errors.note");

@@ -111,6 +111,7 @@
     "status": {
       "reported": "I raportuar",
       "assigned": "I caktuar",
+      "en_route": "Rrugës",
       "in_progress": "Në punë",
       "waiting_parts": "Në pritje të pjesëve",
       "done": "I përfunduar",
@@ -124,6 +125,8 @@
     "noHistory": "Nuk ka ende aktivitet.",
     "by": "Nga {{name}}",
     "you": "Ti",
+    "eta": "Mbërritja e parashikuar pas {{min}}–{{max}} min",
+    "arrival": "Mbërritja e parashikuar {{range}}",
     "assignedTo": "Caktuar te {{name}}",
     "previousAssignee": "Ishte caktuar te {{name}}",
     "historyActions": {
@@ -155,6 +158,7 @@
     "action": {
       "assignment": "Cakto teknikun",
       "acknowledge": "Prano",
+      "en_route": "Jam rrugës",
       "in_progress": "Fillo punën",
       "waiting_parts": "Pezullo në pritje të pjesëve",
       "resume": "Vazhdo punën",
@@ -184,6 +188,10 @@
       },
       "minutes": "Minutat",
       "note": "Shënimi",
+      "etaMin": "Mbërritja më e hershme (minuta)",
+      "etaMax": "Mbërritja më e vonshme (minuta)",
+      "visitNote": "Shënimi për vizitën",
+      "workSummary": "Shënimet e përfundimit",
       "photo": "Fotoja",
       "photoKind": "Lloji i fotos"
     },
@@ -200,11 +208,36 @@
       },
       "minutes": "Shkruaj një numër të plotë pozitiv minutash.",
       "note": "Shkruaj një shënim me deri në 5 000 karaktere.",
+      "eta": "Shkruaj minutat si numër të plotë, zero ose më shumë.",
+      "etaRange": "Mbërritja më e vonshme nuk mund të jetë para asaj më të hershme.",
+      "visitNote": "Shkruaj një shënim për vizitën me deri në 1 000 karaktere.",
+      "workSummary": "Shkruaj shënimet e përfundimit me deri në 5 000 karaktere.",
       "part": "Shkruaj një emër pjese me deri në 160 karaktere.",
       "quantity": "Shkruaj një numër të plotë pozitiv.",
       "unitPrice": "Shkruaj një çmim jonegativ me deri në dy shifra pas presjes.",
       "photo": "Zgjidh një imazh për ta ngarkuar."
     }
+  },
+  "offers": {
+    "title": "Ofertat e disponueshme",
+    "empty": "Për momentin nuk ka oferta të disponueshme.",
+    "loadError": "Ofertat nuk mund të ngarkoheshin.",
+    "claim": "Merr përsipër",
+    "claimOrder": "Merr përsipër {{number}}",
+    "unavailable": "Kjo ofertë nuk është më e disponueshme. Lista u rifreskua.",
+    "claimError": "Oferta nuk mund të merrej përsipër. Provo përsëri."
+  },
+  "messages": {
+    "title": "Përgjigjet",
+    "empty": "Nuk ka ende përgjigje.",
+    "reply": "Përgjigjja jote",
+    "send": "Dërgo përgjigjen",
+    "sendError": "Përgjigjja nuk mund të dërgohej. Provo përsëri.",
+    "loadError": "Përgjigjet nuk mund të ngarkoheshin.",
+    "invalid": "Shkruaj një përgjigje me tekst të thjeshtë, deri në 2 000 karaktere.",
+    "participant": "Pjesëmarrës",
+    "newer": "Përgjigjet më të reja",
+    "older": "Përgjigjet më të vjetra"
   },
   "dispatch": {
     "title": "Përditësime të dispeçimit",

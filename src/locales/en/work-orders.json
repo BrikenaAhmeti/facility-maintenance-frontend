@@ -111,6 +111,7 @@
     "status": {
       "reported": "Reported",
       "assigned": "Assigned",
+      "en_route": "On the way",
       "in_progress": "In progress",
       "waiting_parts": "Waiting for parts",
       "done": "Done",
@@ -124,6 +125,8 @@
     "noHistory": "There is no activity yet.",
     "by": "By {{name}}",
     "you": "You",
+    "eta": "Estimated arrival in {{min}}–{{max}} min",
+    "arrival": "Estimated arrival {{range}}",
     "assignedTo": "Assigned to {{name}}",
     "previousAssignee": "Previously assigned to {{name}}",
     "historyActions": {
@@ -155,6 +158,7 @@
     "action": {
       "assignment": "Assign",
       "acknowledge": "Acknowledge",
+      "en_route": "On the way",
       "in_progress": "Start work",
       "waiting_parts": "Pause for parts",
       "resume": "Resume work",
@@ -184,6 +188,10 @@
       },
       "minutes": "Minutes",
       "note": "Note",
+      "etaMin": "Earliest arrival (minutes)",
+      "etaMax": "Latest arrival (minutes)",
+      "visitNote": "Visit note",
+      "workSummary": "Completion notes",
       "photo": "Photo",
       "photoKind": "Photo type"
     },
@@ -200,11 +208,36 @@
       },
       "minutes": "Enter a positive whole number of minutes.",
       "note": "Enter a note of up to 5,000 characters.",
+      "eta": "Enter a whole number of minutes, zero or more.",
+      "etaRange": "Latest arrival must be at or after earliest arrival.",
+      "visitNote": "Enter a visit note of up to 1,000 characters.",
+      "workSummary": "Enter completion notes of up to 5,000 characters.",
       "part": "Enter a part name of up to 160 characters.",
       "quantity": "Enter a positive whole number.",
       "unitPrice": "Enter a nonnegative price with up to two decimal places.",
       "photo": "Choose an image to upload."
     }
+  },
+  "offers": {
+    "title": "Available offers",
+    "empty": "No offers are available right now.",
+    "loadError": "Offers could not be loaded.",
+    "claim": "Claim",
+    "claimOrder": "Claim {{number}}",
+    "unavailable": "This offer is no longer available. The list has been refreshed.",
+    "claimError": "The offer could not be claimed. Try again."
+  },
+  "messages": {
+    "title": "Replies",
+    "empty": "No replies yet.",
+    "reply": "Your reply",
+    "send": "Send reply",
+    "sendError": "Your reply could not be sent. Try again.",
+    "loadError": "Replies could not be loaded.",
+    "invalid": "Enter a plain-text reply of up to 2,000 characters.",
+    "participant": "Participant",
+    "newer": "Newer replies",
+    "older": "Older replies"
   },
   "dispatch": {
     "title": "Dispatch updates",

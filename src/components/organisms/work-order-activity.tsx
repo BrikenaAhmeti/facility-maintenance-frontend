@@ -50,7 +50,11 @@ export const WorkOrderTimeline = ({
                 ? item.entry.actorId
                 : item.entry.authorId;
             const note =
-              item.type === "history" ? item.entry.reason : item.entry.note;
+              item.type === "history"
+                ? (item.entry.workSummary ??
+                  item.entry.note ??
+                  item.entry.reason)
+                : item.entry.note;
             return (
               <li
                 key={`${item.type}:${entry.id}`}
@@ -78,6 +82,16 @@ export const WorkOrderTimeline = ({
                           : "detail.previousAssignee",
                         { name: personName(item.entry.assigneeId) },
                       )}
+                    </p>
+                  )}
+                {item.type === "history" &&
+                  item.entry.etaMinMinutes != null &&
+                  item.entry.etaMaxMinutes != null && (
+                    <p className="text-sm text-slate-700">
+                      {t("detail.eta", {
+                        min: item.entry.etaMinMinutes,
+                        max: item.entry.etaMaxMinutes,
+                      })}
                     </p>
                   )}
                 {note && (

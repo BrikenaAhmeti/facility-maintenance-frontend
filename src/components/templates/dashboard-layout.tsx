@@ -2,6 +2,7 @@ import { Link, Outlet, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { BrandLogo } from "@/components/atoms/brand-logo";
 import { LanguageSwitcher } from "@/components/molecules/language-switcher";
+import { NotificationInbox } from "@/components/organisms/notification-inbox";
 import { RegistrationNavigation } from "@/components/organisms/registration-navigation";
 import { UserMenu } from "@/components/organisms/user-menu";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
@@ -12,12 +13,14 @@ import {
   roleHomes,
   roleLabels,
 } from "@/features/auth/roles";
+import { useNotificationSocket } from "@/features/notifications/api/use-notification-socket";
 import { defaultBrandPalette } from "@/lib/brand";
 
 const navigationLink =
   "flex min-h-10 min-w-0 items-center rounded-md px-3 py-2 text-sm font-semibold leading-snug text-brand-surface hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-ground data-[status=active]:bg-brand-ground data-[status=active]:text-brand-deep";
 
 export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
+  useNotificationSocket(user.userId);
   const { t } = useTranslation("common");
   const { t: management } = useTranslation("management");
   const { t: catalog } = useTranslation("catalog");
@@ -36,15 +39,16 @@ export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
       data-brand-palette={palette}
       className="flex min-h-dvh flex-col bg-brand-ground text-brand-deep"
     >
-      <header className="flex min-h-16 items-center justify-between gap-2 border-b border-brand-border bg-brand-surface px-3 py-2 sm:gap-4 sm:px-6">
+      <header className="flex min-h-16 flex-wrap items-center justify-between gap-2 border-b border-brand-border bg-brand-surface px-3 py-2 sm:gap-4 sm:px-6">
         <Link
           to={home}
           className="shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent-text"
         >
-          <BrandLogo palette={palette} className="w-36 sm:w-44" />
+          <BrandLogo palette={palette} className="w-28 sm:w-44" />
         </Link>
         <div className="flex min-w-0 items-center gap-2 sm:gap-4">
           <LanguageSwitcher />
+          <NotificationInbox userId={user.userId} />
           <UserMenu user={user} />
         </div>
       </header>

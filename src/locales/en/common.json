@@ -35,6 +35,17 @@
     "cancel": "Cancel",
     "confirm": "Confirm"
   },
+  "inbox": {
+    "title": "Inbox",
+    "unread_one": "Inbox, {{count}} unread alert",
+    "unread_other": "Inbox, {{count}} unread alerts",
+    "loadError": "Inbox alerts could not be loaded.",
+    "empty": "You have no alerts.",
+    "read": "Mark as read",
+    "readAll": "Mark all as read",
+    "readError": "The alerts could not be marked as read.",
+    "open": "View details"
+  },
   "toast": {
     "dismiss": "Dismiss notification"
   },

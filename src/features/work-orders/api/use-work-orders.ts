@@ -3,6 +3,7 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
+  type QueryClient,
 } from "@tanstack/react-query";
 import type { WorkOrderFilters } from "@/features/work-orders/work-order-list";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
@@ -12,6 +13,7 @@ import {
   sharedWorkOrdersSchema,
   suggestedTechniciansSchema,
   workOrderDetailSchema,
+  workOrderOffersSchema,
   workOrderPageSchema,
   type TechnicianStatus,
   type WorkOrderDetail,
@@ -19,10 +21,23 @@ import {
 import { ApiError, maintenanceApi, parseApiResponse } from "@/lib/api-client";
 import { listPageSize } from "@/lib/page-schema";
 
-export const workOrderListKey = ["work-orders", "list"] as const;
-export const sharedWorkOrderKey = ["work-orders", "shared"] as const;
-const dispatchNoticesKey = ["work-orders", "dispatch-notices"] as const;
-const detailKey = (id: string) => ["work-orders", "detail", id] as const;
+export const workOrdersKey = ["work-orders"] as const;
+export const workOrderListKey = [...workOrdersKey, "list"] as const;
+export const sharedWorkOrderKey = [...workOrdersKey, "shared"] as const;
+const dispatchNoticesKey = [...workOrdersKey, "dispatch-notices"] as const;
+const offersKey = [...workOrdersKey, "offers"] as const;
+const detailKey = (id: string) => [...workOrdersKey, "detail", id] as const;
+
+export const useWorkOrderOffers = (userId: string) =>
+  useQuery({
+    queryKey: [...offersKey, userId],
+    queryFn: async ({ signal }) =>
+      parseApiResponse(
+        workOrderOffersSchema,
+        await maintenanceApi("work-orders/offers", { signal }),
+      ),
+    refetchInterval: 30_000,
+  });
 
 export const useWorkOrders = (filters: WorkOrderFilters) =>
   useQuery({
@@ -112,22 +127,49 @@ export const uploadWorkOrderPhoto = (
 export type WorkOrderAction =
   | { type: "acknowledge" | "confirm" }
   | { type: "assignment"; assigneeId: string }
-  | { type: "status"; status: TechnicianStatus }
+  | {
+      type: "status";
+      status: Extract<TechnicianStatus, "in_progress" | "waiting_parts">;
+    }
+  | {
+      type: "status";
+      status: "en_route";
+      etaMinMinutes: number;
+      etaMaxMinutes: number;
+      note: string;
+    }
+  | { type: "status"; status: "done"; workSummary: string }
   | { type: "reopen" | "cancel"; reason: string }
   | { type: "logs"; minutes: number; note: string }
   | { type: "parts"; name: string; quantity: number; unitPrice: number }
   | { type: "attachments"; kind: Exclude<PhotoKind, "report">; file: File };
 
+const refreshWorkOrder = (queryClient: QueryClient, id: string) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: detailKey(id) }),
+    queryClient.invalidateQueries({ queryKey: workOrderListKey }),
+    queryClient.invalidateQueries({ queryKey: sharedWorkOrderKey }),
+    queryClient.invalidateQueries({ queryKey: dispatchNoticesKey }),
+    queryClient.invalidateQueries({ queryKey: offersKey }),
+  ]);
+
+const shouldRefresh = (error: unknown) =>
+  error instanceof ApiError && [403, 404, 409, 422].includes(error.statusCode);
+
+export const useClaimWorkOrder = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      maintenanceApi(`work-orders/${id}/claim`, { method: "POST" }),
+    onSettled: (_result, error, id) => {
+      if (!error || shouldRefresh(error))
+        return refreshWorkOrder(queryClient, id);
+    },
+  });
+};
+
 export const useWorkOrderAction = (id: string) => {
   const queryClient = useQueryClient();
-  const refresh = () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: detailKey(id) }),
-      queryClient.invalidateQueries({ queryKey: workOrderListKey }),
-      queryClient.invalidateQueries({ queryKey: sharedWorkOrderKey }),
-      queryClient.invalidateQueries({ queryKey: dispatchNoticesKey }),
-    ]);
-
   return useMutation({
     mutationFn: (action: WorkOrderAction) => {
       if (action.type === "attachments") {
@@ -142,14 +184,9 @@ export const useWorkOrderAction = (id: string) => {
         }),
       });
     },
-    onSuccess: refresh,
-    onError: (error) => {
-      if (
-        error instanceof ApiError &&
-        [403, 404, 409, 422].includes(error.statusCode)
-      ) {
-        return refresh();
-      }
+    onSettled: (_result, error) => {
+      if (!error || shouldRefresh(error))
+        return refreshWorkOrder(queryClient, id);
     },
   });
 };

@@ -1,4 +1,5 @@
 export const apiPrefix = "/api/v1";
+export const notificationsSocketPath = "/ws";
 
 export const serviceRoutes = {
   identity: { path: apiPrefix, port: 3001 },

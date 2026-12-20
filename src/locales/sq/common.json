@@ -35,6 +35,17 @@
     "cancel": "Anulo",
     "confirm": "Konfirmo"
   },
+  "inbox": {
+    "title": "Njoftimet",
+    "unread_one": "Njoftimet, {{count}} i palexuar",
+    "unread_other": "Njoftimet, {{count}} të palexuara",
+    "loadError": "Njoftimet nuk mund të ngarkoheshin.",
+    "empty": "Nuk ke asnjë njoftim.",
+    "read": "Shëno si të lexuar",
+    "readAll": "Shëno të gjitha si të lexuara",
+    "readError": "Njoftimet nuk mund të shënoheshin si të lexuara.",
+    "open": "Shiko hollësitë"
+  },
   "toast": {
     "dismiss": "Mbyll njoftimin"
   },

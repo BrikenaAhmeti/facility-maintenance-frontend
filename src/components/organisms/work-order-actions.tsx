@@ -7,9 +7,11 @@ import { LoadError } from "@/components/molecules/load-error";
 import {
   AddPartDialog,
   AssignTechnicianDialog,
+  CompleteWorkOrderDialog,
   LogTimeDialog,
   UploadWorkOrderPhotoDialog,
   WorkOrderReasonDialog,
+  WorkOrderVisitDialog,
 } from "@/components/organisms/work-order-dialogs";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
 import type { Person } from "@/features/people/people-model";
@@ -26,7 +28,14 @@ import {
 import { ApiError } from "@/lib/api-client";
 
 type FormAction =
-  "assignment" | "reopen" | "cancel" | "logs" | "parts" | "attachments";
+  | "assignment"
+  | "reopen"
+  | "cancel"
+  | "logs"
+  | "parts"
+  | "attachments"
+  | "en_route"
+  | "done";
 type ActionButton =
   | {
       label: "acknowledge" | "confirm" | "resume" | TechnicianStatus;
@@ -79,10 +88,14 @@ export const WorkOrderActions = ({
     buttons.push({ label: "acknowledge", action: { type: "acknowledge" } });
   }
   for (const status of permissions.technicianStatuses) {
-    buttons.push({
-      label: statusLabel(status),
-      action: { type: "status", status },
-    });
+    if (status === "en_route" || status === "done") {
+      buttons.push({ label: status, dialog: status });
+    } else {
+      buttons.push({
+        label: statusLabel(status),
+        action: { type: "status", status },
+      });
+    }
   }
   if (permissions.review) {
     buttons.push(
@@ -217,6 +230,10 @@ export const WorkOrderActions = ({
       {allowedDialog === "attachments" && (
         <UploadWorkOrderPhotoDialog {...dialogProps} />
       )}
+      {allowedDialog === "en_route" && (
+        <WorkOrderVisitDialog {...dialogProps} />
+      )}
+      {allowedDialog === "done" && <CompleteWorkOrderDialog {...dialogProps} />}
     </section>
   );
 };

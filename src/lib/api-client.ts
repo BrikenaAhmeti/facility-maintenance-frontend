@@ -1,5 +1,9 @@
 import type { ZodType } from "zod";
-import { apiPrefix, serviceRoutes } from "@/lib/api-routes";
+import {
+  apiPrefix,
+  notificationsSocketPath,
+  serviceRoutes,
+} from "@/lib/api-routes";
 import { i18n } from "@/lib/i18n";
 
 export class ApiError extends Error {
@@ -61,6 +65,24 @@ export const onAccessTokenChange = (listener: () => void) => {
   return () => {
     accessTokenListeners.delete(listener);
   };
+};
+
+export const accessTokenFor = (userId: string) =>
+  session.subject === userId ? session.accessToken : null;
+
+export const notificationsSocketUrl = () => {
+  try {
+    const base = new URL(
+      serviceUrls.notifications()?.trim() || window.location.origin,
+      window.location.origin,
+    );
+    if (base.protocol !== "http:" && base.protocol !== "https:") return;
+    const url = new URL(notificationsSocketPath, base.origin);
+    url.protocol = base.protocol === "https:" ? "wss:" : "ws:";
+    return url.href;
+  } catch {
+    return;
+  }
 };
 
 const stopSession = (reason?: SessionEndReason) => {

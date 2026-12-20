@@ -10,6 +10,7 @@ import {
   WorkOrderPhotos,
   WorkOrderTimeline,
 } from "@/components/organisms/work-order-activity";
+import { WorkOrderThread } from "@/components/organisms/work-order-thread";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
 import { useAuth } from "@/features/auth/auth-context";
 import { useTechnicianDirectory } from "@/features/people/api/use-people";
@@ -19,6 +20,7 @@ import {
   orderDateFormatter,
   workOrderDirectoryRoles,
   workOrderId,
+  workOrderPermissions,
   workOrderStatusTones,
 } from "@/features/work-orders/work-order-model";
 import { ApiError } from "@/lib/api-client";
@@ -76,6 +78,8 @@ const WorkOrderDetail = ({ id, user }: { id: string; user: CurrentUser }) => {
     id === user.userId ? t("detail.you") : (names.get(id) ?? id);
   const location = formatOrderPath(order.data);
   const date = orderDateFormatter(i18n.resolvedLanguage);
+  const visit = status === "en_route" ? history.at(-1) : undefined;
+  const visitTime = visit && Date.parse(visit.occurredAt);
   const refresh = () => void order.refetch();
 
   return (
@@ -120,6 +124,18 @@ const WorkOrderDetail = ({ id, user }: { id: string; user: CurrentUser }) => {
             </dd>
           </div>
         </dl>
+        {visitTime !== undefined &&
+          visit?.etaMinMinutes != null &&
+          visit.etaMaxMinutes != null && (
+            <p className="text-sm font-medium">
+              {t("detail.arrival", {
+                range: date.formatRange(
+                  new Date(visitTime + visit.etaMinMinutes * 60_000),
+                  new Date(visitTime + visit.etaMaxMinutes * 60_000),
+                ),
+              })}
+            </p>
+          )}
         <p className="text-sm wrap-anywhere whitespace-pre-wrap text-slate-800">
           {description}
         </p>
@@ -133,11 +149,24 @@ const WorkOrderDetail = ({ id, user }: { id: string; user: CurrentUser }) => {
         <LoadError message={t("detail.loadError")} onRetry={refresh} />
       )}
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <WorkOrderTimeline
-          history={history}
-          logs={logs}
-          personName={personName}
-        />
+        <div className="min-w-0 space-y-5">
+          {workOrderPermissions(order.data, user).reply && (
+            <WorkOrderThread
+              orderId={id}
+              userId={user.userId}
+              personName={(id) =>
+                id === user.userId
+                  ? t("detail.you")
+                  : (names.get(id) ?? t("messages.participant"))
+              }
+            />
+          )}
+          <WorkOrderTimeline
+            history={history}
+            logs={logs}
+            personName={personName}
+          />
+        </div>
         <div className="min-w-0 space-y-5">
           <WorkOrderPhotos
             attachments={attachments}
