@@ -23,6 +23,15 @@ export const reportedWorkOrderSchema = z.object({
   number: z.string().min(1),
 });
 
+export const sharedWorkOrdersSchema = z.array(
+  reportedWorkOrderSchema.pick({ number: true }).extend({
+    place: z.string(),
+    category: z.string(),
+    status: z.enum(workOrderStatuses),
+  }),
+);
+export type SharedWorkOrder = z.output<typeof sharedWorkOrdersSchema>[number];
+
 export const workOrderSchema = reportedWorkOrderSchema.extend({
   title: z.string(),
   description: z.string(),

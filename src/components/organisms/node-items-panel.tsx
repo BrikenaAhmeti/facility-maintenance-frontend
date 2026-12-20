@@ -126,9 +126,11 @@ type ItemEditor = { type: "add" } | { type: "rename" | "remove"; item: Item };
 export const NodeItemsPanel = ({
   clientId,
   node,
+  readOnly = false,
 }: {
   clientId: string;
   node: Pick<LayoutNode, "id" | "name">;
+  readOnly?: boolean;
 }) => {
   const { t } = useTranslation("layout");
   const titleId = useId();
@@ -156,24 +158,26 @@ export const NodeItemsPanel = ({
       <h2 id={titleId} className="text-lg font-semibold wrap-anywhere">
         {t("items.nodeTitle", { name: node.name })}
       </h2>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <Button
-          size="sm"
-          disabled={mutation.isPending}
-          onClick={() => openEditor({ type: "add" })}
-        >
-          {t("items.add")}
-        </Button>
-        {Boolean(items.data?.length) && (
-          <Link
-            to="/client/layout/$nodeId/qr"
-            params={{ nodeId: node.id }}
-            className="rounded-sm text-sm font-medium text-blue-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-blue-700"
+      {!readOnly && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Button
+            size="sm"
+            disabled={mutation.isPending}
+            onClick={() => openEditor({ type: "add" })}
           >
-            {t("items.qrLabels")}
-          </Link>
-        )}
-      </div>
+            {t("items.add")}
+          </Button>
+          {Boolean(items.data?.length) && (
+            <Link
+              to="/client/layout/$nodeId/qr"
+              params={{ nodeId: node.id }}
+              className="rounded-sm text-sm font-medium text-blue-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-blue-700"
+            >
+              {t("items.qrLabels")}
+            </Link>
+          )}
+        </div>
+      )}
       {items.isPending ? (
         <p role="status" className="flex items-center gap-2 text-sm">
           <Spinner /> {t("items.loading")}
@@ -193,33 +197,35 @@ export const NodeItemsPanel = ({
               <p className="min-w-0 text-sm font-medium wrap-anywhere">
                 {item.name}
               </p>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={mutation.isPending}
-                  aria-label={t("items.renameItem", { name: item.name })}
-                  onClick={() => openEditor({ type: "rename", item })}
-                >
-                  {t("rename")}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  disabled={mutation.isPending}
-                  aria-label={t("items.removeItem", { name: item.name })}
-                  onClick={() => openEditor({ type: "remove", item })}
-                >
-                  {t("items.remove")}
-                </Button>
-              </div>
+              {!readOnly && (
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={mutation.isPending}
+                    aria-label={t("items.renameItem", { name: item.name })}
+                    onClick={() => openEditor({ type: "rename", item })}
+                  >
+                    {t("rename")}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={mutation.isPending}
+                    aria-label={t("items.removeItem", { name: item.name })}
+                    onClick={() => openEditor({ type: "remove", item })}
+                  >
+                    {t("items.remove")}
+                  </Button>
+                </div>
+              )}
             </li>
           ))}
         </ul>
       ) : (
         <p className="text-sm text-slate-600">{t("items.empty")}</p>
       )}
-      {editor?.type === "add" && (
+      {!readOnly && editor?.type === "add" && (
         <AddItemsDialog
           pending={mutation.isPending}
           error={error}
@@ -227,7 +233,7 @@ export const NodeItemsPanel = ({
           onSave={save}
         />
       )}
-      {editor?.type === "rename" && (
+      {!readOnly && editor?.type === "rename" && (
         <RenameItemDialog
           item={editor.item}
           pending={mutation.isPending}
@@ -236,7 +242,7 @@ export const NodeItemsPanel = ({
           onSave={save}
         />
       )}
-      {editor?.type === "remove" && (
+      {!readOnly && editor?.type === "remove" && (
         <ConfirmDialog
           open
           title={t("items.confirmRemove", { name: editor.item.name })}

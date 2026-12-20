@@ -20,6 +20,10 @@ const nodeSchema = z.object({
   isUnit: z.boolean(),
   covered: z.boolean().nullable(),
   effectiveCovered: z.boolean(),
+  siteRef: z.uuid().nullish(),
+  city: z.string().nullish(),
+  siteBinding: z.enum(["bound", "ambiguous", "unmatched"]).nullish(),
+  unitId: layoutNodeId.nullish(),
 });
 
 type Node = z.output<typeof nodeSchema>;
@@ -49,6 +53,49 @@ export const findLayoutPath = (
     const path = findLayoutPath(node.children, id);
     if (path) return [node, ...path];
   }
+};
+
+export const canMoveLayoutNode = (
+  nodes: LayoutNode[],
+  node: LayoutNode,
+  parentId: string | null,
+) =>
+  parentId === null
+    ? Boolean(node.address)
+    : Boolean(findLayoutPath(nodes, parentId)) &&
+      !findLayoutPath([node], parentId);
+
+export const layoutUsage = (nodes: LayoutNode[]) => {
+  let activeNodes = 0;
+  const coveredUnits = new Set<string>();
+  const count = (branches: LayoutNode[]) => {
+    for (const node of branches) {
+      activeNodes++;
+      if (node.siteRef && node.unitId && node.effectiveCovered)
+        coveredUnits.add(node.unitId);
+      count(node.children);
+    }
+  };
+  count(nodes);
+  return {
+    sites: nodes.filter(
+      ({ siteBinding, siteRef }) => siteBinding === "bound" && siteRef,
+    ).length,
+    nodes: activeNodes,
+    coveredUnits: coveredUnits.size,
+  };
+};
+
+export const layoutLimit = (details: unknown) => {
+  if (
+    typeof details === "object" &&
+    details !== null &&
+    "limit" in details &&
+    typeof details.limit === "number" &&
+    Number.isSafeInteger(details.limit) &&
+    details.limit >= 0
+  )
+    return details.limit;
 };
 
 const mapLayout = (
@@ -85,8 +132,7 @@ export const applyLayoutEdit = (nodes: LayoutNode[], edit: LayoutEdit) => {
     const parent = parentId
       ? findLayoutPath(nodes, parentId)?.at(-1)
       : undefined;
-    if (parentId && (!parent || findLayoutPath([source], parentId)))
-      return nodes;
+    if (!canMoveLayoutNode(nodes, source, parentId)) return nodes;
 
     const moved = applyCoverage(
       { ...source, parentId },

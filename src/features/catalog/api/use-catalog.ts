@@ -21,11 +21,11 @@ type ItemTypeAction =
   | { type: "rename"; id: string; body: Pick<ItemType, "name"> }
   | { type: "deactivate"; id: string };
 
-export const useCatalogCategories = () => {
+export const useCatalogCategories = (enabled = true) => {
   const { user } = useAuth();
   return useQuery({
     queryKey: ["catalog", "categories"],
-    enabled: Boolean(user),
+    enabled: Boolean(user) && enabled,
     queryFn: async ({ signal }) =>
       parseApiResponse(
         categoriesSchema,

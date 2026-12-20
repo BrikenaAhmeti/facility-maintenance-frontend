@@ -24,7 +24,7 @@ export const AddLayoutChildDialog = ({
   onSave: (child: Pick<LayoutNode, "name" | "type">) => void;
 }) => {
   const { t } = useTranslation("layout");
-  const { field, validate } = useFormValidation(childNodeForm(t), {
+  const { field, validate, reset } = useFormValidation(childNodeForm(t), {
     type: "",
     name: "",
   });
@@ -41,6 +41,31 @@ export const AddLayoutChildDialog = ({
       }}
     >
       <fieldset className="grid gap-4" disabled={pending}>
+        <div className="space-y-2">
+          <p className="text-sm font-medium">{t("templates.title")}</p>
+          <div className="flex flex-wrap gap-2">
+            {(["area", "floor"] as const).map((type) => (
+              <Button
+                key={type}
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  const name = field("name").value;
+                  const currentTemplate =
+                    name === t("templates.area") ||
+                    name === t("templates.floor");
+                  reset({
+                    type,
+                    name:
+                      !name || currentTemplate ? t(`templates.${type}`) : name,
+                  });
+                }}
+              >
+                {t(`templates.${type}`)}
+              </Button>
+            ))}
+          </div>
+        </div>
         <SelectField {...field("type")} label={t("type")} required>
           <option value="" disabled>
             {t("chooseType")}

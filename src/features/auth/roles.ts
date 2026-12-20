@@ -9,6 +9,12 @@ export const roles = [
 
 type Role = (typeof roles)[number];
 
+export const clientRoles = [
+  "client_admin",
+  "client_user",
+  "client_technician",
+] as const;
+
 export const roleHomes = {
   platform_admin: "/admin",
   dispatcher: "/dispatch",

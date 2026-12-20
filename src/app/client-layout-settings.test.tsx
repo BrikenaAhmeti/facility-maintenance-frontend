@@ -113,6 +113,7 @@ it("moves branches and edits unit settings and residents with optimistic rollbac
     unitIds: [otherUnit],
   };
   let users = [rina, luan];
+  const failedDrag = pauseResponse();
   const failedMove = pauseResponse();
   const coverageSave = pauseResponse();
   const failedUnit = pauseResponse();
@@ -121,6 +122,13 @@ it("moves branches and edits unit settings and residents with optimistic rollbac
   const move = vi.fn(async ({ request }: { request: Request }) => {
     expect(await request.json()).toEqual({ parentId: annex.id });
     if (move.mock.calls.length === 1) {
+      await failedDrag.wait;
+      return HttpResponse.json(
+        { code: "NODE_SITE_LIMIT_REACHED", details: { limit: 500 } },
+        { status: 409 },
+      );
+    }
+    if (move.mock.calls.length === 2) {
       await failedMove.wait;
       return HttpResponse.json({ code: "HTTP_ERROR" }, { status: 422 });
     }
@@ -204,6 +212,27 @@ it("moves branches and edits unit settings and residents with optimistic rollbac
     fireEvent.click(
       await screen.findByRole("button", { name: "Expand Main site" }),
     );
+    const branch = (name: string) =>
+      within(
+        screen
+          .getByText(name, { selector: "button[aria-pressed]" })
+          .closest("li")!,
+      );
+    const dataTransfer = new DataTransfer();
+    fireEvent.dragStart(screen.getByRole("button", { name: "Unit 2" }), {
+      dataTransfer,
+    });
+    const destination = screen.getByRole("button", { name: "Annex" });
+    fireEvent.dragOver(destination, { dataTransfer });
+    fireEvent.drop(destination, { dataTransfer });
+    await waitFor(() =>
+      expect(branch("Annex").getByText("Unit 2")).toBeTruthy(),
+    );
+    failedDrag.release();
+    await screen.findByText("This site allows up to 500 active nodes.");
+    expect(branch("Main site").getByText("Unit 2")).toBeTruthy();
+    expect(branch("Annex").queryByText("Unit 2")).toBeNull();
+
     fireEvent.click(screen.getByRole("button", { name: "Move Unit 2" }));
     const picker = within(
       await screen.findByRole("dialog", { name: "Move Unit 2" }),
@@ -221,12 +250,6 @@ it("moves branches and edits unit settings and residents with optimistic rollbac
     fireEvent.click(picker.getByRole("radio", { name: "Annex" }));
     fireEvent.click(picker.getByRole("button", { name: "Move" }));
 
-    const branch = (name: string) =>
-      within(
-        screen
-          .getByText(name, { selector: "button[aria-pressed]" })
-          .closest("li")!,
-      );
     await waitFor(() =>
       expect(branch("Annex").getByText("Unit 2")).toBeTruthy(),
     );
@@ -311,6 +334,7 @@ it("moves branches and edits unit settings and residents with optimistic rollbac
       childSettings.queryByRole("heading", { name: "Residents" }),
     ).toBeNull();
   } finally {
+    failedDrag.release();
     failedMove.release();
     coverageSave.release();
     failedUnit.release();

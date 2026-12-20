@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type DragEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/atoms/button";
 import { ConfirmDialog } from "@/components/molecules/confirm-dialog";
@@ -47,12 +47,24 @@ export const LayoutTree = ({
       ),
   );
   const [editor, setEditor] = useState<Editor | null>(null);
+  const [draggedId, setDraggedId] = useState<string>();
+  const [dropTarget, setDropTarget] = useState<string | null>();
+  const [invalidMove, setInvalidMove] = useState(false);
   const renameFocus = useRef<string | null>(null);
   const mutation = useLayoutAction(clientId);
   const selectedPath = editor
     ? findLayoutPath(nodes, editor.nodeId)
     : undefined;
   const selected = selectedPath?.at(-1);
+  const dragged = draggedId
+    ? findLayoutPath(nodes, draggedId)?.at(-1)
+    : undefined;
+  const blockedDrops = new Set<string>();
+  const blockBranch = (node: LayoutNode) => {
+    blockedDrops.add(node.id);
+    node.children.forEach(blockBranch);
+  };
+  if (dragged) blockBranch(dragged);
   const error = mutation.variables
     ? layoutActionError(t, mutation.error, mutation.variables.type)
     : undefined;
@@ -62,6 +74,7 @@ export const LayoutTree = ({
   };
   const openEditor = (type: Editor["type"], nodeId: string) => {
     mutation.reset();
+    setInvalidMove(false);
     setEditor({ type, nodeId });
   };
 
@@ -74,15 +87,23 @@ export const LayoutTree = ({
     });
   };
 
-  const save = (action: LayoutAction) => {
+  const moveNode = (id: string, parentId: string | null) => {
     if (mutation.isPending) return;
-    if (action.type === "move" && action.parentId) {
-      const destination = findLayoutPath(nodes, action.parentId) ?? [];
+    if (parentId) {
+      const destination = findLayoutPath(nodes, parentId) ?? [];
       setExpanded(
         (previous) =>
           new Set([...previous, ...destination.map(({ id }) => id)]),
       );
     }
+    mutation.mutate(
+      { type: "move", id, parentId },
+      { onSuccess: () => setEditor(null) },
+    );
+  };
+
+  const save = (action: Exclude<LayoutAction, { type: "move" }>) => {
+    if (mutation.isPending) return;
     mutation.mutate(action, {
       onSuccess: () => {
         if (action.type === "create" && action.body.parentId) {
@@ -92,6 +113,40 @@ export const LayoutTree = ({
         if (action.type !== "unit" && action.type !== "coverage") closeEditor();
       },
     });
+  };
+
+  const endDrag = () => {
+    setDraggedId(undefined);
+    setDropTarget(undefined);
+  };
+
+  const dropEvents = (parentId: string | null) => {
+    if (readOnly || !dragged || mutation.isPending) return {};
+    const valid =
+      parentId !== dragged.parentId &&
+      (parentId === null
+        ? Boolean(dragged.address)
+        : !blockedDrops.has(parentId));
+    return {
+      onDragOver: (event: DragEvent<HTMLDivElement>) => {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = valid ? "move" : "none";
+        setDropTarget(valid ? parentId : undefined);
+      },
+      onDragLeave: (event: DragEvent<HTMLDivElement>) => {
+        if (!(
+          event.relatedTarget instanceof Node &&
+          event.currentTarget.contains(event.relatedTarget)
+        ))
+          setDropTarget(undefined);
+      },
+      onDrop: (event: DragEvent<HTMLDivElement>) => {
+        event.preventDefault();
+        endDrag();
+        if (valid) moveNode(dragged.id, parentId);
+        else if (parentId !== dragged.parentId) setInvalidMove(true);
+      },
+    };
   };
 
   const renderBranches = (
@@ -107,7 +162,7 @@ export const LayoutTree = ({
       }
     >
       {branches.map((node) => {
-        const { id, name, type, address, children } = node;
+        const { id, name, type, address, city, siteBinding, children } = node;
         const open = expanded.has(id);
         const childGroupId = idPrefix + "-" + id;
         const renaming = editor?.type === "rename" && editor.nodeId === id;
@@ -115,7 +170,8 @@ export const LayoutTree = ({
         return (
           <li key={id}>
             <div
-              className={`grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-x-2 gap-y-2 rounded-lg px-2 py-3 ${activeNodeId === id ? "bg-blue-50" : ""}`}
+              className={`grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-x-2 gap-y-2 rounded-lg px-2 py-3 ${activeNodeId === id || dropTarget === id ? "bg-blue-50" : ""} ${dropTarget === id ? "ring-2 ring-inset ring-blue-600" : ""}`}
+              {...dropEvents(id)}
             >
               {children.length > 0 ? (
                 <button
@@ -148,8 +204,22 @@ export const LayoutTree = ({
                     <button
                       type="button"
                       aria-pressed={activeNodeId === id}
-                      className="cursor-pointer rounded-sm text-start font-medium wrap-anywhere text-blue-800 underline underline-offset-4 hover:text-blue-950 focus-visible:outline-2 focus-visible:outline-blue-700"
+                      draggable={!readOnly && !mutation.isPending}
+                      title={readOnly ? undefined : t("dragNode", { name })}
+                      className={`rounded-sm text-start font-medium wrap-anywhere text-blue-800 underline underline-offset-4 hover:text-blue-950 focus-visible:outline-2 focus-visible:outline-blue-700 ${readOnly ? "cursor-pointer" : "cursor-grab active:cursor-grabbing"}`}
                       onClick={() => onSelectNode(id)}
+                      onDragStart={(event) => {
+                        if (readOnly || mutation.isPending) {
+                          event.preventDefault();
+                          return;
+                        }
+                        mutation.reset();
+                        setInvalidMove(false);
+                        event.dataTransfer.effectAllowed = "move";
+                        event.dataTransfer.setData("text/plain", id);
+                        setDraggedId(id);
+                      }}
+                      onDragEnd={endDrag}
                     >
                       {name}
                     </button>
@@ -157,8 +227,17 @@ export const LayoutTree = ({
                       {t(`types.${type}`)}
                     </p>
                     {address && (
-                      <p className="text-sm text-slate-600">{address}</p>
+                      <p className="text-sm text-slate-600">
+                        <span>{address}</span>
+                        {city && <span>{", " + city}</span>}
+                      </p>
                     )}
+                    {siteBinding === "ambiguous" ||
+                    siteBinding === "unmatched" ? (
+                      <p className="text-sm text-amber-900">
+                        {t(`siteBinding.${siteBinding}`)}
+                      </p>
+                    ) : null}
                   </div>
                   {!readOnly && (
                     <div className="col-start-2 flex flex-wrap gap-2">
@@ -233,7 +312,21 @@ export const LayoutTree = ({
 
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-2 sm:p-3">
+      {!editor &&
+        (invalidMove || (mutation.variables?.type === "move" && error)) && (
+          <p role="alert" className="px-2 py-2 text-sm text-red-700">
+            {invalidMove ? t("errors.destination") : error}
+          </p>
+        )}
       {renderBranches(nodes)}
+      {dragged?.parentId && dragged.address && (
+        <div
+          {...dropEvents(null)}
+          className={`mt-2 rounded-lg border border-dashed p-3 text-center text-sm ${dropTarget === null ? "border-blue-600 bg-blue-50" : "border-slate-300"}`}
+        >
+          {t("dropAtTopLevel")}
+        </div>
+      )}
       {editor?.type === "create" && selected && (
         <AddLayoutChildDialog
           node={selected}
@@ -268,9 +361,7 @@ export const LayoutTree = ({
           pending={mutation.isPending}
           error={error}
           onClose={closeEditor}
-          onSave={(parentId) =>
-            save({ type: "move", id: selected.id, parentId })
-          }
+          onSave={(parentId) => moveNode(selected.id, parentId)}
         />
       )}
       {editor?.type === "settings" && selected && (

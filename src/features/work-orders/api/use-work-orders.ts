@@ -1,6 +1,12 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  skipToken,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import type { WorkOrderFilters } from "@/features/work-orders/work-order-list";
 import {
+  sharedWorkOrdersSchema,
   suggestedTechniciansSchema,
   workOrderDetailSchema,
   workOrderPageSchema,
@@ -11,6 +17,7 @@ import { ApiError, maintenanceApi, parseApiResponse } from "@/lib/api-client";
 import { listPageSize } from "@/lib/page-schema";
 
 export const workOrderListKey = ["work-orders", "list"] as const;
+export const sharedWorkOrderKey = ["work-orders", "shared"] as const;
 const detailKey = (id: string) => ["work-orders", "detail", id] as const;
 
 export const useWorkOrders = (filters: WorkOrderFilters) =>
@@ -38,6 +45,18 @@ export const useWorkOrder = (id: string) =>
       ),
     refetchInterval: ({ state }) =>
       state.data?.attachments.length ? 4 * 60_000 : false,
+  });
+
+export const useSharedWorkOrders = (clientId: string | null) =>
+  useQuery({
+    queryKey: [...sharedWorkOrderKey, clientId],
+    queryFn: clientId
+      ? async ({ signal }) =>
+          parseApiResponse(
+            sharedWorkOrdersSchema,
+            await maintenanceApi("work-orders/shared", { signal }),
+          )
+      : skipToken,
   });
 
 export const useSuggestedTechnicians = (id: string, enabled: boolean) =>
@@ -86,6 +105,7 @@ export const useWorkOrderAction = (id: string) => {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: detailKey(id) }),
       queryClient.invalidateQueries({ queryKey: workOrderListKey }),
+      queryClient.invalidateQueries({ queryKey: sharedWorkOrderKey }),
     ]);
 
   return useMutation({

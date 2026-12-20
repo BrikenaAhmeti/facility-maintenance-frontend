@@ -2,11 +2,14 @@
   "report": {
     "title": "Raporto një problem",
     "clientId": "ID-ja e klientit",
-    "chooseItem": "Zgjidh një pajisje",
-    "chooseLocation": "Zgjidh një vendndodhje për të parë pajisjet e saj.",
+    "chooseTarget": "Zgjidh një vendndodhje ose pajisje",
+    "chooseLocation": "Zgjidh një vendndodhje nga struktura.",
+    "reportPlace": "Raporto këtë vendndodhje",
+    "chooseCategory": "Zgjidh një kategori",
     "items": "Pajisjet",
     "emptyLayout": "Ky klient nuk ka vendndodhje.",
     "emptyItems": "Në këtë vendndodhje nuk ka pajisje.",
+    "emptyCategories": "Nuk ka kategori të disponueshme për raportim.",
     "uncoveredLocation": "Kjo vendndodhje është jashtë mbulimit të mirëmbajtjes.",
     "fields": {
       "title": "Titulli",
@@ -20,13 +23,19 @@
     "errors": {
       "clientId": "Shkruaj një ID të vlefshme të klientit.",
       "item": "Zgjidh një pajisje të mbuluar.",
+      "place": "Zgjidh një vendndodhje të mbuluar.",
+      "category": "Zgjidh një kategori për këtë vendndodhje.",
       "title": "Shkruaj një titull me deri në 160 karaktere.",
       "description": "Shkruaj një përshkrim me deri në 5 000 karaktere.",
       "priority": "Zgjidh një prioritet.",
       "layout": "Struktura nuk mund të ngarkohej.",
       "items": "Pajisjet nuk mund të ngarkoheshin.",
+      "categories": "Kategoritë e raportimit nuk u ngarkuan.",
       "submit": "Raporti nuk mund të dërgohej. Provo përsëri.",
-      "itemNotCovered": "Kjo pajisje është jashtë mbulimit të mirëmbajtjes. Zgjidh një pajisje të mbuluar për të vazhduar."
+      "itemNotCovered": "Kjo pajisje është jashtë mbulimit të mirëmbajtjes. Zgjidh një pajisje të mbuluar për të vazhduar.",
+      "categoryNotCovered": "Kjo kategori nuk mbulohet nga plani.",
+      "inactiveSite": "Kjo vendndodhje nuk përfshihet në lokacionet aktive të paguara.",
+      "syncing": "Lokacioni ose plani i tij ende po sinkronizohet. Provo sërish pas pak."
     },
     "photos": {
       "choose": "Shto foto",

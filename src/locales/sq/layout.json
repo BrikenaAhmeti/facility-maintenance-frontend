@@ -3,7 +3,10 @@
   "loading": "Duke u ngarkuar struktura…",
   "firstLocation": "Shto lokacionin e parë",
   "addLocation": "Shto lokacionin",
+  "paidAddressHint": "Përdor qytetin dhe adresën nga plani yt i paguar.",
+  "empty": "Ende nuk është shtuar asnjë lokacion.",
   "name": "Emri",
+  "city": "Qyteti",
   "address": "Adresa",
   "type": "Lloji",
   "chooseType": "Zgjidh një lloj",
@@ -19,17 +22,43 @@
   "collapse": "Palos {{name}}",
   "addChild": "Shto nënnyje",
   "addChildTo": "Shto nënnyje te {{name}}",
+  "templates": {
+    "title": "Modelet",
+    "area": "Hapësirë e përbashkët",
+    "floor": "Kat"
+  },
   "rename": "Riemërto",
   "renameNode": "Riemërto {{name}}",
   "saveName": "Ruaj emrin",
   "move": "Zhvendos",
   "moveNode": "Zhvendos {{name}}",
+  "dragNode": "Tërhiq {{name}} për ta zhvendosur",
+  "dropAtTopLevel": "Lësho këtu për ta bërë lokacion të nivelit kryesor",
   "destination": "Destinacioni",
   "topLevel": "Niveli kryesor",
   "moveRequiresAddress": "Nyjës i duhet një adresë për t’u zhvendosur në nivelin kryesor.",
   "settings": "Cilësimet",
   "nodeSettings": "Cilësimet për {{name}}",
   "unit": "Njësi",
+  "views": {
+    "label": "Pamjet e pronës",
+    "layout": "Struktura"
+  },
+  "shared": {
+    "title": "Problemet e përbashkëta",
+    "empty": "Nuk është raportuar asnjë problem në hapësirat e përbashkëta.",
+    "loadError": "Problemet e përbashkëta nuk u ngarkuan."
+  },
+  "usage": {
+    "title": "Përdorimi aktual i planit",
+    "sites": "Lokacione të lidhura me planin",
+    "nodes": "Nyje aktive",
+    "coveredUnits": "Njësi me mbulim"
+  },
+  "siteBinding": {
+    "ambiguous": "Nuk mund të përcaktohet me siguri lokacioni i paguar për këtë adresë.",
+    "unmatched": "Ky lokacion nuk përfshihet në planin tënd të paguar."
+  },
   "coverage": {
     "label": "Mbulimi",
     "inherit": "Trashëgo ({{coverage}})",
@@ -78,7 +107,8 @@
       "customType": "Zgjidh një lloj global pajisjeje për këtë klient.",
       "pending": "Ndryshimi i mëparshëm i pajisjes ende po përpunohet. Provo sërish pas pak.",
       "loadLabels": "Etiketat QR nuk u ngarkuan.",
-      "print": "Etiketat nuk u përgatitën për printim."
+      "print": "Etiketat nuk u përgatitën për printim.",
+      "acLimit": "Ky lokacion ka arritur kufirin prej {{limit}} kondicionerësh të regjistruar."
     }
   },
   "delete": "Fshi",
@@ -94,12 +124,24 @@
     "unit": "Cilësimi i njësisë nuk u ruajt.",
     "delete": "Nyja nuk u fshi.",
     "name": "Shkruaj një emër me 1 deri në 120 karaktere.",
+    "city": "Shkruaj një qytet me 1 deri në 120 karaktere.",
     "address": "Shkruaj një adresë me 1 deri në 500 karaktere.",
     "type": "Zgjidh një lloj nyjeje.",
     "destination": "Zgjidh një destinacion të vlefshëm.",
     "cycle": "Zgjidh një destinacion jashtë kësaj dege.",
     "duplicate": "Në këtë nivel ka tashmë një nyje me këtë emër.",
     "busy": "Po kryhet një ndryshim tjetër. Provo sërish pas pak.",
-    "pending": "Ndryshimi u ruajt dhe ende po përpunohet."
+    "pending": "Ndryshimi u ruajt dhe ende po përpunohet.",
+    "paidSite": "Kjo adresë nuk përputhet me një lokacion të paguar. Kontrollo qytetin dhe adresën në plan.",
+    "siteInUse": "Ky lokacion i paguar është shtuar tashmë.",
+    "siteAmbiguous": "Kjo adresë përputhet me disa lokacione të paguara. Kontrollo qytetin dhe adresën në plan.",
+    "planRequired": "Për të ndryshuar lokacionet duhet një plan aktiv i paguar.",
+    "planUnavailable": "Plani yt ende po sinkronizohet. Provo sërish pas pak.",
+    "sharedOnly": "Plani i këtij lokacioni mbulon vetëm hapësirat e përbashkëta.",
+    "openWorkOrders": "Ky lokacion ose një hapësirë nën të ka një urdhër pune të hapur. Urdhrat duhet të konfirmohen ose të anulohen para se ta fshish.",
+    "planLimit": "Ky ndryshim tejkalon një kufi të planit tënd.",
+    "nodeLimit": "Plani yt lejon deri në {{limit}} nyje aktive.",
+    "siteNodeLimit": "Ky lokacion lejon deri në {{limit}} nyje aktive.",
+    "coveredUnitLimit": "Ky lokacion lejon deri në {{limit}} njësi me mbulim."
   }
 }

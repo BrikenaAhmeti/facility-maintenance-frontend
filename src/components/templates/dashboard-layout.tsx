@@ -5,7 +5,7 @@ import { LanguageSwitcher } from "@/components/molecules/language-switcher";
 import { RegistrationNavigation } from "@/components/organisms/registration-navigation";
 import { UserMenu } from "@/components/organisms/user-menu";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
-import { roleHomes, roleLabels } from "@/features/auth/roles";
+import { clientRoles, roleHomes, roleLabels } from "@/features/auth/roles";
 import { defaultBrandPalette } from "@/lib/brand";
 
 const navigationLink =
@@ -78,17 +78,19 @@ export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
               </>
             )}
             {user.role === "client_admin" && (
-              <>
-                <Link to="/client/users" className={navigationLink}>
-                  {management("people.users")}
-                </Link>
-                <Link to="/client/layout" className={navigationLink}>
-                  {layout("title")}
-                </Link>
-                <Link to="/client/billing" className={navigationLink}>
-                  {billing("title")}
-                </Link>
-              </>
+              <Link to="/client/users" className={navigationLink}>
+                {management("people.users")}
+              </Link>
+            )}
+            {clientRoles.some((role) => role === user.role) && (
+              <Link to="/client/layout" className={navigationLink}>
+                {layout("title")}
+              </Link>
+            )}
+            {user.role === "client_admin" && (
+              <Link to="/client/billing" className={navigationLink}>
+                {billing("title")}
+              </Link>
             )}
             <Link to="/settings" className={navigationLink}>
               {t("settings.title")}

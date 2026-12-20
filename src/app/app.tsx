@@ -17,7 +17,7 @@ import type { CurrentUser } from "@/features/auth/api/auth-api";
 import { useAuth } from "@/features/auth/auth-context";
 import { authErrorMessage } from "@/features/auth/auth-error";
 import { AuthProvider } from "@/features/auth/auth-provider";
-import { roleHomes, type RoleHome } from "@/features/auth/roles";
+import { clientRoles, roleHomes, type RoleHome } from "@/features/auth/roles";
 import {
   billingId,
   recoveryTokenSchema,
@@ -73,10 +73,22 @@ const authLayoutRoute = createRoute({
 const loginRoute = createRoute({
   getParentRoute: () => authLayoutRoute,
   path: "login",
+  validateSearch: ({
+    setupLayout,
+  }: { setupLayout?: boolean } & SearchSchemaInput) => ({
+    setupLayout: setupLayout === true ? true : undefined,
+  }),
   component: LoginPage,
-  beforeLoad: ({ context }) => {
+  beforeLoad: ({ context, search }) => {
     const user = context.getUser();
-    if (user) throw redirect({ to: roleHomes[user.role], replace: true });
+    if (user)
+      throw redirect({
+        to:
+          search.setupLayout && user.role === "client_admin"
+            ? "/client/layout"
+            : roleHomes[user.role],
+        replace: true,
+      });
   },
 });
 
@@ -322,9 +334,13 @@ const clientBillingRoute = createRoute({
 const clientLayoutRoute = createRoute({
   getParentRoute: () => dashboardLayoutRoute,
   path: "client/layout",
-  beforeLoad: requireRole("client_admin"),
-  validateSearch: ({ nodeId }: { nodeId?: string } & SearchSchemaInput) => ({
+  beforeLoad: requireRole(...clientRoles),
+  validateSearch: ({
+    nodeId,
+    tab,
+  }: { nodeId?: string; tab?: "shared" } & SearchSchemaInput) => ({
     nodeId: layoutNodeId.safeParse(nodeId).data?.toLowerCase(),
+    tab: tab === "shared" ? ("shared" as const) : undefined,
   }),
   component: lazyRouteComponent(
     () => import("@/pages/client-layout-page"),

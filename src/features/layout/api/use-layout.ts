@@ -8,6 +8,7 @@ import {
 import type { TFunction } from "i18next";
 import {
   applyLayoutEdit,
+  layoutLimit,
   layoutPathSchema,
   layoutTreeSchema,
   type LayoutEdit,
@@ -19,6 +20,7 @@ const layoutKey = (clientId: string | null) => ["layout", clientId] as const;
 
 type CreateNode = Pick<LayoutNode, "name" | "type"> & {
   address?: string;
+  city?: string;
   parentId?: string;
 };
 
@@ -136,6 +138,30 @@ export const layoutActionError = (
     if (error.code === "NODE_MOVE_CYCLE") return t("errors.cycle");
     if (error.code === "NODE_ADDRESS_REQUIRED") return t("moveRequiresAddress");
     if (error.code === "NODE_CHANGE_PENDING") return t("errors.pending");
+    if (error.code === "NODE_PAID_SITE_REQUIRED") return t("errors.paidSite");
+    if (error.code === "NODE_SITE_IN_USE") return t("errors.siteInUse");
+    if (error.code === "NODE_SITE_AMBIGUOUS") return t("errors.siteAmbiguous");
+    if (error.code === "CLIENT_PLAN_REQUIRED") return t("errors.planRequired");
+    if (error.code === "CLIENT_PLAN_UNAVAILABLE")
+      return t("errors.planUnavailable");
+    if (error.code === "NODE_SHARED_ONLY") return t("errors.sharedOnly");
+    if (error.code === "NODE_HAS_OPEN_WORK_ORDERS")
+      return t("errors.openWorkOrders");
+    const limit = layoutLimit(error.details);
+    switch (error.code) {
+      case "NODE_LIMIT_REACHED":
+        return limit === undefined
+          ? t("errors.planLimit")
+          : t("errors.nodeLimit", { limit });
+      case "NODE_SITE_LIMIT_REACHED":
+        return limit === undefined
+          ? t("errors.planLimit")
+          : t("errors.siteNodeLimit", { limit });
+      case "NODE_COVERED_UNIT_LIMIT_REACHED":
+        return limit === undefined
+          ? t("errors.planLimit")
+          : t("errors.coveredUnitLimit", { limit });
+    }
   }
   return t(`errors.${action}`);
 };

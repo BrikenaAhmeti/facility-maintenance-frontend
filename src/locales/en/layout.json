@@ -3,7 +3,10 @@
   "loading": "Loading layout…",
   "firstLocation": "Add your first location",
   "addLocation": "Add location",
+  "paidAddressHint": "Use the city and address from your paid plan.",
+  "empty": "No locations have been added.",
   "name": "Name",
+  "city": "City",
   "address": "Address",
   "type": "Type",
   "chooseType": "Select a type",
@@ -19,17 +22,43 @@
   "collapse": "Collapse {{name}}",
   "addChild": "Add child",
   "addChildTo": "Add child to {{name}}",
+  "templates": {
+    "title": "Templates",
+    "area": "Shared area",
+    "floor": "Floor"
+  },
   "rename": "Rename",
   "renameNode": "Rename {{name}}",
   "saveName": "Save name",
   "move": "Move",
   "moveNode": "Move {{name}}",
+  "dragNode": "Drag {{name}} to move it",
+  "dropAtTopLevel": "Drop here to make this a top-level location",
   "destination": "Destination",
   "topLevel": "Top level",
   "moveRequiresAddress": "A node needs an address to move to the top level.",
   "settings": "Settings",
   "nodeSettings": "Settings for {{name}}",
   "unit": "Unit",
+  "views": {
+    "label": "Property views",
+    "layout": "Layout"
+  },
+  "shared": {
+    "title": "Shared issues",
+    "empty": "No shared issues have been reported.",
+    "loadError": "Could not load shared issues."
+  },
+  "usage": {
+    "title": "Current plan usage",
+    "sites": "Linked paid sites",
+    "nodes": "Active nodes",
+    "coveredUnits": "Covered units"
+  },
+  "siteBinding": {
+    "ambiguous": "The paid site for this location could not be matched uniquely.",
+    "unmatched": "This location is outside your paid sites."
+  },
   "coverage": {
     "label": "Coverage",
     "inherit": "Inherit ({{coverage}})",
@@ -78,7 +107,8 @@
       "customType": "Select a global item type for this client.",
       "pending": "A previous item change is still being processed. Try again in a moment.",
       "loadLabels": "Could not load the QR labels.",
-      "print": "Could not prepare the labels for printing."
+      "print": "Could not prepare the labels for printing.",
+      "acLimit": "This site has reached its limit of {{limit}} registered AC units."
     }
   },
   "delete": "Delete",
@@ -94,12 +124,24 @@
     "unit": "Could not save the unit setting.",
     "delete": "Could not delete the node.",
     "name": "Enter a name between 1 and 120 characters.",
+    "city": "Enter a city between 1 and 120 characters.",
     "address": "Enter an address between 1 and 500 characters.",
     "type": "Select a node type.",
     "destination": "Select a valid destination.",
     "cycle": "Choose a destination outside this branch.",
     "duplicate": "This level already has a node with that name.",
     "busy": "Another change is in progress. Try again in a moment.",
-    "pending": "The change was saved and is still being processed."
+    "pending": "The change was saved and is still being processed.",
+    "paidSite": "This address does not match a paid site. Check the city and address on your plan.",
+    "siteInUse": "This paid site already has a location.",
+    "siteAmbiguous": "This address matches multiple paid sites. Check the city and address on your plan.",
+    "planRequired": "An active paid plan is required to change locations.",
+    "planUnavailable": "Your plan is still syncing. Try again in a moment.",
+    "sharedOnly": "This site’s plan covers shared areas only.",
+    "openWorkOrders": "This location or a place below it has an open work order. Those orders must be confirmed or cancelled before you can delete it.",
+    "planLimit": "This change exceeds a limit on your plan.",
+    "nodeLimit": "Your plan allows up to {{limit}} active nodes.",
+    "siteNodeLimit": "This site allows up to {{limit}} active nodes.",
+    "coveredUnitLimit": "This site allows up to {{limit}} covered units."
   }
 }

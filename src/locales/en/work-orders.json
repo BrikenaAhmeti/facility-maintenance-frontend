@@ -2,11 +2,14 @@
   "report": {
     "title": "Report a problem",
     "clientId": "Client ID",
-    "chooseItem": "Choose an item",
-    "chooseLocation": "Choose a location to see its items.",
+    "chooseTarget": "Choose a place or item",
+    "chooseLocation": "Choose a location in the layout.",
+    "reportPlace": "Report this place",
+    "chooseCategory": "Choose a category",
     "items": "Items",
     "emptyLayout": "There are no locations for this client.",
     "emptyItems": "There are no items at this location.",
+    "emptyCategories": "No report categories are available.",
     "uncoveredLocation": "This location is outside maintenance coverage.",
     "fields": {
       "title": "Title",
@@ -20,13 +23,19 @@
     "errors": {
       "clientId": "Enter a valid client ID.",
       "item": "Choose a covered item.",
+      "place": "Choose a covered place.",
+      "category": "Choose a category for this place.",
       "title": "Enter a title of up to 160 characters.",
       "description": "Enter a description of up to 5,000 characters.",
       "priority": "Choose a priority.",
       "layout": "The layout could not be loaded.",
       "items": "The items could not be loaded.",
+      "categories": "The report categories could not be loaded.",
       "submit": "The report could not be submitted. Try again.",
-      "itemNotCovered": "This item is outside maintenance coverage. Choose a covered item to continue."
+      "itemNotCovered": "This item is outside maintenance coverage. Choose a covered item to continue.",
+      "categoryNotCovered": "This category is outside the plan’s coverage.",
+      "inactiveSite": "This location is outside the active paid sites.",
+      "syncing": "The location or its plan is still syncing. Try again in a moment."
     },
     "photos": {
       "choose": "Add photos",

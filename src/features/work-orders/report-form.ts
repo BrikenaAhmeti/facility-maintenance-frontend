@@ -1,16 +1,11 @@
 import type { TFunction } from "i18next";
 import { z } from "zod";
 import { itemId } from "@/features/items/item-model";
+import { layoutNodeId } from "@/features/layout/layout-model";
 import { workOrderPriorities } from "@/features/work-orders/work-order-model";
 
-export const reportFormSchema = (t: TFunction<"work-orders">) =>
-  z.object({
-    itemId: z
-      .string()
-      .refine(
-        (value) => itemId.safeParse(value).success,
-        t("report.errors.item"),
-      ),
+export const reportFormSchema = (t: TFunction<"work-orders">) => {
+  const fields = {
     title: z
       .string()
       .trim()
@@ -24,7 +19,44 @@ export const reportFormSchema = (t: TFunction<"work-orders">) =>
     priority: z.enum(workOrderPriorities, {
       error: t("report.errors.priority"),
     }),
-  });
+  };
+  return z
+    .discriminatedUnion("target", [
+      z.object({
+        target: z.literal("item"),
+        itemId: z
+          .string()
+          .refine(
+            (value) => itemId.safeParse(value).success,
+            t("report.errors.item"),
+          ),
+        ...fields,
+      }),
+      z.object({
+        target: z.literal("place"),
+        nodeId: z
+          .string()
+          .refine(
+            (value) => layoutNodeId.safeParse(value).success,
+            t("report.errors.place"),
+          ),
+        category: z
+          .string()
+          .trim()
+          .min(1, t("report.errors.category"))
+          .max(128, t("report.errors.category")),
+        ...fields,
+      }),
+    ])
+    .transform((value) => ({
+      ...(value.target === "item"
+        ? { itemId: value.itemId }
+        : { nodeId: value.nodeId, category: value.category }),
+      title: value.title,
+      description: value.description,
+      priority: value.priority,
+    }));
+};
 
 export type ReportInput = z.output<ReturnType<typeof reportFormSchema>>;
 

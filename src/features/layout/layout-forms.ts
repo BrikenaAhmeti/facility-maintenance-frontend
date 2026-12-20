@@ -1,7 +1,7 @@
 import type { TFunction } from "i18next";
 import { z } from "zod";
 import {
-  findLayoutPath,
+  canMoveLayoutNode,
   nodeTypes,
   type LayoutNode,
 } from "@/features/layout/layout-model";
@@ -19,7 +19,10 @@ export const nodeNameForm = (t: TFunction<"layout">) =>
   z.object({ name: textField(120, t("errors.name")) });
 
 export const firstLocationForm = (t: TFunction<"layout">) =>
-  nodeNameForm(t).extend({ address: textField(500, t("errors.address")) });
+  nodeNameForm(t).extend({
+    city: textField(120, t("errors.city")),
+    address: textField(500, t("errors.address")),
+  });
 
 export const childNodeForm = (t: TFunction<"layout">) =>
   nodeNameForm(t).extend({
@@ -38,9 +41,7 @@ export const moveNodeForm = (
       .string()
       .refine(
         (id) =>
-          id === rootDestination
-            ? Boolean(node.address)
-            : Boolean(findLayoutPath(nodes, id)) && !findLayoutPath([node], id),
+          canMoveLayoutNode(nodes, node, id === rootDestination ? null : id),
         t("errors.destination"),
       )
       .transform((id) => (id === rootDestination ? null : id)),

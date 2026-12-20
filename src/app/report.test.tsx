@@ -54,6 +54,12 @@ const room: LayoutNode = {
   covered: true,
   effectiveCovered: true,
 };
+const stairwell: LayoutNode = {
+  ...room,
+  id: "000000000000000000000004",
+  type: "area",
+  name: "Stairwell",
+};
 
 const openReport = async (staff = false) => {
   vi.stubEnv("VITE_IDENTITY_URL", "");
@@ -64,7 +70,7 @@ const openReport = async (staff = false) => {
   const clientId = crypto.randomUUID();
   const layout = vi.fn(({ request }: { request: Request }) => {
     expect(new URL(request.url).searchParams.get("clientId")).toBe(clientId);
-    return HttpResponse.json([{ ...root, children: [room] }]);
+    return HttpResponse.json([{ ...root, children: [room, stairwell] }]);
   });
   const items = vi.fn(() => HttpResponse.json([socket]));
   server.use(
@@ -87,6 +93,9 @@ const openReport = async (staff = false) => {
     ),
     http.get(endpoint("/api/property/nodes"), layout),
     http.get(endpoint(`/api/property/nodes/${room.id}/items`), items),
+    http.get(endpoint(`/api/property/nodes/${stairwell.id}/items`), () =>
+      HttpResponse.json([]),
+    ),
   );
   render(
     <StrictMode>
@@ -302,4 +311,53 @@ it("loads the specified client layout for platform staff", async () => {
   });
   expect(await screen.findByRole("button", { name: "Main site" })).toBeTruthy();
   expect(layout).toHaveBeenCalledTimes(1);
+});
+
+it("reports a covered stairwell with its category when there are no items", async () => {
+  const order = { id: crypto.randomUUID(), number: "WO-2026-00044" };
+  const create = vi.fn(async ({ request }: { request: Request }) => {
+    expect(request.headers.get("Idempotency-Key")).toBeTruthy();
+    expect(await request.json()).toEqual({
+      nodeId: stairwell.id,
+      category: "electrical",
+      title: "Stairwell lights are out",
+      description: "The lower landing is dark.",
+      priority: "normal",
+    });
+    return HttpResponse.json(order, { status: 201 });
+  });
+  server.use(
+    http.get(endpoint("/api/property/catalog/categories"), () =>
+      HttpResponse.json([
+        { code: "electrical", name: { en: "Electrical", sq: "Elektrike" } },
+      ]),
+    ),
+    http.post(workOrders, create),
+  );
+  await openReport();
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Expand Main site" }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Stairwell" }));
+  await screen.findByText("There are no items at this location.");
+  fireEvent.click(screen.getByRole("radio", { name: "Report this place" }));
+  const category = await screen.findByRole("combobox", { name: "Category" });
+  await screen.findByRole("option", { name: "Electrical" });
+  fireEvent.change(screen.getByLabelText("Title"), {
+    target: { value: "Stairwell lights are out" },
+  });
+  fireEvent.change(screen.getByLabelText("Description"), {
+    target: { value: "The lower landing is dark." },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Submit report" }));
+  await screen.findByText("Choose a category for this place.");
+  expect(create).not.toHaveBeenCalled();
+  fireEvent.change(category, { target: { value: "electrical" } });
+  fireEvent.click(screen.getByRole("button", { name: "Submit report" }));
+  expect(
+    (await screen.findByRole("link", { name: order.number })).getAttribute(
+      "href",
+    ),
+  ).toBe("/work-orders/" + order.id);
+  expect(create).toHaveBeenCalledOnce();
 });

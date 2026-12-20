@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
 import { itemsSchema, type Item } from "@/features/items/item-model";
+import { layoutLimit } from "@/features/layout/layout-model";
 import { ApiError, parseApiResponse, propertyApi } from "@/lib/api-client";
 
 const nodeItemsKey = (clientId: string | null, nodeId: string | undefined) =>
@@ -96,6 +97,12 @@ export const itemActionError = (
     if (error.code === "CATALOG_CUSTOM_NOT_ALLOWED")
       return t("items.errors.customType");
     if (error.code === "ITEM_EVENT_PENDING") return t("items.errors.pending");
+    if (error.code === "ITEM_AC_LIMIT_REACHED") {
+      const limit = layoutLimit(error.details);
+      return limit === undefined
+        ? t("errors.planLimit")
+        : t("items.errors.acLimit", { limit });
+    }
   }
   return t(`items.errors.${type}`);
 };

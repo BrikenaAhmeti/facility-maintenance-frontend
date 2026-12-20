@@ -38,7 +38,11 @@ export const ActivateAccountPage = () => {
             });
             if (result.success) {
               showToast({ message: t("activationComplete"), tone: "success" });
-              await navigate({ to: "/login", replace: true });
+              await navigate({
+                to: "/login",
+                search: { setupLayout: true },
+                replace: true,
+              });
             }
           }}
         >

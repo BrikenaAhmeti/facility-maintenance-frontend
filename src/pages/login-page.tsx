@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/atoms/button";
@@ -43,6 +43,7 @@ export const LoginPage = () => {
   const { t: registration } = useTranslation("registration");
   const { t: billing } = useTranslation("billing");
   const navigate = useNavigate();
+  const { setupLayout } = useSearch({ from: "/auth-layout/login" });
   const { signIn, suspended } = useAuth();
   const { submit, pending, error } = useAuthAction(signIn);
   const [attemptedEmail, setAttemptedEmail] = useState("");
@@ -77,7 +78,14 @@ export const LoginPage = () => {
           setAttemptedEmail(form.data.email.toLowerCase());
           const result = await submit(form.data);
           if (result.success) {
-            await navigate({ to: roleHomes[result.data.role], replace: true });
+            const { role } = result.data;
+            await navigate({
+              to:
+                setupLayout && role === "client_admin"
+                  ? "/client/layout"
+                  : roleHomes[role],
+              replace: true,
+            });
           }
         }}
       >
