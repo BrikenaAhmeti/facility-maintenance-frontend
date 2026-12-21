@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LoadError } from "@/components/molecules/load-error";
 import { SelectField } from "@/components/molecules/select-field";
+import { WorkOrderCsvDownload } from "@/components/organisms/work-order-csv-download";
 import { WorkOrderFilters } from "@/components/organisms/work-order-filters";
 import { WorkOrderTable } from "@/components/organisms/work-order-table";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
@@ -36,18 +37,16 @@ const WorkOrders = ({ user }: { user: CurrentUser }) => {
     search,
   );
   const filters = scopedWorkOrderFilters(user, search);
-  const list = useWorkOrders(
-    {
-      ...filters,
-      assigneeId: view === "jobs" ? user.userId : filters.assigneeId,
-      assigneeIds: view === "jobs" ? undefined : filters.assigneeIds,
-      reporterId: view === "reports" ? user.userId : filters.reporterId,
-      page,
-      sortBy,
-      sortOrder,
-    },
-    search.attention,
-  );
+  const listFilters = {
+    ...filters,
+    assigneeId: view === "jobs" ? user.userId : filters.assigneeId,
+    assigneeIds: view === "jobs" ? undefined : filters.assigneeIds,
+    reporterId: view === "reports" ? user.userId : filters.reporterId,
+    page,
+    sortBy,
+    sortOrder,
+  };
+  const list = useWorkOrders(listFilters, search.attention);
   const categories = useCatalogCategories();
   const directory = useTechnicianDirectory(workOrderDirectoryRoles(user));
   const names = new Map(
@@ -100,12 +99,20 @@ const WorkOrders = ({ user }: { user: CurrentUser }) => {
         <h1 className="text-2xl font-semibold tracking-tight">
           {t("list.title")}
         </h1>
-        <Link
-          to="/report"
-          className="inline-flex min-h-10 items-center rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-        >
-          {t("report.title")}
-        </Link>
+        <div className="flex flex-wrap items-start gap-3">
+          <WorkOrderCsvDownload
+            filters={listFilters}
+            attention={search.attention}
+            total={list.isSuccess ? list.data.meta.total : undefined}
+            matchedAt={list.dataUpdatedAt}
+          />
+          <Link
+            to="/report"
+            className="inline-flex min-h-10 items-center rounded-lg bg-blue-700 px-4 text-sm font-semibold text-white hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+          >
+            {t("report.title")}
+          </Link>
+        </div>
       </header>
       {notices.data && notices.data.length > 0 && (
         <section

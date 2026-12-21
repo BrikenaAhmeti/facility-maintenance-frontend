@@ -9,6 +9,7 @@ import type { CurrentUser } from "@/features/auth/api/auth-api";
 import {
   canManageClientTeam,
   canSchedule,
+  canSchedulePreventive,
   canViewReports,
   clientRoles,
   roleHomes,
@@ -31,6 +32,8 @@ export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
   const { t: workOrders } = useTranslation("work-orders");
   const { t: rota } = useTranslation("rota");
   const { t: reporting } = useTranslation("reporting");
+  const { t: activity } = useTranslation("activity");
+  const { t: preventive } = useTranslation("preventive");
   const home = roleHomes[user.role];
   const palette =
     useSearch({ from: "/dashboard-layout/settings", shouldThrow: false })
@@ -76,6 +79,23 @@ export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
             {canViewReports(user) && (
               <Link to="/reports" className={navigationLink}>
                 {reporting("reports.title")}
+              </Link>
+            )}
+            {canViewReports(user) && (
+              <Link
+                to={
+                  user.role === "platform_admin"
+                    ? "/admin/activity"
+                    : "/client/activity"
+                }
+                className={navigationLink}
+              >
+                {activity("title")}
+              </Link>
+            )}
+            {canSchedulePreventive(user) && (
+              <Link to="/schedules" className={navigationLink}>
+                {preventive("title")}
               </Link>
             )}
             {user.role === "platform_admin" && (

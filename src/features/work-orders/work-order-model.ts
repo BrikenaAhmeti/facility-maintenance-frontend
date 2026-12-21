@@ -168,8 +168,10 @@ export const openWorkOrderStatuses: ReadonlySet<WorkOrderStatus> = new Set([
   "reopened",
 ]);
 
-export const isOverdueWorkOrder = (order: WorkOrder, now: number) =>
-  openWorkOrderStatuses.has(order.status) && Date.parse(order.dueAt) < now;
+export const isOverdueWorkOrder = (
+  order: Pick<WorkOrder, "status" | "dueAt">,
+  now: number,
+) => openWorkOrderStatuses.has(order.status) && Date.parse(order.dueAt) < now;
 
 export const workOrderStatusTones = {
   reported: "info",

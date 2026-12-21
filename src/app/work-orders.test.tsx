@@ -136,6 +136,7 @@ const open = async (path: string, user: Person, technicians: Person[] = []) => {
 
 afterEach(() => {
   resetSession?.();
+  vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
 
@@ -144,6 +145,129 @@ const clickAction = async (name: string) => {
   await waitFor(() => expect(button.disabled).toBe(false));
   fireEvent.click(button);
 };
+
+it("downloads the CSV for every page of the visible work order filters", async () => {
+  const user = person("Dispatcher", "dispatcher");
+  const matches = Array.from({ length: 12 }, (_, index) =>
+    makeOrder({
+      number: "WO-2026-" + String(index + 1).padStart(5, "0"),
+      title: "Repair " + (index + 1),
+      category: "electrical",
+      reporterId: user.userId,
+      status: "assigned",
+    }),
+  );
+  const rows = [
+    ...matches,
+    makeOrder({
+      number: "WO-2026-00013",
+      title: "Already finished",
+      reporterId: user.userId,
+      status: "done",
+    }),
+    makeOrder({
+      number: "WO-2026-00014",
+      title: "Due next month",
+      reporterId: user.userId,
+      dueAt: new Date(Date.now() + 30 * 86_400_000).toISOString(),
+    }),
+  ];
+  const rawRow = ({
+    number,
+    title,
+    status,
+    priority,
+    dueAt,
+  }: WorkOrderDetail) =>
+    [number, title, status, priority, dueAt, 'Updated "visit"\nCall received']
+      .map((value) => '"' + value.replaceAll('"', '""') + '"')
+      .join(",") + "\r\n";
+  const header = '"number","title","status","priority","dueAt","timeline"\r\n';
+  const exported = vi.fn(({ request }: { request: Request }) => {
+    const query = new URL(request.url).searchParams;
+    expect(Object.fromEntries(query)).toEqual({
+      category: "electrical",
+      reporterId: user.userId,
+      mode: "managed",
+      sortBy: "number",
+      sortOrder: "asc",
+    });
+    expect(request.headers.get("Authorization")).toBe("Bearer test-token");
+    return new HttpResponse(header + rows.map(rawRow).join(""), {
+      headers: { "Content-Type": "text/csv; charset=utf-8" },
+    });
+  });
+  const objectUrl = vi
+    .spyOn(URL, "createObjectURL")
+    .mockReturnValue("blob:csv");
+  const click = vi
+    .spyOn(HTMLAnchorElement.prototype, "click")
+    .mockImplementation(() => undefined);
+  server.use(
+    http.get(workOrders, ({ request }) => {
+      const query = new URL(request.url).searchParams;
+      expect(query.get("reporterId")).toBe(user.userId);
+      expect(query.get("category")).toBe("electrical");
+      expect(query.get("pageSize")).toBe("100");
+      return HttpResponse.json({
+        data: rows,
+        meta: { page: 1, pageSize: 100, total: rows.length, totalPages: 1 },
+      });
+    }),
+    http.get(workOrders + "/export.csv", exported),
+  );
+
+  await open(
+    "/work-orders?view=reports&category=electrical&attention=overdue&page=2&sortBy=number&sortOrder=asc",
+    user,
+  );
+  await screen.findByText("12 matching work orders");
+  await screen.findByText("Page 2 of 2");
+  expect(screen.getByText("Repair 12")).toBeTruthy();
+  expect(screen.queryByText("Already finished")).toBeNull();
+  expect(screen.queryByText("Repair 1")).toBeNull();
+  await clickAction("Download CSV");
+  await waitFor(() => expect(click).toHaveBeenCalledOnce());
+  expect(exported).toHaveBeenCalledOnce();
+  expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe(
+    "work-orders.csv",
+  );
+  const file = objectUrl.mock.calls[0]?.[0];
+  expect(file).toBeInstanceOf(Blob);
+  expect((await (file as Blob).text()).replace(/^\uFEFF/, "")).toBe(
+    header + matches.map(rawRow).join(""),
+  );
+});
+
+it("downloads the PDF of an active ticket in the selected language", async () => {
+  const user = person("Reporter", "client_user");
+  const order = makeOrder({ reporterId: user.userId, status: "in_progress" });
+  const { path } = stubDetail(order);
+  const pdf = vi.fn(({ request }: { request: Request }) => {
+    expect(request.headers.get("Authorization")).toBe("Bearer test-token");
+    expect(request.headers.get("Accept-Language")).toBe("sq");
+    return new HttpResponse("%PDF-1.7\n", {
+      headers: { "Content-Type": "application/pdf" },
+    });
+  });
+  server.use(http.get(path + "/pdf", pdf));
+  const objectUrl = vi
+    .spyOn(URL, "createObjectURL")
+    .mockReturnValue("blob:pdf");
+  const click = vi
+    .spyOn(HTMLAnchorElement.prototype, "click")
+    .mockImplementation(() => undefined);
+  await open("/work-orders/" + order.id, user);
+  await screen.findByRole("button", { name: "Download ticket PDF" });
+  fireEvent.click(screen.getByRole("button", { name: "SQ (Shqip)" }));
+  await clickAction("Shkarko urdhrin në PDF");
+  await waitFor(() => expect(click).toHaveBeenCalledOnce());
+  expect(pdf).toHaveBeenCalledOnce();
+  expect((click.mock.contexts[0] as HTMLAnchorElement).download).toBe(
+    order.number + ".pdf",
+  );
+  expect((objectUrl.mock.calls[0]?.[0] as Blob).type).toBe("application/pdf");
+});
 
 it("refreshes a lost offer after a second claimant and opens the job on a successful claim", async () => {
   const user = person("Technician", "our_technician");

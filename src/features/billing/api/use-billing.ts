@@ -14,6 +14,7 @@ import {
 import { clientsKey } from "@/features/clients/api/use-clients";
 import type { TestPaymentOutcome } from "@/features/registration/checkout-model";
 import { identityApi, identityJson, parseApiResponse } from "@/lib/api-client";
+import { downloadFile, readDownload } from "@/lib/download-file";
 import { listPageSize } from "@/lib/page-schema";
 
 export const billingKey = ["billing"] as const;
@@ -197,21 +198,8 @@ export const useReceiptDownload = () =>
     }) => {
       const pdf = await identityApi("invoices/" + invoiceId + "/receipt.pdf", {
         cache: "no-store",
-        readResponse: (response) => {
-          if (
-            response.headers.get("Content-Type")?.split(";")[0] !==
-            "application/pdf"
-          ) {
-            throw new Error("Expected a PDF receipt");
-          }
-          return response.blob();
-        },
+        readResponse: readDownload("application/pdf"),
       });
-      const url = URL.createObjectURL(pdf);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "receipt-" + receiptId + ".pdf";
-      link.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+      downloadFile(pdf, "receipt-" + receiptId + ".pdf");
     },
   });

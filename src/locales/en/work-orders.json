@@ -1,4 +1,12 @@
 {
+  "downloads": {
+    "pdf": "Download ticket PDF",
+    "csv": "Download CSV",
+    "count_one": "{{count}} matching work order",
+    "count_other": "{{count}} matching work orders",
+    "pdfError": "Could not download the ticket PDF.",
+    "csvError": "Could not download the CSV."
+  },
   "estimate": {
     "title": "Estimate",
     "empty": "No estimate has been submitted.",

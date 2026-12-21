@@ -2,8 +2,11 @@ import { z } from "zod";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
 import { isMaintenanceSupervisor } from "@/features/auth/roles";
 import {
+  isOverdueWorkOrder,
+  openWorkOrderStatuses,
   workOrderPriorities,
   workOrderStatuses,
+  type WorkOrder,
 } from "@/features/work-orders/work-order-model";
 
 export const workOrderSortFields = [
@@ -99,6 +102,15 @@ export type WorkOrderSearch = z.output<typeof workOrderSearchSchema>;
 export type WorkOrderSortField = z.output<typeof workOrderSortBy>;
 export type WorkOrderFilters = z.output<typeof workOrderFiltersSchema>;
 export type WorkOrderAttention = z.output<typeof attentionFilter>;
+
+export const matchesWorkOrderAttention = (
+  order: Pick<WorkOrder, "priority" | "status" | "dueAt">,
+  attention: WorkOrderAttention,
+  now: number,
+) =>
+  attention === "overdue"
+    ? isOverdueWorkOrder(order, now)
+    : order.priority === "urgent" && openWorkOrderStatuses.has(order.status);
 
 export const scopedWorkOrderFilters = (
   user: CurrentUser,

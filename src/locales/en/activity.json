@@ -1,0 +1,49 @@
+{
+  "title": "Activity",
+  "filters": "Activity filters",
+  "from": "From date",
+  "to": "To date",
+  "action": "Action",
+  "actor": "Actor",
+  "entity": "Entity",
+  "entityFilter": "Entity type or ID",
+  "outcome": "Outcome",
+  "anyOutcome": "Any outcome",
+  "client": "Client",
+  "clientId": "Client ID",
+  "time": "Time",
+  "changedFields": "Changed fields",
+  "system": "System",
+  "platform": "Platform",
+  "emptyField": "—",
+  "empty": "No activity matches these filters.",
+  "ownActivity": "Go to my client's activity",
+  "outcomes": {
+    "succeeded": "Succeeded",
+    "failed": "Failed",
+    "denied": "Denied",
+    "requested": "Requested"
+  },
+  "actions": {
+    "pdf": "Ticket PDF downloaded",
+    "csv": "Work orders exported",
+    "email": "Email delivery",
+    "inbox": "Inbox delivery",
+    "recovery": "Subscription recovery requested"
+  },
+  "entities": {
+    "work_order": "Work order",
+    "work_order_export": "Work order export",
+    "notification_delivery": "Notification delivery",
+    "subscription": "Subscription"
+  },
+  "errors": {
+    "date": "Enter a valid date.",
+    "dateRange": "Choose an end date on or after the start date.",
+    "filterLength": "Enter up to 128 characters.",
+    "clientId": "Enter a valid client ID.",
+    "ownClient": "You can only view your own client's activity.",
+    "forbidden": "You do not have access to this activity.",
+    "load": "Could not load activity."
+  }
+}

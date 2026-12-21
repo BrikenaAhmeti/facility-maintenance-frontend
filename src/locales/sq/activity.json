@@ -1,0 +1,49 @@
+{
+  "title": "Aktiviteti",
+  "filters": "Filtrat e aktivitetit",
+  "from": "Nga data",
+  "to": "Deri më",
+  "action": "Veprimi",
+  "actor": "Kryer nga",
+  "entity": "Entiteti",
+  "entityFilter": "Lloji ose ID-ja e entitetit",
+  "outcome": "Rezultati",
+  "anyOutcome": "Çdo rezultat",
+  "client": "Klienti",
+  "clientId": "ID-ja e klientit",
+  "time": "Koha",
+  "changedFields": "Fushat e ndryshuara",
+  "system": "Sistemi",
+  "platform": "Platforma",
+  "emptyField": "—",
+  "empty": "Asnjë aktivitet nuk përputhet me filtrat.",
+  "ownActivity": "Shko te aktiviteti i klientit tim",
+  "outcomes": {
+    "succeeded": "Me sukses",
+    "failed": "Dështoi",
+    "denied": "Refuzuar",
+    "requested": "Kërkuar"
+  },
+  "actions": {
+    "pdf": "U shkarkua urdhri në PDF",
+    "csv": "U eksportuan urdhrat e punës",
+    "email": "Dërgimi i emailit",
+    "inbox": "Dërgimi në kutinë hyrëse",
+    "recovery": "U kërkua rikuperimi i abonimit"
+  },
+  "entities": {
+    "work_order": "Urdhër pune",
+    "work_order_export": "Eksport i urdhrave të punës",
+    "notification_delivery": "Dërgim njoftimi",
+    "subscription": "Abonim"
+  },
+  "errors": {
+    "date": "Shkruaj një datë të vlefshme.",
+    "dateRange": "Zgjidh një datë mbarimi që nuk është para datës së fillimit.",
+    "filterLength": "Shkruaj deri në 128 karaktere.",
+    "clientId": "Shkruaj një ID të vlefshme të klientit.",
+    "ownClient": "Mund të shohësh vetëm aktivitetin e klientit tënd.",
+    "forbidden": "Nuk ke qasje në këtë aktivitet.",
+    "load": "Aktiviteti nuk mund të ngarkohej."
+  }
+}

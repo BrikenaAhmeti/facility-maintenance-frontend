@@ -5,16 +5,16 @@ import {
   useQueryClient,
   type QueryClient,
 } from "@tanstack/react-query";
-import type {
-  WorkOrderAttention,
-  WorkOrderFilters,
+import {
+  matchesWorkOrderAttention,
+  type WorkOrderAttention,
+  type WorkOrderFilters,
 } from "@/features/work-orders/work-order-list";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
 import { useAuth } from "@/features/auth/auth-context";
 import { canSchedule } from "@/features/auth/roles";
 import {
   dispatchNoticesSchema,
-  isOverdueWorkOrder,
   openWorkOrderStatuses,
   sharedWorkOrdersSchema,
   suggestedTechniciansSchema,
@@ -106,10 +106,7 @@ export const useWorkOrders = (
           : await getAllWorkOrders({ ...filters, priority }, signal);
       const now = Date.now();
       const matches = rows.filter((order) =>
-        attention === "overdue"
-          ? isOverdueWorkOrder(order, now)
-          : order.priority === "urgent" &&
-            openWorkOrderStatuses.has(order.status),
+        matchesWorkOrderAttention(order, attention, now),
       );
       const page = filters.page ?? 1;
       const offset = (page - 1) * listPageSize;

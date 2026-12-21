@@ -13,6 +13,10 @@ import { ToastProvider } from "@/app/toast-provider";
 import { Button } from "@/components/atoms/button";
 import { Spinner } from "@/components/atoms/spinner";
 import { AuthLayout } from "@/components/templates/auth-layout";
+import {
+  activitySearchSchema,
+  type ActivitySearch,
+} from "@/features/activity/activity-model";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
 import { useAuth } from "@/features/auth/auth-context";
 import { authErrorMessage } from "@/features/auth/auth-error";
@@ -20,6 +24,7 @@ import { AuthProvider } from "@/features/auth/auth-provider";
 import {
   canManageClientTeam,
   canSchedule,
+  canSchedulePreventive,
   canViewReports,
   clientRoles,
   roleHomes,
@@ -43,6 +48,10 @@ import {
   type WorkOrderSearch,
 } from "@/features/work-orders/work-order-list";
 import { scheduleDate } from "@/features/scheduling/schedule-model";
+import {
+  preventiveSearchSchema,
+  type PreventiveSearch,
+} from "@/features/scheduling/preventive-model";
 import {
   brandPalettes,
   defaultBrandPalette,
@@ -368,6 +377,43 @@ const rotaRoute = createRoute({
   component: lazyRouteComponent(() => import("@/pages/rota-page"), "RotaPage"),
 });
 
+const preventiveRoute = createRoute({
+  getParentRoute: () => dashboardLayoutRoute,
+  path: "schedules",
+  beforeLoad: requireAccess(canSchedulePreventive),
+  validateSearch: (search: PreventiveSearch & SearchSchemaInput) =>
+    preventiveSearchSchema.parse(search),
+  component: lazyRouteComponent(
+    () => import("@/pages/preventive-visits-page"),
+    "PreventiveVisitsPage",
+  ),
+});
+
+const activitySearch = (search: ActivitySearch & SearchSchemaInput) =>
+  activitySearchSchema.parse(search);
+
+const platformActivityRoute = createRoute({
+  getParentRoute: () => dashboardLayoutRoute,
+  path: "admin/activity",
+  beforeLoad: requireRole("platform_admin"),
+  validateSearch: activitySearch,
+  component: lazyRouteComponent(
+    () => import("@/pages/activity-page"),
+    "PlatformActivityPage",
+  ),
+});
+
+const clientActivityRoute = createRoute({
+  getParentRoute: () => dashboardLayoutRoute,
+  path: "client/activity",
+  beforeLoad: requireRole("client_admin"),
+  validateSearch: activitySearch,
+  component: lazyRouteComponent(
+    () => import("@/pages/activity-page"),
+    "ClientActivityPage",
+  ),
+});
+
 const clientLayoutRoute = createRoute({
   getParentRoute: () => dashboardLayoutRoute,
   path: "client/layout",
@@ -486,6 +532,9 @@ const router = createRouter({
       clientUsersRoute,
       clientBillingRoute,
       rotaRoute,
+      preventiveRoute,
+      platformActivityRoute,
+      clientActivityRoute,
       clientLayoutRoute,
       clientsRoute,
       catalogRoute,

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { LoadError } from "@/components/molecules/load-error";
 import { ReportFilters } from "@/components/organisms/report-filters";
 import { TechnicianWorkloads } from "@/components/organisms/technician-workloads";
+import { WorkOrderCsvDownload } from "@/components/organisms/work-order-csv-download";
 import { WorkOrderTable } from "@/components/organisms/work-order-table";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
 import { useAuth } from "@/features/auth/auth-context";
@@ -32,7 +33,8 @@ const Reports = ({ user }: { user: CurrentUser }) => {
     sortOrder = "desc",
     ...filters
   } = scopedWorkOrderFilters(user, search);
-  const results = useWorkOrders({ ...filters, page, sortBy, sortOrder });
+  const listFilters = { ...filters, page, sortBy, sortOrder };
+  const results = useWorkOrders(listFilters);
   const technicians = useReportTechnicians(user, filters);
   const clients = useClientDirectory(user.role === "platform_admin");
   const cities = useCities();
@@ -79,9 +81,15 @@ const Reports = ({ user }: { user: CurrentUser }) => {
     results.error instanceof ApiError ? results.error.code : undefined;
   return (
     <section className="space-y-5">
-      <h1 className="text-2xl font-semibold tracking-tight">
-        {t("reports.title")}
-      </h1>
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight">
+          {t("reports.title")}
+        </h1>
+        <WorkOrderCsvDownload
+          filters={listFilters}
+          total={results.isSuccess ? results.data.meta.total : undefined}
+        />
+      </header>
       <ReportFilters
         key={JSON.stringify([filters, resetCount])}
         user={user}

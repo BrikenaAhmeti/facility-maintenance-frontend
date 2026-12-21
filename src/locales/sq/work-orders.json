@@ -1,4 +1,12 @@
 {
+  "downloads": {
+    "pdf": "Shkarko urdhrin në PDF",
+    "csv": "Shkarko CSV",
+    "count_one": "{{count}} urdhër pune që përputhet",
+    "count_other": "{{count}} urdhra pune që përputhen",
+    "pdfError": "Urdhri i punës në PDF nuk mund të shkarkohej.",
+    "csvError": "Skedari CSV nuk mund të shkarkohej."
+  },
   "estimate": {
     "title": "Preventivi",
     "empty": "Nuk është dërguar asnjë preventiv.",

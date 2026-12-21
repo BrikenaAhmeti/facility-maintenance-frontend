@@ -4,7 +4,10 @@ import { itemId } from "@/features/items/item-model";
 import { layoutNodeId } from "@/features/layout/layout-model";
 import { workOrderPriorities } from "@/features/work-orders/work-order-model";
 
-export const reportFormSchema = (t: TFunction<"work-orders">) => {
+export const reportFormSchema = (
+  t: TFunction<"work-orders">,
+  existingTarget?: { itemId?: string; nodeId?: string },
+) => {
   const fields = {
     title: z
       .string()
@@ -27,7 +30,9 @@ export const reportFormSchema = (t: TFunction<"work-orders">) => {
         itemId: z
           .string()
           .refine(
-            (value) => itemId.safeParse(value).success,
+            (value) =>
+              itemId.safeParse(value).success ||
+              value === existingTarget?.itemId,
             t("report.errors.item"),
           ),
         ...fields,
@@ -37,7 +42,9 @@ export const reportFormSchema = (t: TFunction<"work-orders">) => {
         nodeId: z
           .string()
           .refine(
-            (value) => layoutNodeId.safeParse(value).success,
+            (value) =>
+              layoutNodeId.safeParse(value).success ||
+              value === existingTarget?.nodeId,
             t("report.errors.place"),
           ),
         category: z

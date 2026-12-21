@@ -1,5 +1,6 @@
 import { Link, useParams, useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { Button } from "@/components/atoms/button";
 import { Spinner } from "@/components/atoms/spinner";
 import { LoadError } from "@/components/molecules/load-error";
 import { PriorityBadge } from "@/components/molecules/priority-badge";
@@ -16,6 +17,7 @@ import type { CurrentUser } from "@/features/auth/api/auth-api";
 import { useAuth } from "@/features/auth/auth-context";
 import { canViewReports } from "@/features/auth/roles";
 import { useTechnicianDirectory } from "@/features/people/api/use-people";
+import { useWorkOrderPdf } from "@/features/work-orders/api/use-work-order-downloads";
 import { useWorkOrder } from "@/features/work-orders/api/use-work-orders";
 import { estimatePermissions } from "@/features/work-orders/estimate-model";
 import {
@@ -35,6 +37,7 @@ const WorkOrderDetail = ({ id, user }: { id: string; user: CurrentUser }) => {
   const { t: reporting } = useTranslation("reporting");
   const search = useSearch({ from: "/dashboard-layout/work-orders/$id" });
   const order = useWorkOrder(id);
+  const download = useWorkOrderPdf();
   const directory = useTechnicianDirectory(
     order.data ? workOrderDirectoryRoles(user) : [],
   );
@@ -107,8 +110,21 @@ const WorkOrderDetail = ({ id, user }: { id: string; user: CurrentUser }) => {
               {t(`detail.status.${status}`)}
             </StatusBadge>
             <PriorityBadge priority={priority} />
+            <Button
+              variant="secondary"
+              size="sm"
+              loading={download.isPending}
+              onClick={() => download.mutate({ id, number })}
+            >
+              {t("downloads.pdf")}
+            </Button>
           </div>
         </div>
+        {download.error && (
+          <p role="alert" className="text-sm text-red-700">
+            {t("downloads.pdfError")}
+          </p>
+        )}
         <dl className="grid gap-3 text-sm sm:grid-cols-3">
           <div className="min-w-0">
             <dt className="font-medium text-slate-700">{t("list.location")}</dt>

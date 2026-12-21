@@ -51,3 +51,9 @@ export const canSchedule = (user: CurrentUser | null) =>
 
 export const canViewReports = (user: CurrentUser | null) =>
   user?.role === "platform_admin" || user?.role === "client_admin";
+
+export const canSchedulePreventive = (user: CurrentUser | null) =>
+  user?.role === "platform_admin" ||
+  user?.role === "dispatcher" ||
+  (user?.role === "client_admin" && Boolean(user.orgId)) ||
+  isMaintenanceSupervisor(user);
