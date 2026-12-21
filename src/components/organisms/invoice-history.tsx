@@ -241,38 +241,39 @@ const InvoiceDialog = ({
                 {t("errors.receipt")}
               </p>
             ) : null}
-            {canRetry && data.status === "pending" && (
-              <>
-                {data.paymentAttempt?.status === "failed" && (
-                  <p role="status" className="text-sm text-red-700">
-                    {t("declined")}
-                  </p>
-                )}
-                {data.paymentAttempt?.status === "cancelled" && (
-                  <p role="status" className="text-sm text-red-700">
-                    {t("paymentCancelled")}
-                  </p>
-                )}
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  className="justify-self-start"
-                  loading={payment.isPending}
-                  onClick={() => retry()}
-                >
-                  {t("retry")}
-                </Button>
-                <TestPaymentOptions
-                  disabled={payment.isPending}
-                  onChoose={retry}
-                />
-                {payment.error ? (
-                  <p role="alert" className="text-sm text-red-700">
-                    {billingErrorMessage(t, payment.error, "errors.payment")}
-                  </p>
-                ) : null}
-              </>
-            )}
+            {(canRetry || (!admin && data.kind === "work_order")) &&
+              data.status === "pending" && (
+                <>
+                  {data.paymentAttempt?.status === "failed" && (
+                    <p role="status" className="text-sm text-red-700">
+                      {t("declined")}
+                    </p>
+                  )}
+                  {data.paymentAttempt?.status === "cancelled" && (
+                    <p role="status" className="text-sm text-red-700">
+                      {t("paymentCancelled")}
+                    </p>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    className="justify-self-start"
+                    loading={payment.isPending}
+                    onClick={() => retry()}
+                  >
+                    {t("retry")}
+                  </Button>
+                  <TestPaymentOptions
+                    disabled={payment.isPending}
+                    onChoose={retry}
+                  />
+                  {payment.error ? (
+                    <p role="alert" className="text-sm text-red-700">
+                      {billingErrorMessage(t, payment.error, "errors.payment")}
+                    </p>
+                  ) : null}
+                </>
+              )}
           </div>
         )
       )}
@@ -308,7 +309,12 @@ export const InvoiceHistory = ({
     {
       id: "status",
       header: t("billingPeriod"),
-      cell: ({ billingPeriod }) => t(billingPeriod),
+      cell: ({ billingPeriod, kind }) =>
+        t(
+          kind === "work_order" || kind === "plan_change"
+            ? "changes.oneTime"
+            : billingPeriod,
+        ),
     },
     {
       id: "amount",

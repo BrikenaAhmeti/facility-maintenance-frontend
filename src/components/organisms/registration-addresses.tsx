@@ -15,12 +15,14 @@ export const RegistrationAddresses = ({
   scopes,
   cities,
   issues,
+  requireDetails = true,
   onChange,
 }: {
   sites: RegistrationSiteValues[];
   scopes: readonly RegistrationSiteValues["scope"][];
   cities: City[];
   issues: readonly ZodIssue[];
+  requireDetails?: boolean;
   onChange: (sites: RegistrationSiteValues[]) => void;
 }) => {
   const { t, i18n } = useTranslation("registration");
@@ -108,7 +110,7 @@ export const RegistrationAddresses = ({
                 {...field("staffCount")}
                 label={t("sites.staff")}
                 inputMode="numeric"
-                required
+                required={requireDetails}
               />
             )}
             {site.scope === "building_with_units" && (
@@ -116,7 +118,7 @@ export const RegistrationAddresses = ({
                 {...field("coveredUnitCount")}
                 label={t("sites.coveredUnits")}
                 inputMode="numeric"
-                required
+                required={requireDetails}
               />
             )}
             {sites.length > 1 && (

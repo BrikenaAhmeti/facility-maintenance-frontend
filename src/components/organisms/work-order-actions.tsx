@@ -46,6 +46,10 @@ type ActionButton =
 const errorKey = (error: Error | null) => {
   if (!error) return;
   if (error instanceof ApiError) {
+    if (error.code === "WORK_ORDER_ESTIMATE_APPROVAL_REQUIRED")
+      return "estimate.errors.approvalRequired";
+    if (error.code === "WORK_ORDER_ESTIMATE_LIMIT_EXCEEDED")
+      return "estimate.errors.limitExceeded";
     if (error.statusCode === 409) return "detail.errors.changed";
     if (error.statusCode === 403 || error.statusCode === 404)
       return "detail.errors.forbidden";

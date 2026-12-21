@@ -1,4 +1,5 @@
 import {
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -10,6 +11,10 @@ import { StrictMode, type PropsWithChildren } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
 import type { Person } from "@/features/people/people-model";
+import type {
+  Estimate,
+  EstimateCost,
+} from "@/features/work-orders/estimate-model";
 import type { WorkOrderDetail } from "@/features/work-orders/work-order-model";
 import { server } from "@/test/setup";
 
@@ -806,4 +811,137 @@ it("refreshes a stale order when reopening returns 409", async () => {
   expect(reopen).toHaveBeenCalledOnce();
   expect(screen.queryByRole("dialog", { name: "Reopen" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Reopen" })).toBeNull();
+});
+
+it("keeps included time separate and refuses only the revision the client admin reviewed", async () => {
+  const technician = person("Technician", "our_technician");
+  const owner = person("Client administrator", "client_admin");
+  const order = makeOrder({
+    status: "assigned",
+    assigneeId: technician.userId,
+    acknowledgedAt: timestamp,
+  });
+  const { path } = stubDetail(order);
+  const estimatePath = `${path}/estimate`;
+  const cost: EstimateCost = {
+    minutes: 90,
+    includedMinutes: 60,
+    excessMinutes: 30,
+    parts: [{ name: "Fuse", quantity: 2, unitPriceCents: 450 }],
+    partsCents: 900,
+    laborCents: 1500,
+    additionalVisitCents: 1500,
+    totalCents: 3900,
+    currency: "EUR",
+  };
+  let presented: Estimate | null = null;
+  const propose = vi.fn(async ({ request }: { request: Request }) => {
+    expect(await request.json()).toEqual({ minutes: 90, parts: cost.parts });
+    presented = { revision: 1, state: "pending", quote: cost, reason: null };
+    return HttpResponse.json(presented, { status: 201 });
+  });
+  const decide = vi.fn(async ({ request }: { request: Request }) => {
+    const body = await request.json();
+    if (decide.mock.calls.length === 1) {
+      expect(body).toEqual({ revision: 1, decision: "approve" });
+      if (!presented) throw new Error("Missing estimate");
+      presented = { ...presented, revision: 2 };
+      return HttpResponse.json(
+        { code: "WORK_ORDER_ESTIMATE_CHANGED" },
+        { status: 409 },
+      );
+    }
+    expect(body).toEqual({
+      revision: 2,
+      decision: "reject",
+      reason: "Please check the extra visit.",
+    });
+    presented = {
+      revision: 2,
+      state: "rejected",
+      quote: cost,
+      reason: "Please check the extra visit.",
+    };
+    return HttpResponse.json(presented);
+  });
+  server.use(
+    http.get(estimatePath, () =>
+      HttpResponse.json({
+        visit: { included: false, state: "reserved" },
+        estimate: presented,
+        charges: null,
+      }),
+    ),
+    http.post(estimatePath, propose),
+    http.post(`${estimatePath}/decision`, decide),
+    http.get(
+      `${path}/suggested-technicians`,
+      () => new HttpResponse(null, { status: 403 }),
+    ),
+  );
+
+  const url = `/work-orders/${order.id}`;
+  await open(url, technician);
+  await clickAction("Submit an estimate");
+  const proposal = within(
+    await screen.findByRole("dialog", { name: "Submit an estimate" }),
+  );
+  fireEvent.change(proposal.getByLabelText("Total minutes"), {
+    target: { value: "90" },
+  });
+  fireEvent.click(proposal.getByRole("button", { name: "Add part" }));
+  for (const [label, value] of [
+    ["Part", "Fuse"],
+    ["Quantity", "2"],
+    ["Unit price in EUR", "4,50"],
+  ]) {
+    fireEvent.change(proposal.getByLabelText(label), { target: { value } });
+  }
+  fireEvent.click(proposal.getByRole("button", { name: "Submit estimate" }));
+  const estimate = within(screen.getByRole("region", { name: "Estimate" }));
+  await estimate.findByRole("heading", { name: "Revision 1" });
+  expect(
+    estimate.getByText("Included minutes").nextElementSibling?.textContent,
+  ).toBe("60");
+  expect(
+    estimate.getByText("Extra minutes").nextElementSibling?.textContent,
+  ).toBe("30");
+  expect(
+    estimate.getByText("Total extras").nextElementSibling?.textContent,
+  ).toBe("€39.00");
+  expect(propose).toHaveBeenCalledOnce();
+  expect(
+    estimate.queryByRole("button", { name: "Approve estimate" }),
+  ).toBeNull();
+
+  cleanup();
+  await open(url, owner);
+  await clickAction("Approve estimate");
+  const approval = within(
+    await screen.findByRole("dialog", { name: "Approve revision 1" }),
+  );
+  fireEvent.click(approval.getByRole("button", { name: "Confirm approval" }));
+  const refreshed = within(screen.getByRole("region", { name: "Estimate" }));
+  await refreshed.findByRole("heading", { name: "Revision 2" });
+  await refreshed.findByText(
+    "The estimate changed. Review the latest revision before deciding.",
+  );
+  expect(decide).toHaveBeenCalledOnce();
+
+  await clickAction("Refuse estimate");
+  const refusal = within(
+    await screen.findByRole("dialog", { name: "Refuse revision 2" }),
+  );
+  fireEvent.change(refusal.getByLabelText("Refusal reason (optional)"), {
+    target: { value: "Please check the extra visit." },
+  });
+  fireEvent.click(refusal.getByRole("button", { name: "Confirm refusal" }));
+  await refreshed.findByText("Refused");
+  expect(
+    refreshed.getByText("Reason for refusal: Please check the extra visit."),
+  ).toBeTruthy();
+  expect(decide).toHaveBeenCalledTimes(2);
+  expect(
+    refreshed.queryByRole("button", { name: "Approve estimate" }),
+  ).toBeNull();
 });

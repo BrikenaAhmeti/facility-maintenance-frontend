@@ -16,7 +16,7 @@ import type { TestPaymentOutcome } from "@/features/registration/checkout-model"
 import { identityApi, identityJson, parseApiResponse } from "@/lib/api-client";
 import { listPageSize } from "@/lib/page-schema";
 
-const billingKey = ["billing"] as const;
+export const billingKey = ["billing"] as const;
 type InvoiceScope = { organizationId: string } | { subscriptionId: string };
 
 export const useInvoices = (

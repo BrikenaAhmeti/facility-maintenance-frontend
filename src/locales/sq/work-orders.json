@@ -1,4 +1,61 @@
 {
+  "estimate": {
+    "title": "Preventivi",
+    "empty": "Nuk është dërguar asnjë preventiv.",
+    "acceptVisit": "Prano vizitën e menaxhuar para se të dërgosh preventivin.",
+    "visitIncluded": "Vizitë e mbuluar nga plani",
+    "visitExtra": "Vizitë shtesë",
+    "revision": "Versioni {{revision}}",
+    "state": {
+      "pending": "Në pritje të miratimit",
+      "approved": "Miratuar",
+      "rejected": "Refuzuar"
+    },
+    "totalMinutes": "Minutat gjithsej",
+    "includedMinutes": "Minutat e përfshira",
+    "excessMinutes": "Minutat shtesë",
+    "labor": "Tarifa për kohën shtesë",
+    "parts": "Pjesët",
+    "extraVisit": "Tarifa e vizitës shtesë",
+    "total": "Shtesat gjithsej",
+    "partLine": "{{name}} · {{quantity}} × {{price}}",
+    "partNumber": "Pjesa {{number}}",
+    "partPrice": "Çmimi për njësi në EUR",
+    "removePart": "Hiq pjesën {{number}}",
+    "propose": "Dërgo një preventiv",
+    "revise": "Rishiko preventivin",
+    "submit": "Dërgo preventivin",
+    "approve": "Mirato preventivin",
+    "reject": "Refuzo preventivin",
+    "review": {
+      "approve": "Mirato versionin {{revision}}",
+      "reject": "Refuzo versionin {{revision}}"
+    },
+    "confirm": {
+      "approve": "Konfirmo miratimin",
+      "reject": "Konfirmo refuzimin"
+    },
+    "reason": "Arsyeja e refuzimit (opsionale)",
+    "refusal": "Arsyeja e refuzimit: {{reason}}",
+    "finalCharges": "Tarifat përfundimtare",
+    "saved": "Preventivi u përditësua.",
+    "errors": {
+      "changed": "Preventivi ka ndryshuar. Shiko versionin më të fundit para se të vendosësh.",
+      "decided": "Ky version është shqyrtuar tashmë. Shiko vendimin aktual.",
+      "closed": "Nuk mund të vendosësh më për preventivin e këtij urdhri pune.",
+      "recordedWork": "Përfshi të gjithë kohën dhe pjesët e regjistruara për këtë urdhër pune.",
+      "save": "Preventivi nuk mund të ruhej.",
+      "load": "Preventivi nuk mund të ngarkohej.",
+      "approvalRequired": "Administratori i klientit duhet të miratojë preventivin aktual para punëve me pagesë.",
+      "limitExceeded": "Kjo punë e tejkalon preventivin e miratuar. Dërgo një preventiv të rishikuar."
+    },
+    "validation": {
+      "minutes": "Shkruaj një numër të plotë minutash nga 0 deri në 2 147 483 647.",
+      "part": "Shkruaj një emër për pjesën deri në 160 karaktere.",
+      "quantity": "Shkruaj një sasi të plotë pozitive deri në 2 147 483 647.",
+      "price": "Shkruaj një çmim për njësi me deri në dy shifra dhjetore."
+    }
+  },
   "report": {
     "title": "Raporto një problem",
     "clientId": "ID-ja e klientit",

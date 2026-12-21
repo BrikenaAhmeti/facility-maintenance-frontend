@@ -42,6 +42,9 @@ export const server = setupServer(
       meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 },
     }),
   ),
+  http.get("*/api/maintenance/work-orders/:id/estimate", () =>
+    HttpResponse.json({ visit: null, estimate: null, charges: null }),
+  ),
   notificationSocket.addEventListener("connection", ({ client }) => {
     client.send(JSON.stringify({ type: "notifications.updated" }));
   }),

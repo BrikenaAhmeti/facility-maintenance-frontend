@@ -1,4 +1,61 @@
 {
+  "estimate": {
+    "title": "Estimate",
+    "empty": "No estimate has been submitted.",
+    "acceptVisit": "Acknowledge the managed visit before submitting an estimate.",
+    "visitIncluded": "Visit covered by the plan",
+    "visitExtra": "Additional visit",
+    "revision": "Revision {{revision}}",
+    "state": {
+      "pending": "Awaiting approval",
+      "approved": "Approved",
+      "rejected": "Refused"
+    },
+    "totalMinutes": "Total minutes",
+    "includedMinutes": "Included minutes",
+    "excessMinutes": "Extra minutes",
+    "labor": "Extra time charge",
+    "parts": "Parts",
+    "extraVisit": "Additional visit charge",
+    "total": "Total extras",
+    "partLine": "{{name}} · {{quantity}} × {{price}}",
+    "partNumber": "Part {{number}}",
+    "partPrice": "Unit price in EUR",
+    "removePart": "Remove part {{number}}",
+    "propose": "Submit an estimate",
+    "revise": "Revise estimate",
+    "submit": "Submit estimate",
+    "approve": "Approve estimate",
+    "reject": "Refuse estimate",
+    "review": {
+      "approve": "Approve revision {{revision}}",
+      "reject": "Refuse revision {{revision}}"
+    },
+    "confirm": {
+      "approve": "Confirm approval",
+      "reject": "Confirm refusal"
+    },
+    "reason": "Refusal reason (optional)",
+    "refusal": "Reason for refusal: {{reason}}",
+    "finalCharges": "Final charges",
+    "saved": "Estimate updated.",
+    "errors": {
+      "changed": "The estimate changed. Review the latest revision before deciding.",
+      "decided": "This revision has already been reviewed. Check the current decision.",
+      "closed": "This work order no longer accepts estimate decisions.",
+      "recordedWork": "Include all time and parts already recorded on this work order.",
+      "save": "Could not save the estimate.",
+      "load": "Could not load the estimate.",
+      "approvalRequired": "The client admin must approve the current estimate before billable work.",
+      "limitExceeded": "This work exceeds the approved estimate. Submit a revised estimate."
+    },
+    "validation": {
+      "minutes": "Enter a whole number of minutes between 0 and 2,147,483,647.",
+      "part": "Enter a part name up to 160 characters.",
+      "quantity": "Enter a positive whole quantity up to 2,147,483,647.",
+      "price": "Enter a unit price with up to two decimal places."
+    }
+  },
   "report": {
     "title": "Report a problem",
     "clientId": "Client ID",

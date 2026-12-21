@@ -1,5 +1,6 @@
 import type { QueryClient } from "@tanstack/react-query";
 import {
+  cleanup,
   fireEvent,
   render,
   screen,
@@ -10,6 +11,10 @@ import { http, HttpResponse } from "msw/http";
 import { StrictMode } from "react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { CurrentUser } from "@/features/auth/api/auth-api";
+import type {
+  SubscriptionChange,
+  SubscriptionSelection,
+} from "@/features/billing/subscription-change-model";
 import { server } from "@/test/setup";
 
 const orgId = "07739628-4410-445f-b257-e5c354688e07";
@@ -577,4 +582,285 @@ it("uses an owner recovery link and checks payment on the server", async () => {
   expect(
     screen.getByText("Sign in to check your organization’s access."),
   ).toBeTruthy();
+});
+
+const planVersionId = crypto.randomUUID();
+const northOffice = {
+  ref: crypto.randomUUID(),
+  name: "North Office",
+  city: "Tirana",
+  address: "10 Park Street",
+  scope: "business" as const,
+};
+const southOffice = {
+  ...northOffice,
+  ref: crypto.randomUUID(),
+  name: "South Office",
+  address: "28 Park Street",
+};
+
+const officeSelection = (
+  ...sites: (typeof northOffice)[]
+): SubscriptionSelection => ({
+  sites,
+  pricing: {
+    monthlyTotalCents: sites.length * 3100,
+    annualTotalCents: sites.length * 31_000,
+    snapshot: {
+      planName: "Comfort",
+      maintenanceMode: "managed",
+      segmentCode: "business",
+      currency: "EUR",
+      basePriceCents: 0,
+      sites: sites.map(({ city, address, scope }) => ({
+        city,
+        address,
+        scope,
+        staffCount: 12,
+        planPriceCents: 2500,
+        siteSurchargeCents: 600,
+        extras: [],
+        monthlyTotalCents: 3100,
+      })),
+    },
+  },
+});
+
+const changesEndpoint = endpoint(`subscriptions/${subscriptionId}/changes`);
+
+const quotedChange = (
+  selection: SubscriptionSelection,
+): SubscriptionChange => ({
+  id: crypto.randomUUID(),
+  subscriptionId,
+  planVersionId,
+  timing: "payment",
+  state: "quoted",
+  selection,
+  termEndsAt: new Date(Date.now() + 19 * 86_400_000).toISOString(),
+  expiresAt: new Date(Date.now() + 30 * 60_000).toISOString(),
+  proration: {
+    termDays: 30,
+    remainingDays: 19,
+    termDifferenceCents: 3100,
+    prepaidDifferenceCents: 0,
+    amountCents: 1963,
+  },
+  invoiceId: null,
+});
+
+const officePlanCatalog = () => {
+  server.use(
+    http.get(endpoint("cities"), () =>
+      HttpResponse.json([
+        { code: "tirana", nameEn: "Tirana", nameSq: "Tiranë" },
+      ]),
+    ),
+    http.get(endpoint("segments"), () =>
+      HttpResponse.json([
+        {
+          code: "business",
+          nameEn: "Business",
+          nameSq: "Biznes",
+          organizationType: "business",
+        },
+      ]),
+    ),
+    http.get(endpoint("plans"), () => HttpResponse.json([])),
+  );
+};
+
+it("pays the quoted charge for a second location in the same city once", async () => {
+  session(owner);
+  officePlanCatalog();
+  const original = officeSelection(northOffice);
+  const expanded = officeSelection(northOffice, southOffice);
+  let change = quotedChange(expanded);
+  const changePath = `${changesEndpoint}/${change.id}`;
+  const extraInvoice = {
+    ...paidInvoice,
+    id: crypto.randomUUID(),
+    kind: "plan_change",
+    totalCents: 1963,
+    periods: 1,
+    sequence: 3,
+    renewalOn: null,
+    paidThrough: null,
+  };
+  const quote = vi.fn(async ({ request }: { request: Request }) => {
+    expect(await request.json()).toEqual({
+      planVersionId,
+      segmentCode: "business",
+      sites: [northOffice, southOffice].map(
+        ({ name, city, address, scope }) => ({
+          name,
+          city,
+          address,
+          scope,
+          staffCount: 12,
+          extras: {},
+        }),
+      ),
+    });
+    return HttpResponse.json(change, { status: 201 });
+  });
+  const accept = vi.fn(() => {
+    change = {
+      ...change,
+      invoiceId: extraInvoice.id,
+      state: "awaiting_payment",
+    };
+    return HttpResponse.json(change);
+  });
+  const pay = vi.fn(async ({ request }: { request: Request }) => {
+    expect(await request.json()).toEqual({ testOutcome: "success" });
+    change = { ...change, state: "applied" };
+    return HttpResponse.json({
+      id: extraInvoice.id,
+      subscriptionId,
+      billingPeriod: extraInvoice.billingPeriod,
+      status: extraInvoice.status,
+      currency: extraInvoice.currency,
+      totalCents: extraInvoice.totalCents,
+      receipt: extraInvoice.receipt,
+      paymentAttempt: { id: crypto.randomUUID(), status: "succeeded" },
+    });
+  });
+  server.use(
+    http.get(endpoint(`subscriptions/${subscriptionId}`), () =>
+      HttpResponse.json({
+        ...subscription,
+        planVersionId,
+        selection: change.state === "applied" ? expanded : original,
+      }),
+    ),
+    http.get(endpoint("invoices"), () =>
+      page(
+        change.state === "applied"
+          ? [extraInvoice, paidInvoice]
+          : [paidInvoice],
+      ),
+    ),
+    http.get(changePath, () => HttpResponse.json(change)),
+    http.post(`${changesEndpoint}/quote`, quote),
+    http.post(`${changePath}/accept`, accept),
+    http.post(endpoint(`invoices/${extraInvoice.id}/retry`), pay),
+  );
+
+  await open("/client/billing");
+  fireEvent.click(await screen.findByRole("button", { name: "Add location" }));
+  const secondAddress = within(
+    screen.getByRole("group", { name: "Address 2" }),
+  );
+  for (const [label, value] of [
+    ["Site name", southOffice.name],
+    ["City", southOffice.city],
+    ["Street address", southOffice.address],
+    ["Staff count", "12"],
+  ]) {
+    fireEvent.change(secondAddress.getByLabelText(label), {
+      target: { value },
+    });
+  }
+  fireEvent.click(screen.getByRole("button", { name: "Review change" }));
+  const review = within(
+    await screen.findByRole("region", { name: "Review plan change" }),
+  );
+  expect(review.getByText("Due now").nextElementSibling?.textContent).toBe(
+    "€19.63",
+  );
+  expect(
+    review.getByText("New monthly price").nextElementSibling?.textContent,
+  ).toBe("€62.00");
+  const acceptButton = review.getByRole("button", {
+    name: "Continue to payment",
+  });
+  fireEvent.click(acceptButton);
+  fireEvent.click(acceptButton);
+
+  const payButton = await review.findByRole("button", {
+    name: "Simulate successful payment",
+  });
+  fireEvent.click(payButton);
+  fireEvent.click(payButton);
+  await review.findByText("Your plan change is active.");
+  await waitFor(() =>
+    expect(screen.getAllByText(southOffice.name)).toHaveLength(2),
+  );
+  expect(new URLSearchParams(location.search).get("change")).toBe(change.id);
+
+  cleanup();
+  await open(`/client/billing?change=${change.id}`);
+  const restored = within(
+    await screen.findByRole("region", { name: "Review plan change" }),
+  );
+  expect(restored.getByText("Your plan change is active.")).toBeTruthy();
+  expect(
+    restored.getByText("One-time charge").nextElementSibling?.textContent,
+  ).toBe("€19.63");
+  expect(
+    restored.queryByRole("button", { name: "Simulate successful payment" }),
+  ).toBeNull();
+  expect(quote).toHaveBeenCalledOnce();
+  expect(accept).toHaveBeenCalledOnce();
+  expect(pay).toHaveBeenCalledOnce();
+});
+
+it("explains a blocked reduction and schedules it at renewal when permitted", async () => {
+  session(owner);
+  officePlanCatalog();
+  const selection = officeSelection(northOffice);
+  let change: SubscriptionChange = {
+    ...quotedChange(selection),
+    timing: "renewal",
+    proration: null,
+  };
+  let hasOpenJobs = true;
+  const changePath = `${changesEndpoint}/${change.id}`;
+  const accept = vi.fn(() => {
+    change = { ...change, state: "scheduled" };
+    return HttpResponse.json(change);
+  });
+  server.use(
+    http.get(endpoint(`subscriptions/${subscriptionId}`), () =>
+      HttpResponse.json({
+        ...subscription,
+        planVersionId,
+        selection: officeSelection(northOffice, southOffice),
+      }),
+    ),
+    http.get(endpoint("invoices"), () => page([paidInvoice])),
+    http.get(changePath, () => HttpResponse.json(change)),
+    http.post(`${changesEndpoint}/quote`, async ({ request }) => {
+      expect(await request.json()).toMatchObject({
+        sites: [{ name: northOffice.name }],
+      });
+      return hasOpenJobs
+        ? HttpResponse.json({ code: "PLAN_OPEN_WORK_ORDERS" }, { status: 409 })
+        : HttpResponse.json(change, { status: 201 });
+    }),
+    http.post(`${changePath}/accept`, accept),
+  );
+
+  await open("/client/billing");
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Change locations or plan" }),
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Remove address 2" }));
+  fireEvent.click(screen.getByRole("button", { name: "Review change" }));
+  await screen.findByText(
+    "Resolve open work orders before reducing coverage or changing modes.",
+  );
+  expect(accept).not.toHaveBeenCalled();
+
+  hasOpenJobs = false;
+  fireEvent.click(screen.getByRole("button", { name: "Review change" }));
+  const review = within(
+    await screen.findByRole("region", { name: "Review plan change" }),
+  );
+  expect(review.queryByText("Due now")).toBeNull();
+  fireEvent.click(review.getByRole("button", { name: "Schedule at renewal" }));
+  await review.findByText(/Change scheduled for renewal on/);
+  expect(accept).toHaveBeenCalledOnce();
+  expect(screen.getByText(southOffice.name)).toBeTruthy();
 });

@@ -16,6 +16,13 @@ export const registrationScope = z.enum([
   "building_with_units",
   "business",
 ]);
+export const registrationSiteSchema = z.object({
+  ref: z.uuid(),
+  name: z.string(),
+  city: z.string(),
+  address: z.string(),
+  scope: registrationScope,
+});
 export const billingPeriod = z.enum(["monthly", "annual"]);
 export type BillingPeriod = z.output<typeof billingPeriod>;
 
@@ -36,17 +43,7 @@ export const registrationSchema = z.object({
   businessNumber: z.string().nullable(),
   buildingName: z.string().nullable(),
   unitCount: z.number().nullable(),
-  sites: z
-    .array(
-      z.object({
-        ref: z.uuid(),
-        name: z.string(),
-        city: z.string(),
-        address: z.string(),
-        scope: registrationScope,
-      }),
-    )
-    .nullish(),
+  sites: z.array(registrationSiteSchema).nullish(),
   email: z.string(),
   fullName: z.string(),
   phone: z.string().nullable(),

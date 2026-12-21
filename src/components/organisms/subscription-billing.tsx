@@ -9,6 +9,7 @@ import { LoadError } from "@/components/molecules/load-error";
 import { StatusBadge } from "@/components/molecules/status-badge";
 import { CashPaymentForm } from "@/components/organisms/cash-payment-form";
 import { InvoiceHistory } from "@/components/organisms/invoice-history";
+import { SubscriptionChanges } from "@/components/organisms/subscription-changes";
 import {
   useBillingPayment,
   useCancelSubscription,
@@ -216,6 +217,18 @@ export const SubscriptionBilling = ({
         ) : null}
       </section>
       {!admin && <GraceNotice subscription={data} />}
+      {!admin &&
+        canPay &&
+        !data.billingSuspendedAt &&
+        data.status === "active" &&
+        data.selection &&
+        data.planVersionId && (
+          <SubscriptionChanges
+            subscription={data}
+            selection={data.selection}
+            planVersionId={data.planVersionId}
+          />
+        )}
       {admin && canPay && (
         <CashPaymentForm
           subscriptionId={id}

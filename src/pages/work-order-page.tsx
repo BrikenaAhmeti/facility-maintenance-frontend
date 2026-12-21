@@ -5,6 +5,7 @@ import { LoadError } from "@/components/molecules/load-error";
 import { PriorityBadge } from "@/components/molecules/priority-badge";
 import { StatusBadge } from "@/components/molecules/status-badge";
 import { WorkOrderActions } from "@/components/organisms/work-order-actions";
+import { WorkOrderEstimate } from "@/components/organisms/work-order-estimate";
 import {
   WorkOrderParts,
   WorkOrderPhotos,
@@ -16,6 +17,7 @@ import { useAuth } from "@/features/auth/auth-context";
 import { canViewReports } from "@/features/auth/roles";
 import { useTechnicianDirectory } from "@/features/people/api/use-people";
 import { useWorkOrder } from "@/features/work-orders/api/use-work-orders";
+import { estimatePermissions } from "@/features/work-orders/estimate-model";
 import {
   formatOrderPath,
   orderDateFormatter,
@@ -150,6 +152,9 @@ const WorkOrderDetail = ({ id, user }: { id: string; user: CurrentUser }) => {
       </header>
       {order.isRefetchError && (
         <LoadError message={t("detail.loadError")} onRetry={refresh} />
+      )}
+      {estimatePermissions(order.data, user).view && (
+        <WorkOrderEstimate key={user.userId} order={order.data} user={user} />
       )}
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="min-w-0 space-y-5">

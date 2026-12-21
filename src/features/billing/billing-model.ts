@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { subscriptionSelectionSchema } from "@/features/billing/subscription-change-model";
 import { billingPeriod } from "@/features/registration/registration-model";
 import { pageSchema } from "@/lib/page-schema";
 
@@ -19,6 +20,8 @@ export const subscriptionSchema = z.object({
   graceEndsAt: timestamp.nullish(),
   paidThrough: billingDate.nullable(),
   renewalOn: billingDate.nullable(),
+  planVersionId: billingId.optional(),
+  selection: subscriptionSelectionSchema.nullish(),
 });
 
 const receipt = z.object({ id: billingId, issuedAt: timestamp });
@@ -36,6 +39,7 @@ const invoice = z.object({
   renewalOn: billingDate.nullable(),
   paidThrough: billingDate.nullable(),
   receipt: receipt.nullable(),
+  kind: z.enum(["initial", "renewal", "work_order", "plan_change"]).optional(),
 });
 
 export const invoicePageSchema = pageSchema(invoice);
@@ -60,6 +64,10 @@ export const invoiceDetailsSchema = invoice.extend({
         "extra_ac",
         "urgent",
         "round_the_clock",
+        "work_order_parts",
+        "work_order_labor",
+        "work_order_visit",
+        "plan_proration",
       ]),
       quantity: z.int().positive(),
       unitPriceCents: cents,

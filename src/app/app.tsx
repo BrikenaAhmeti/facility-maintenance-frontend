@@ -349,6 +349,9 @@ const clientBillingRoute = createRoute({
   getParentRoute: () => dashboardLayoutRoute,
   path: "client/billing",
   beforeLoad: requireRole("client_admin"),
+  validateSearch: ({ change }: { change?: string } & SearchSchemaInput) => ({
+    change: billingId.safeParse(change).data,
+  }),
   component: lazyRouteComponent(
     () => import("@/pages/client-billing-page"),
     "ClientBillingPage",

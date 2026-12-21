@@ -30,7 +30,10 @@ export const newRegistrationSite = (scope: PropertyScope) => ({
   urgency: "" as "" | "urgent" | "roundTheClock",
 });
 
-export type RegistrationSiteValues = ReturnType<typeof newRegistrationSite>;
+export type RegistrationSiteValues = Omit<
+  ReturnType<typeof newRegistrationSite>,
+  "id"
+> & { id: string };
 
 export type RegistrationSiteInput = Pick<
   RegistrationSiteValues,
@@ -39,6 +42,15 @@ export type RegistrationSiteInput = Pick<
 
 const normalizeAddressPart = (part: string) =>
   part.trim().replace(/\s+/g, " ").normalize().toLowerCase();
+
+export const siteAddressKey = ({
+  city,
+  address,
+}: {
+  city: string;
+  address: string;
+}) =>
+  JSON.stringify([normalizeAddressPart(city), normalizeAddressPart(address)]);
 
 export const eligibleSegments = (
   segments: Segment[],
@@ -65,6 +77,7 @@ const numberField = (value: string, minimum: number) =>
 export const registrationSitesSchema = (
   t: TFunction<"registration">,
   cities: City[],
+  requireDetails = true,
 ) =>
   z
     .array(
@@ -92,6 +105,7 @@ export const registrationSitesSchema = (
         .superRefine((site, context) => {
           if (
             site.scope === "building_with_units" &&
+            (requireDetails || site.coveredUnitCount) &&
             !numberField(site.coveredUnitCount, 0)
           )
             context.addIssue({
@@ -99,7 +113,11 @@ export const registrationSitesSchema = (
               path: ["coveredUnitCount"],
               message: t("sites.coveredUnitsInvalid"),
             });
-          if (site.scope === "business" && !numberField(site.staffCount, 1))
+          if (
+            site.scope === "business" &&
+            (requireDetails || site.staffCount) &&
+            !numberField(site.staffCount, 1)
+          )
             context.addIssue({
               code: "custom",
               path: ["staffCount"],
@@ -115,20 +133,19 @@ export const registrationSitesSchema = (
                   normalizeAddressPart(name) === normalizeAddressPart(city),
               ),
             )?.nameEn ?? city,
-          ...(site.scope === "building_with_units" && {
-            coveredUnitCount: Number(coveredUnitCount),
-          }),
-          ...(site.scope === "business" && { staffCount: Number(staffCount) }),
+          ...(site.scope === "building_with_units" &&
+            coveredUnitCount && {
+              coveredUnitCount: Number(coveredUnitCount),
+            }),
+          ...(site.scope === "business" &&
+            staffCount && { staffCount: Number(staffCount) }),
         })),
     )
     .min(1)
     .superRefine((sites, context) => {
       const addresses = new Set<string>();
-      sites.forEach(({ city, address }, index) => {
-        const key = JSON.stringify([
-          normalizeAddressPart(city),
-          normalizeAddressPart(address),
-        ]);
+      sites.forEach((site, index) => {
+        const key = siteAddressKey(site);
         if (addresses.has(key))
           context.addIssue({
             code: "custom",
@@ -215,12 +232,9 @@ const quoteExtraCode = z.enum([
 
 const cents = z.int().nonnegative();
 
-export const quoteSchema = z.object({
-  id: z.uuid(),
-  planVersionId: z.uuid(),
+export const quotePricingSchema = z.object({
   monthlyTotalCents: cents,
   annualTotalCents: cents,
-  expiresAt: z.iso.datetime({ offset: true }),
   snapshot: z.object({
     currency: z.literal("EUR"),
     planName: z.string(),
@@ -230,6 +244,8 @@ export const quoteSchema = z.object({
         city: z.string(),
         address: z.string(),
         scope: registrationScope,
+        coveredUnitCount: cents.optional(),
+        staffCount: z.int().positive().optional(),
         planPriceCents: cents,
         siteSurchargeCents: cents,
         extras: z.array(
@@ -243,6 +259,12 @@ export const quoteSchema = z.object({
       }),
     ),
   }),
+});
+
+export const quoteSchema = quotePricingSchema.extend({
+  id: z.uuid(),
+  planVersionId: z.uuid(),
+  expiresAt: z.iso.datetime({ offset: true }),
 });
 
 export type RegistrationQuote = z.output<typeof quoteSchema>;
