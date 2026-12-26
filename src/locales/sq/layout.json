@@ -117,6 +117,8 @@
   "deleteDescription": "Kjo fshin edhe të gjitha nyjet nën të.",
   "errors": {
     "load": "Struktura e pronës nuk u ngarkua.",
+    "forbidden": "Nuk keni qasje te struktura e kësaj prone.",
+    "notFound": "Struktura e kësaj prone nuk u gjet.",
     "create": "Nyja nuk u shtua.",
     "rename": "Emri nuk u ruajt.",
     "move": "Nyja nuk u zhvendos.",

@@ -40,9 +40,17 @@ const writeNode = (path: string, method: "POST" | "PATCH", body: object) =>
 const changeSaved = (error: unknown) =>
   error instanceof ApiError && error.code === "NODE_CHANGE_PENDING";
 
-export const useLayoutTree = (clientId: string | null) =>
+export const useLayoutTree = (clientId: string | null, waitForAccess = false) =>
   useQuery({
     queryKey: layoutKey(clientId),
+    ...(waitForAccess && {
+      retry: (count: number, error: Error) =>
+        count < 3 &&
+        (!(error instanceof ApiError) ||
+          error.statusCode >= 500 ||
+          error.statusCode === 0 ||
+          error.code === "CLIENT_ACCESS_DENIED"),
+    }),
     queryFn: clientId
       ? async ({ signal }) =>
           parseApiResponse(

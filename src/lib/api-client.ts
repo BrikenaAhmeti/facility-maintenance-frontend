@@ -37,7 +37,7 @@ type Session = {
   revision: number;
   refresh?: Promise<void>;
 };
-type SessionEndReason = "suspended" | undefined;
+export type SessionEndReason = "suspended" | "expired" | undefined;
 
 const serviceUrls = {
   identity: () => import.meta.env.VITE_IDENTITY_URL,
@@ -261,12 +261,19 @@ const refreshSession = (current: Session) => {
   })
     .catch((error: unknown) => {
       if (current === session) {
+        const hadSession = current.accessToken !== null;
         current.accessToken = null;
         if (
           error instanceof ApiError &&
           [401, 403].includes(error.statusCode)
         ) {
-          stopSession(isOrganizationSuspended(error) ? "suspended" : undefined);
+          stopSession(
+            isOrganizationSuspended(error)
+              ? "suspended"
+              : hadSession
+                ? "expired"
+                : undefined,
+          );
         } else {
           notifyAccessTokenChange();
         }

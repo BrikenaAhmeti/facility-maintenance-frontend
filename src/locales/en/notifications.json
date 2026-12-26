@@ -1,0 +1,35 @@
+{
+  "title": "Failed deliveries",
+  "empty": "No failed deliveries.",
+  "unknownEvent": "Unknown event",
+  "eventSource": "{{producer}} · v{{version}}",
+  "retry": "Retry delivery",
+  "retryEntry": "Retry delivery {{id}}",
+  "retryQueued": "Delivery retry queued.",
+  "table": {
+    "event": "Event",
+    "failure": "Failure",
+    "failedAt": "Last failure",
+    "status": "Status",
+    "retries": "Retries",
+    "action": "Action"
+  },
+  "reason": {
+    "rejected": "Rejected",
+    "delivery_limit": "Delivery attempts exhausted",
+    "other": "Unknown cause"
+  },
+  "status": {
+    "failed": "Failed",
+    "retrying": "Retrying",
+    "resolved": "Resolved"
+  },
+  "errors": {
+    "load": "Failed deliveries could not be loaded.",
+    "forbidden": "You do not have access to failed deliveries.",
+    "listMissing": "The failed-delivery list is unavailable.",
+    "entryMissing": "This failed delivery is no longer available.",
+    "conflict": "This delivery changed before it could be retried.",
+    "retry": "The delivery could not be retried."
+  }
+}

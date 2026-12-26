@@ -1,0 +1,35 @@
+{
+  "title": "Dërgesat e dështuara",
+  "empty": "Nuk ka dërgesa të dështuara.",
+  "unknownEvent": "Ngjarje e panjohur",
+  "eventSource": "{{producer}} · v{{version}}",
+  "retry": "Riprovo dërgesën",
+  "retryEntry": "Riprovo dërgesën {{id}}",
+  "retryQueued": "Dërgesa u shtua në radhë për riprovim.",
+  "table": {
+    "event": "Ngjarja",
+    "failure": "Dështimi",
+    "failedAt": "Dështimi i fundit",
+    "status": "Gjendja",
+    "retries": "Riprovimet",
+    "action": "Veprimi"
+  },
+  "reason": {
+    "rejected": "Refuzuar",
+    "delivery_limit": "Përpjekjet për dërgim u shteruan",
+    "other": "Shkak i panjohur"
+  },
+  "status": {
+    "failed": "Dështuar",
+    "retrying": "Duke u riprovuar",
+    "resolved": "Zgjidhur"
+  },
+  "errors": {
+    "load": "Dërgesat e dështuara nuk u ngarkuan.",
+    "forbidden": "Nuk keni qasje te dërgesat e dështuara.",
+    "listMissing": "Lista e dërgesave të dështuara nuk është e disponueshme.",
+    "entryMissing": "Kjo dërgesë e dështuar nuk është më e disponueshme.",
+    "conflict": "Gjendja e dërgesës ndryshoi para riprovimit.",
+    "retry": "Dërgesa nuk mund të riprovohej."
+  }
+}

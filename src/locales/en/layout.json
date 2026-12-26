@@ -117,6 +117,8 @@
   "deleteDescription": "This also deletes all nodes under it.",
   "errors": {
     "load": "Could not load the property layout.",
+    "forbidden": "You do not have access to this property layout.",
+    "notFound": "This property layout was not found.",
     "create": "Could not add the node.",
     "rename": "Could not save the name.",
     "move": "Could not move the node.",

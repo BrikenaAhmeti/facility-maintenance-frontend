@@ -7,6 +7,7 @@ import enCatalog from "@/locales/en/catalog.json";
 import enCommon from "@/locales/en/common.json";
 import enLayout from "@/locales/en/layout.json";
 import enManagement from "@/locales/en/management.json";
+import enNotifications from "@/locales/en/notifications.json";
 import enPlans from "@/locales/en/plans.json";
 import enPreventive from "@/locales/en/preventive.json";
 import enRegistration from "@/locales/en/registration.json";
@@ -20,6 +21,7 @@ import sqCatalog from "@/locales/sq/catalog.json";
 import sqCommon from "@/locales/sq/common.json";
 import sqLayout from "@/locales/sq/layout.json";
 import sqManagement from "@/locales/sq/management.json";
+import sqNotifications from "@/locales/sq/notifications.json";
 import sqPlans from "@/locales/sq/plans.json";
 import sqPreventive from "@/locales/sq/preventive.json";
 import sqRegistration from "@/locales/sq/registration.json";
@@ -46,6 +48,7 @@ const resources = {
     plans: enPlans,
     preventive: enPreventive,
     management: enManagement,
+    notifications: enNotifications,
     rota: enRota,
     "work-orders": enWorkOrders,
   },
@@ -61,6 +64,7 @@ const resources = {
     plans: sqPlans,
     preventive: sqPreventive,
     management: sqManagement,
+    notifications: sqNotifications,
     rota: sqRota,
     "work-orders": sqWorkOrders,
   },
@@ -111,6 +115,7 @@ void i18n.use(initReactI18next).init({
     "plans",
     "preventive",
     "management",
+    "notifications",
     "catalog",
     "layout",
     "rota",

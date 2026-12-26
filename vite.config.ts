@@ -11,6 +11,7 @@ import {
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   test: {
+    include: ["src/**/*.test.{ts,tsx}"],
     environment: "happy-dom",
     setupFiles: ["./src/test/setup.ts"],
     coverage: {

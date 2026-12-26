@@ -34,6 +34,7 @@ export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
   const { t: reporting } = useTranslation("reporting");
   const { t: activity } = useTranslation("activity");
   const { t: preventive } = useTranslation("preventive");
+  const { t: notifications } = useTranslation("notifications");
   const home = roleHomes[user.role];
   const palette =
     useSearch({ from: "/dashboard-layout/settings", shouldThrow: false })
@@ -100,6 +101,9 @@ export const DashboardLayout = ({ user }: { user: CurrentUser }) => {
             )}
             {user.role === "platform_admin" && (
               <>
+                <Link to="/admin/failed-deliveries" className={navigationLink}>
+                  {notifications("title")}
+                </Link>
                 <RegistrationNavigation className={navigationLink} />
                 <Link to="/admin/team" className={navigationLink}>
                   {management("people.team")}

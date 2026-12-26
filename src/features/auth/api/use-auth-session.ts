@@ -15,6 +15,7 @@ import {
   onSessionEnded,
   restoreAccessToken,
   setAccessToken,
+  type SessionEndReason,
 } from "@/lib/api-client";
 import { i18n } from "@/lib/i18n";
 
@@ -35,7 +36,7 @@ const restoreSession = async () => {
 
 export const useAuthSession = () => {
   const queryClient = useQueryClient();
-  const [suspended, setSuspended] = useState(false);
+  const [sessionEndReason, setSessionEndReason] = useState<SessionEndReason>();
   const session = useQuery({
     queryKey: sessionKey,
     queryFn: restoreSession,
@@ -59,7 +60,7 @@ export const useAuthSession = () => {
   useEffect(
     () =>
       onSessionEnded((reason) => {
-        setSuspended(reason === "suspended");
+        setSessionEndReason(reason);
         updateUser(null);
       }),
     [updateUser],
@@ -114,7 +115,7 @@ export const useAuthSession = () => {
     await login(credentials);
     try {
       const user = await getCurrentUser();
-      setSuspended(false);
+      setSessionEndReason(undefined);
       updateUser(user);
       return user;
     } catch (error) {
@@ -135,7 +136,8 @@ export const useAuthSession = () => {
 
   return {
     user: session.data ?? null,
-    suspended,
+    suspended: sessionEndReason === "suspended",
+    expired: sessionEndReason === "expired",
     getUser,
     isLoading:
       session.isPending || (session.isFetching && session.data === undefined),

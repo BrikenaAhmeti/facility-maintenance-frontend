@@ -29,6 +29,45 @@ const open = async (path: string) => {
   );
 };
 
+it("retries the first layout read while the new membership is syncing", async () => {
+  const read = vi
+    .fn()
+    .mockReturnValueOnce(
+      HttpResponse.json({ code: "CLIENT_ACCESS_DENIED" }, { status: 403 }),
+    )
+    .mockReturnValue(HttpResponse.json([]));
+  server.use(
+    http.post(endpoint("/api/v1/auth/refresh"), () =>
+      HttpResponse.json({ accessToken: "client-token" }),
+    ),
+    http.get(endpoint("/api/v1/users/me"), () =>
+      HttpResponse.json({
+        userId: crypto.randomUUID(),
+        orgId: crypto.randomUUID(),
+        email: "new@example.test",
+        fullName: "New client",
+        phone: null,
+        skills: [],
+        unitIds: [],
+        role: "client_admin",
+        active: true,
+        language: "en",
+      }),
+    ),
+    http.get(endpoint("/api/property/nodes"), read),
+  );
+
+  await open("/client/layout?setup=true");
+  expect(
+    await screen.findByRole(
+      "heading",
+      { name: "Add your first location" },
+      { timeout: 4_000 },
+    ),
+  ).toBeTruthy();
+  expect(read).toHaveBeenCalledTimes(2);
+});
+
 it("builds, edits, and deletes a client branch through Property", async () => {
   const root: LayoutNode = {
     id: "000000000000000000000001",

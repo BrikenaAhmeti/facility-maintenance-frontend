@@ -36,6 +36,7 @@ import {
 } from "@/features/billing/billing-model";
 import { saveRecoveryLink } from "@/features/billing/recovery-link";
 import { layoutNodeId } from "@/features/layout/layout-model";
+import { failedDeliverySearch } from "@/features/notifications/failed-delivery-model";
 import {
   maxRegistrationPage,
   registrationId,
@@ -99,14 +100,13 @@ const loginRoute = createRoute({
   component: LoginPage,
   beforeLoad: ({ context, search }) => {
     const user = context.getUser();
-    if (user)
-      throw redirect({
-        to:
-          search.setupLayout && user.role === "client_admin"
-            ? "/client/layout"
-            : roleHomes[user.role],
-        replace: true,
-      });
+    if (!user) return;
+    const setup = search.setupLayout && user.role === "client_admin";
+    throw redirect({
+      to: setup ? "/client/layout" : roleHomes[user.role],
+      search: setup ? { setup: true } : undefined,
+      replace: true,
+    });
   },
 });
 
@@ -403,6 +403,17 @@ const platformActivityRoute = createRoute({
   ),
 });
 
+const failedDeliveriesRoute = createRoute({
+  getParentRoute: () => dashboardLayoutRoute,
+  path: "admin/failed-deliveries",
+  beforeLoad: requireRole("platform_admin"),
+  validateSearch: failedDeliverySearch.parse,
+  component: lazyRouteComponent(
+    () => import("@/pages/failed-deliveries-page"),
+    "FailedDeliveriesPage",
+  ),
+});
+
 const clientActivityRoute = createRoute({
   getParentRoute: () => dashboardLayoutRoute,
   path: "client/activity",
@@ -421,9 +432,15 @@ const clientLayoutRoute = createRoute({
   validateSearch: ({
     nodeId,
     tab,
-  }: { nodeId?: string; tab?: "shared" } & SearchSchemaInput) => ({
+    setup,
+  }: {
+    nodeId?: string;
+    tab?: "shared";
+    setup?: boolean;
+  } & SearchSchemaInput) => ({
     nodeId: layoutNodeId.safeParse(nodeId).data?.toLowerCase(),
     tab: tab === "shared" ? ("shared" as const) : undefined,
+    setup: setup === true ? true : undefined,
   }),
   component: lazyRouteComponent(
     () => import("@/pages/client-layout-page"),
@@ -534,6 +551,7 @@ const router = createRouter({
       rotaRoute,
       preventiveRoute,
       platformActivityRoute,
+      failedDeliveriesRoute,
       clientActivityRoute,
       clientLayoutRoute,
       clientsRoute,

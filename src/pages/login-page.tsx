@@ -44,7 +44,7 @@ export const LoginPage = () => {
   const { t: billing } = useTranslation("billing");
   const navigate = useNavigate();
   const { setupLayout } = useSearch({ from: "/auth-layout/login" });
-  const { signIn, suspended } = useAuth();
+  const { signIn, suspended, expired } = useAuth();
   const { submit, pending, error } = useAuthAction(signIn);
   const [attemptedEmail, setAttemptedEmail] = useState("");
   const { field, validate } = useFormValidation(loginSchema(t), {
@@ -68,6 +68,11 @@ export const LoginPage = () => {
           {t("errors.suspended")}
         </p>
       )}
+      {expired && !visibleError && (
+        <p role="alert" className="mt-4 text-sm text-red-700">
+          {t("errors.sessionExpired")}
+        </p>
+      )}
       <form
         className="mt-6 grid gap-4"
         noValidate
@@ -79,11 +84,10 @@ export const LoginPage = () => {
           const result = await submit(form.data);
           if (result.success) {
             const { role } = result.data;
+            const setup = setupLayout && role === "client_admin";
             await navigate({
-              to:
-                setupLayout && role === "client_admin"
-                  ? "/client/layout"
-                  : roleHomes[role],
+              to: setup ? "/client/layout" : roleHomes[role],
+              search: setup ? { setup: true } : undefined,
               replace: true,
             });
           }

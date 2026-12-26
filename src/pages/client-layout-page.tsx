@@ -1,5 +1,5 @@
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/atoms/button";
 import { Spinner } from "@/components/atoms/spinner";
@@ -20,6 +20,7 @@ import {
   layoutUsage,
   type LayoutNode,
 } from "@/features/layout/layout-model";
+import { ApiError } from "@/lib/api-client";
 import { useFormValidation } from "@/lib/use-form-validation";
 
 type LocationFormProps = {
@@ -119,20 +120,31 @@ const LayoutUsage = ({ nodes }: { nodes: LayoutNode[] }) => {
 export const ClientLayoutPage = () => {
   const { t } = useTranslation("layout");
   const { user } = useAuth();
-  const { nodeId, tab } = useSearch({
+  const { nodeId, tab, setup } = useSearch({
     from: "/dashboard-layout/client/layout",
   });
   const navigate = useNavigate({ from: "/client/layout" });
   const [addingLocation, setAddingLocation] = useState(false);
   const clientId = user?.orgId ?? null;
   const readOnly = user?.role !== "client_admin";
-  const layout = useLayoutTree(tab === "shared" ? null : clientId);
+  const layout = useLayoutTree(
+    tab === "shared" ? null : clientId,
+    setup === true && !readOnly,
+  );
+  const layoutStatus =
+    layout.error instanceof ApiError ? layout.error.statusCode : undefined;
   const selected =
     nodeId && layout.data
       ? findLayoutPath(layout.data, nodeId)?.at(-1)
       : undefined;
   const tabClass = (active: boolean) =>
     `rounded-sm border-b-2 px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-deep ${active ? "border-brand-deep text-brand-deep" : "border-transparent text-slate-600 hover:text-brand-deep"}`;
+
+  useEffect(() => {
+    if (setup && layout.isSuccess) {
+      void navigate({ search: { nodeId, tab }, replace: true });
+    }
+  }, [layout.isSuccess, navigate, nodeId, setup, tab]);
 
   return (
     <section className="space-y-5">
@@ -170,7 +182,13 @@ export const ClientLayoutPage = () => {
         <SharedIssues key={clientId} clientId={clientId} />
       ) : layout.isError ? (
         <LoadError
-          message={t("errors.load")}
+          message={t(
+            layoutStatus === 403
+              ? "errors.forbidden"
+              : layoutStatus === 404
+                ? "errors.notFound"
+                : "errors.load",
+          )}
           onRetry={() => void layout.refetch()}
         />
       ) : layout.isPending ? (
